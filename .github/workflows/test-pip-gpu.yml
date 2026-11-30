@@ -24,8 +24,6 @@ jobs:
       script: |
         # OSDC runners set HF_HOME to a read-only shared cache; the tests download models from the Hub.
         export HF_HOME="${RUNNER_TEMP}/hf_home"
-        # OSDC runners add a CPU-only torch index through PIP_EXTRA_INDEX_URL, which can win over cu126.
-        unset PIP_EXTRA_INDEX_URL
         python3 -m pip install --upgrade pip --progress-bar off
         python3 -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126 --progress-bar off
         python3 -m pip install -e .[dev] --extra-index-url https://download.pytorch.org/whl/cu126 --progress-bar off
