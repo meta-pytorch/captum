@@ -6,7 +6,18 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Any, Callable, cast, Dict, List, Optional, Tuple, Union
+from typing import (
+    Any,
+    Callable,
+    cast,
+    Dict,
+    Generic,
+    List,
+    Optional,
+    overload,
+    Tuple,
+    Union,
+)
 
 from captum._utils.common import (
     _format_additional_forward_args,
@@ -14,23 +25,55 @@ from captum._utils.common import (
     _format_tensor_into_tuples,
 )
 from captum._utils.gradient import compute_layer_gradients_and_eval
-from captum._utils.typing import ModuleOrModuleList, TargetType
+from captum._utils.typing import LayerAttributionOutput, LayerOrLayers, TargetType
 from captum.attr._utils.attribution import GradientAttribution, LayerAttribution
 from captum.log import log_usage
 from torch import Tensor
 from torch.nn import Module
 
 
-class LayerGradientXActivation(LayerAttribution, GradientAttribution):
+class LayerGradientXActivation(
+    LayerAttribution, GradientAttribution, Generic[LayerOrLayers]
+):
     r"""
     Computes element-wise product of gradient and activation for selected
     layer on given inputs.
     """
 
+    @overload
+    def __init__(
+        self: "LayerGradientXActivation[Module]",
+        forward_func: Callable[..., Tensor],
+        layer: Module | Tensor,
+        device_ids: list[int] | None = None,
+        multiply_by_inputs: bool = True,
+        memory_efficient: bool = False,
+    ) -> None: ...
+
+    @overload
+    def __init__(
+        self: "LayerGradientXActivation[list[Module]]",
+        forward_func: Callable[..., Tensor],
+        layer: list[Any],
+        device_ids: list[int] | None = None,
+        multiply_by_inputs: bool = True,
+        memory_efficient: bool = False,
+    ) -> None: ...
+
+    @overload
+    def __init__(
+        self: "LayerGradientXActivation[None]",
+        forward_func: Callable[..., Tensor],
+        layer: None,
+        device_ids: list[int] | None = None,
+        multiply_by_inputs: bool = True,
+        memory_efficient: bool = False,
+    ) -> None: ...
+
     def __init__(
         self,
         forward_func: Callable[..., Tensor],
-        layer: ModuleOrModuleList,
+        layer: Any,
         device_ids: Union[None, List[int]] = None,
         multiply_by_inputs: bool = True,
         memory_efficient: bool = False,
@@ -82,6 +125,36 @@ class LayerGradientXActivation(LayerAttribution, GradientAttribution):
     def multiplies_by_inputs(self) -> bool:
         return self._multiply_by_inputs
 
+    @overload
+    def attribute(
+        self: "LayerGradientXActivation[Module]",
+        inputs: Tensor | tuple[Tensor, ...],
+        target: TargetType = None,
+        additional_forward_args: object | None = None,
+        attribute_to_layer_input: bool = False,
+        grad_kwargs: dict[str, Any] | None = None,
+    ) -> LayerAttributionOutput: ...
+
+    @overload
+    def attribute(
+        self: "LayerGradientXActivation[list[Module]]",
+        inputs: Tensor | tuple[Tensor, ...],
+        target: TargetType = None,
+        additional_forward_args: object | None = None,
+        attribute_to_layer_input: bool = False,
+        grad_kwargs: dict[str, Any] | None = None,
+    ) -> list[LayerAttributionOutput]: ...
+
+    @overload
+    def attribute(
+        self,
+        inputs: Tensor | tuple[Tensor, ...],
+        target: TargetType = None,
+        additional_forward_args: object | None = None,
+        attribute_to_layer_input: bool = False,
+        grad_kwargs: dict[str, Any] | None = None,
+    ) -> LayerAttributionOutput: ...
+
     @log_usage(part_of_slo=True)
     def attribute(
         self,
@@ -90,7 +163,7 @@ class LayerGradientXActivation(LayerAttribution, GradientAttribution):
         additional_forward_args: Optional[object] = None,
         attribute_to_layer_input: bool = False,
         grad_kwargs: Optional[Dict[str, Any]] = None,
-    ) -> Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]]:
+    ) -> LayerAttributionOutput:
         r"""
         Args:
 

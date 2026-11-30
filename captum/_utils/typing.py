@@ -32,6 +32,11 @@ TupleOrTensorOrBoolGeneric = TypeVar(
 )
 PassThroughOutputType = TypeVar("PassThroughOutputType")
 ModuleOrModuleList = TypeVar("ModuleOrModuleList", Module, List[Module])
+# Layer argument of the layer attribution classes that accept one layer or a
+# list of layers. `None` means the layer is set later, as `TCAV` does. Their
+# constructors also accept `Tensor | Module`, the type `Module.__getattr__`
+# gives submodules reached through containers.
+LayerOrLayers = TypeVar("LayerOrLayers", Module, list[Module], None)
 TargetType = Union[None, int, Tuple[int, ...], Tensor, List[Tuple[int, ...]], List[int]]
 BaselineTupleType = Union[None, Tuple[Union[Tensor, int, float], ...]]
 BaselineType = Union[None, Tensor, int, float, BaselineTupleType]

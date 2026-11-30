@@ -9,7 +9,7 @@
 
 import warnings
 from functools import partial
-from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Dict, List, Optional, Tuple, Union
 
 import captum._utils.common as common
 import torch
@@ -254,7 +254,7 @@ class SimilarityInfluence(DataInfluence):
             topk_val, topk_idx = torch.Tensor(), torch.Tensor().long()
             zero_acts = torch.Tensor().long()
 
-            av_inputs = test_activations[i]
+            av_inputs = cast(Tensor, test_activations[i])
             src_loader = DataLoader(layer_AVDataset)
             for j, av_src in enumerate(src_loader):
                 av_src = av_src.squeeze(0)
