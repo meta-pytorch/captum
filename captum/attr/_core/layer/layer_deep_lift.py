@@ -18,7 +18,12 @@ from captum._utils.common import (
     ExpansionTypes,
 )
 from captum._utils.gradient import compute_layer_gradients_and_eval
-from captum._utils.typing import BaselineType, TargetType, TensorOrTupleOfTensorsGeneric
+from captum._utils.typing import (
+    BaselineType,
+    LayerAttributionOutput,
+    TargetType,
+    TensorOrTupleOfTensorsGeneric,
+)
 from captum.attr._core.deep_lift import DeepLift, DeepLiftShap
 from captum.attr._utils.attribution import LayerAttribution
 from captum.attr._utils.common import (
@@ -113,7 +118,7 @@ class LayerDeepLift(LayerAttribution, DeepLift):
         attribute_to_layer_input: bool = False,
         custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
         grad_kwargs: Optional[Dict[str, Any]] = None,
-    ) -> Tuple[Union[Tensor, Tuple[Tensor, ...]], Tensor]: ...
+    ) -> Tuple[LayerAttributionOutput, Tensor]: ...
 
     @typing.overload
     @log_usage(part_of_slo=True)
@@ -127,7 +132,7 @@ class LayerDeepLift(LayerAttribution, DeepLift):
         attribute_to_layer_input: bool = False,
         custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
         grad_kwargs: Optional[Dict[str, Any]] = None,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]: ...
+    ) -> LayerAttributionOutput: ...
 
     @log_usage(part_of_slo=True)
     def attribute(
@@ -453,7 +458,7 @@ class LayerDeepLiftShap(LayerDeepLift, DeepLiftShap):
         return_convergence_delta: Literal[True],
         attribute_to_layer_input: bool = False,
         custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
-    ) -> Tuple[Union[Tensor, Tuple[Tensor, ...]], Tensor]: ...
+    ) -> Tuple[LayerAttributionOutput, Tensor]: ...
 
     @typing.overload  # type: ignore
     @log_usage(part_of_slo=True)
@@ -468,7 +473,7 @@ class LayerDeepLiftShap(LayerDeepLift, DeepLiftShap):
         return_convergence_delta: Literal[False] = False,
         attribute_to_layer_input: bool = False,
         custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]: ...
+    ) -> LayerAttributionOutput: ...
 
     @log_usage(part_of_slo=True)
     def attribute(

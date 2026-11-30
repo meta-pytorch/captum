@@ -80,10 +80,10 @@ class FGSM(Perturbation):
         super().__init__()
         self.forward_func = forward_func
         self.loss_func = loss_func
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.bound = lambda x: torch.clamp(x, min=lower_bound, max=upper_bound)
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.zero_thresh = 10**-6
+        self.bound: Callable[[Tensor], Tensor] = lambda x: torch.clamp(
+            x, min=lower_bound, max=upper_bound
+        )
+        self.zero_thresh: float = 10**-6
 
     @log_usage(part_of_slo=False)
     def perturb(

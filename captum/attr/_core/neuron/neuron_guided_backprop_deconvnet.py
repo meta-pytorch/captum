@@ -60,7 +60,7 @@ class NeuronDeconvolution(NeuronAttribution, GradientAttribution):
         """
         NeuronAttribution.__init__(self, model, layer, device_ids)
         GradientAttribution.__init__(self, model)
-        self.deconv = Deconvolution(model)
+        self.deconv: Deconvolution = Deconvolution(model)
 
     @log_usage(part_of_slo=True)
     def attribute(
@@ -69,7 +69,7 @@ class NeuronDeconvolution(NeuronAttribution, GradientAttribution):
         neuron_selector: Union[
             int,
             Tuple[Union[int, SliceIntType], ...],
-            Callable[[Union[Tensor, Tuple[Tensor, ...]]], Tensor],
+            Callable[..., Tensor],
         ],
         additional_forward_args: Optional[object] = None,
         attribute_to_neuron_input: bool = False,
@@ -218,7 +218,7 @@ class NeuronGuidedBackprop(NeuronAttribution, GradientAttribution):
         """
         NeuronAttribution.__init__(self, model, layer, device_ids)
         GradientAttribution.__init__(self, model)
-        self.guided_backprop = GuidedBackprop(model)
+        self.guided_backprop: GuidedBackprop = GuidedBackprop(model)
 
     @log_usage(part_of_slo=True)
     def attribute(
@@ -227,7 +227,7 @@ class NeuronGuidedBackprop(NeuronAttribution, GradientAttribution):
         neuron_selector: Union[
             int,
             Tuple[Union[int, SliceIntType], ...],
-            Callable[[Union[Tensor, Tuple[Tensor, ...]]], Tensor],
+            Callable[..., Tensor],
         ],
         additional_forward_args: Optional[object] = None,
         attribute_to_neuron_input: bool = False,

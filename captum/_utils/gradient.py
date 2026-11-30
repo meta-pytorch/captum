@@ -830,7 +830,7 @@ def construct_neuron_grad_fn(
     neuron_selector: Union[
         int,
         Tuple[Union[int, SliceIntType], ...],
-        Callable[[Union[Tensor, Tuple[Tensor, ...]]], Tensor],
+        Callable[..., Tensor],
     ],
     device_ids: Union[None, List[int]] = None,
     attribute_to_neuron_input: bool = False,

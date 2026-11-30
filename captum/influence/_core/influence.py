@@ -19,7 +19,9 @@ class DataInfluence(ABC):
     An abstract class to define model data influence skeleton.
     """
 
-    def __init_(self, model: Module, train_dataset: Dataset, **kwargs: Any) -> None:
+    def __init_(
+        self, model: Module, train_dataset: Dataset[Any], **kwargs: Any
+    ) -> None:
         r"""
         Args:
             model (torch.nn.Module): An instance of pytorch model.
