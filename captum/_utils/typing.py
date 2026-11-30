@@ -8,7 +8,17 @@
 # pyre-strict
 
 from collections import UserDict
-from typing import List, Literal, Optional, overload, Protocol, Tuple, TypeVar, Union
+from typing import (
+    List,
+    Literal,
+    Optional,
+    overload,
+    Protocol,
+    Tuple,
+    TYPE_CHECKING,
+    TypeVar,
+    Union,
+)
 
 from torch import Tensor
 from torch.nn import Module
@@ -38,13 +48,15 @@ TensorLikeList = Union[
     TensorLikeList5D,
 ]
 
-try:
-    # Subscripted slice syntax is not supported in previous Python versions,
-    # falling back to slice type.
+if TYPE_CHECKING:
     SliceIntType = slice[int, int, int]
-except TypeError:
-    # pyre-ignore[24]: Generic type `slice` expects 3 type parameters.
-    SliceIntType = slice  # type: ignore
+else:
+    try:
+        # Subscripted slice syntax is not supported in previous Python versions,
+        # falling back to slice type.
+        SliceIntType = slice[int, int, int]
+    except TypeError:
+        SliceIntType = slice
 
 BatchEncodingType = UserDict[Union[int, str], object]
 

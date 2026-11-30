@@ -59,7 +59,7 @@ def apply_gradient_requirements(
         grad_required.append(input.requires_grad)
         inputs_dtype = input.dtype
         # Note: torch 1.2 doesn't support is_complex for dtype that's why we check
-        # on the existance of is_complex method.
+        # on the existence of is_complex method.
         if not inputs_dtype.is_floating_point and not (
             hasattr(inputs_dtype, "is_complex") and inputs_dtype.is_complex
         ):
