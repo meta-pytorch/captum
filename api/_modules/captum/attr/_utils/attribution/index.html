@@ -49,7 +49,7 @@ src="/_sphinx/documentation_options.js"></script>
     <span class="n">_validate_target</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">captum._utils.gradient</span><span class="w"> </span><span class="kn">import</span> <span class="n">compute_gradients</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">captum._utils.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModuleOrModuleList</span><span class="p">,</span> <span class="n">TargetType</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">captum._utils.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">LayerOrLayers</span><span class="p">,</span> <span class="n">TargetType</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">captum.attr._utils.common</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">_format_input_baseline</span><span class="p">,</span>
     <span class="n">_sum_rows</span><span class="p">,</span>
@@ -453,20 +453,20 @@ src="/_sphinx/documentation_options.js"></script>
 
 
 <span class="c1"># mypy false positive "Free type variable expected in Generic[...]" but</span>
-<span class="c1"># ModuleOrModuleList is a TypeVar</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">InternalAttribution</span><span class="p">(</span><span class="n">Attribution</span><span class="p">,</span> <span class="n">Generic</span><span class="p">[</span><span class="n">ModuleOrModuleList</span><span class="p">]):</span>  <span class="c1"># type: ignore</span>
+<span class="c1"># LayerOrLayers is a TypeVar</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">InternalAttribution</span><span class="p">(</span><span class="n">Attribution</span><span class="p">,</span> <span class="n">Generic</span><span class="p">[</span><span class="n">LayerOrLayers</span><span class="p">]):</span>  <span class="c1"># type: ignore</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Shared base class for LayerAttrubution and NeuronAttribution,</span>
 <span class="sd">    attribution types that require a model and a particular layer.</span>
 <span class="sd">    """</span>
 
-    <span class="n">layer</span><span class="p">:</span> <span class="n">ModuleOrModuleList</span>
+    <span class="n">layer</span><span class="p">:</span> <span class="n">LayerOrLayers</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="c1"># pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.</span>
         <span class="n">forward_func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
-        <span class="n">layer</span><span class="p">:</span> <span class="n">ModuleOrModuleList</span><span class="p">,</span>
+        <span class="n">layer</span><span class="p">:</span> <span class="n">LayerOrLayers</span><span class="p">,</span>
         <span class="n">device_ids</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
@@ -488,10 +488,9 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="bp">self</span><span class="o">.</span><span class="n">device_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">device_ids</span>
 
 
-<span class="c1"># pyre-fixme[24]: Generic type `InternalAttribution` expects 1 type parameter.</span>
 <div class="viewcode-block" id="LayerAttribution">
 <a class="viewcode-back" href="../../../../base_classes.html#captum.attr.LayerAttribution">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">LayerAttribution</span><span class="p">(</span><span class="n">InternalAttribution</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">LayerAttribution</span><span class="p">(</span><span class="n">InternalAttribution</span><span class="p">[</span><span class="n">Any</span><span class="p">]):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Layer attribution provides attribution values for the given layer, quantifying</span>
 <span class="sd">    the importance of each neuron within the given layer's output. The output</span>
@@ -503,7 +502,7 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="bp">self</span><span class="p">,</span>
         <span class="c1"># pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.</span>
         <span class="n">forward_func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
-        <span class="n">layer</span><span class="p">:</span> <span class="n">ModuleOrModuleList</span><span class="p">,</span>
+        <span class="n">layer</span><span class="p">:</span> <span class="n">LayerOrLayers</span><span class="p">,</span>
         <span class="n">device_ids</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
@@ -563,10 +562,9 @@ src="/_sphinx/documentation_options.js"></script>
 
 
 
-<span class="c1"># pyre-fixme[24]: Generic type `InternalAttribution` expects 1 type parameter.</span>
 <div class="viewcode-block" id="NeuronAttribution">
 <a class="viewcode-back" href="../../../../base_classes.html#captum.attr.NeuronAttribution">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">NeuronAttribution</span><span class="p">(</span><span class="n">InternalAttribution</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">NeuronAttribution</span><span class="p">(</span><span class="n">InternalAttribution</span><span class="p">[</span><span class="n">Module</span><span class="p">]):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Neuron attribution provides input attribution for a given neuron, quantifying</span>
 <span class="sd">    the importance of each input feature in the activation of a particular neuron.</span>
