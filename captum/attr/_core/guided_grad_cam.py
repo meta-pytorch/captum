@@ -69,8 +69,8 @@ class GuidedGradCam(GradientAttribution):
                           then it is not necessary to provide this argument.
         """
         GradientAttribution.__init__(self, model)
-        self.grad_cam = LayerGradCam(model, layer, device_ids)
-        self.guided_backprop = GuidedBackprop(model)
+        self.grad_cam: LayerGradCam = LayerGradCam(model, layer, device_ids)
+        self.guided_backprop: GuidedBackprop = GuidedBackprop(model)
 
     @log_usage(part_of_slo=True)
     def attribute(

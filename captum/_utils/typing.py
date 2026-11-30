@@ -9,6 +9,7 @@
 
 from collections import UserDict
 from typing import (
+    Any,
     List,
     Literal,
     Optional,
@@ -34,6 +35,12 @@ ModuleOrModuleList = TypeVar("ModuleOrModuleList", Module, List[Module])
 TargetType = Union[None, int, Tuple[int, ...], Tensor, List[Tuple[int, ...]], List[int]]
 BaselineTupleType = Union[None, Tuple[Union[Tensor, int, float], ...]]
 BaselineType = Union[None, Tensor, int, float, BaselineTupleType]
+
+# Output of a layer attribution: a tensor, a tuple of tensors, or a list of
+# those for several layers, depending on what the layers return at runtime.
+# Type checkers cannot know which, so callers get `Tensor` completion without
+# having to narrow.
+LayerAttributionOutput = Tensor | Any
 
 TensorLikeList1D = List[float]
 TensorLikeList2D = List[TensorLikeList1D]

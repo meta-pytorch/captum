@@ -73,7 +73,7 @@ class SimilarityInfluence(DataInfluence):
         self,
         module: Module,
         layers: Union[str, List[str]],
-        influence_src_dataset: Dataset,
+        influence_src_dataset: Dataset[Any],
         activation_dir: str,
         model_id: str = "",
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
@@ -139,16 +139,14 @@ class SimilarityInfluence(DataInfluence):
                     implementation of `DataInfluence` abstract class.
         """
         self.module = module
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.layers = [layers] if isinstance(layers, str) else layers
+        self.layers: List[str] = [layers] if isinstance(layers, str) else layers
         self.influence_src_dataset = influence_src_dataset
         self.activation_dir = activation_dir
         self.model_id = model_id
         self.batch_size = batch_size
 
         if similarity_direction == "max" or similarity_direction == "min":
-            # pyre-fixme[4]: Attribute must be annotated.
-            self.similarity_direction = similarity_direction
+            self.similarity_direction: str = similarity_direction
         else:
             raise ValueError(
                 f"{similarity_direction} is not a valid value. "
@@ -157,16 +155,14 @@ class SimilarityInfluence(DataInfluence):
 
         if similarity_metric is cosine_similarity:
             if "replace_nan" in kwargs:
-                # pyre-fixme[4]: Attribute must be annotated.
-                self.replace_nan = kwargs["replace_nan"]
+                self.replace_nan: int = kwargs["replace_nan"]
             else:
                 self.replace_nan = -2 if self.similarity_direction == "max" else 2
             similarity_metric = partial(cosine_similarity, replace_nan=self.replace_nan)
 
         self.similarity_metric = similarity_metric
 
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.influence_src_dataloader = DataLoader(
+        self.influence_src_dataloader: DataLoader[Any] = DataLoader(
             influence_src_dataset, batch_size, shuffle=False
         )
 
@@ -177,9 +173,7 @@ class SimilarityInfluence(DataInfluence):
         additional_forward_args: Optional[Any] = None,
         load_src_from_disk: bool = True,
         **kwargs: Any,
-        # pyre-fixme[24]: Generic type `dict` expects 2 type parameters, use
-        #  `typing.Dict[<key type>, <value type>]` to avoid runtime subscripting errors.
-    ) -> Dict:
+    ) -> dict[str, Any]:
         r"""
         Args:
             inputs (Tensor or tuple[Tensor, ...]): Batch of examples for which

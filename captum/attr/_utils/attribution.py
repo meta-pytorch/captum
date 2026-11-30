@@ -435,7 +435,7 @@ class InternalAttribution(Attribution, Generic[ModuleOrModuleList]):  # type: ig
         """
         Attribution.__init__(self, forward_func)
         self.layer = layer
-        self.device_ids = device_ids
+        self.device_ids: list[int] | None = device_ids
 
 
 # pyre-fixme[24]: Generic type `InternalAttribution` expects 1 type parameter.

@@ -114,7 +114,9 @@ class LayerIntegratedGradients(LayerAttribution, GradientAttribution):
         """
         LayerAttribution.__init__(self, forward_func, layer, device_ids=device_ids)
         GradientAttribution.__init__(self, forward_func)
-        self.ig = IntegratedGradients(forward_func, multiply_by_inputs)
+        self.ig: IntegratedGradients = IntegratedGradients(
+            forward_func, multiply_by_inputs
+        )
 
         if isinstance(layer, list) and len(layer) > 1:
             warnings.warn(
@@ -541,7 +543,9 @@ class LayerIntegratedGradients(LayerAttribution, GradientAttribution):
             )
 
         if self.device_ids is None:
-            self.device_ids = getattr(self.forward_func, "device_ids", None)
+            self.device_ids: list[int] | None = getattr(
+                self.forward_func, "device_ids", None
+            )
 
         inputs_layer = _forward_layer_eval(
             self.forward_func,

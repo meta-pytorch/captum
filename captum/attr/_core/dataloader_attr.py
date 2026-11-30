@@ -9,7 +9,7 @@
 
 from collections import defaultdict
 from copy import copy
-from typing import Callable, cast, Dict, Iterable, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Dict, Iterable, List, Optional, Tuple, Union
 
 import torch
 from captum._utils.common import (
@@ -191,7 +191,7 @@ class DataLoaderAttribution(Attribution):
     def _forward_with_dataloader(
         self,
         batched_perturbed_feature_indices: Tensor,
-        dataloader: torch.utils.data.DataLoader,
+        dataloader: torch.utils.data.DataLoader[Any],
         input_roles: Tuple[int],
         baselines: Tuple[Union[int, float, Tensor], ...],
         feature_mask: Tuple[Tensor, ...],
@@ -264,7 +264,7 @@ class DataLoaderAttribution(Attribution):
 
     def attribute(
         self,
-        dataloader: torch.utils.data.DataLoader,
+        dataloader: torch.utils.data.DataLoader[Any],
         input_roles: Optional[Tuple[int, ...]] = None,
         baselines: BaselineType = None,
         feature_mask: Union[None, Tensor, Tuple[Tensor, ...]] = None,
