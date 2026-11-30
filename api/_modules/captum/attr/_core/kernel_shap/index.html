@@ -88,7 +88,7 @@ src="/_sphinx/documentation_options.js"></script>
             <span class="n">similarity_func</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">kernel_shap_similarity_kernel</span><span class="p">,</span>
             <span class="n">perturb_func</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">kernel_shap_perturb_generator</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">inf_weight</span> <span class="o">=</span> <span class="mf">1000000.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">inf_weight</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1000000.0</span>
 
 <div class="viewcode-block" id="KernelShap.attribute">
 <a class="viewcode-back" href="../../../../kernel_shap.html#captum.attr.KernelShap.attribute">[docs]</a>
@@ -357,8 +357,8 @@ src="/_sphinx/documentation_options.js"></script>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">kernel_shap_similarity_kernel</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="n">_</span><span class="p">,</span>
-        <span class="n">__</span><span class="p">,</span>
+        <span class="n">_</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span>
+        <span class="n">__</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span>
         <span class="n">interpretable_sample</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
@@ -470,7 +470,7 @@ src="/_sphinx/documentation_options.js"></script>
             <span class="n">from_interp_rep_transform</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">random_baseline_from_interp_rep_transform</span><span class="p">,</span>
             <span class="n">to_interp_rep_transform</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">inf_weight</span> <span class="o">=</span> <span class="mf">1000000.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">inf_weight</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1000000.0</span>
 
 <div class="viewcode-block" id="RandomBaselineKernelShap.attribute">
 <a class="viewcode-back" href="../../../../kernel_shap.html#captum.attr.RandomBaselineKernelShap.attribute">[docs]</a>

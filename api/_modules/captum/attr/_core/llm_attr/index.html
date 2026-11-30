@@ -753,7 +753,7 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">    and returns LLMAttributionResult</span>
 <span class="sd">    """</span>
 
-    <span class="n">SUPPORTED_METHODS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">SUPPORTED_METHODS</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">type</span><span class="p">[</span><span class="n">Attribution</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">FeatureAblation</span><span class="p">,</span>
         <span class="n">ShapleyValueSampling</span><span class="p">,</span>
         <span class="n">ShapleyValues</span><span class="p">,</span>
@@ -765,7 +765,11 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">ShapleyValueSampling</span><span class="p">,</span>
         <span class="n">ShapleyValues</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">SUPPORTED_INPUTS</span> <span class="o">=</span> <span class="p">(</span><span class="n">TextTemplateInput</span><span class="p">,</span> <span class="n">TextTokenInput</span><span class="p">,</span> <span class="n">ImageMaskInput</span><span class="p">)</span>
+    <span class="n">SUPPORTED_INPUTS</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">type</span><span class="p">[</span><span class="n">InterpretableInput</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">TextTemplateInput</span><span class="p">,</span>
+        <span class="n">TextTokenInput</span><span class="p">,</span>
+        <span class="n">ImageMaskInput</span><span class="p">,</span>
+    <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -1135,12 +1139,12 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">    and returns LLMAttributionResult</span>
 <span class="sd">    """</span>
 
-    <span class="n">SUPPORTED_METHODS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">SUPPORTED_METHODS</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">type</span><span class="p">[</span><span class="n">Attribution</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">LayerGradientShap</span><span class="p">,</span>
         <span class="n">LayerGradientXActivation</span><span class="p">,</span>
         <span class="n">LayerIntegratedGradients</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">SUPPORTED_INPUTS</span> <span class="o">=</span> <span class="p">(</span><span class="n">TextTokenInput</span><span class="p">,)</span>
+    <span class="n">SUPPORTED_INPUTS</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">type</span><span class="p">[</span><span class="n">InterpretableInput</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">TextTokenInput</span><span class="p">,)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -1326,7 +1330,7 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">    that are hosted remotely and offer logprob APIs.</span>
 <span class="sd">    """</span>
 
-    <span class="n">placeholder_model</span> <span class="o">=</span> <span class="n">_PlaceholderModel</span><span class="p">()</span>
+    <span class="n">placeholder_model</span><span class="p">:</span> <span class="n">_PlaceholderModel</span> <span class="o">=</span> <span class="n">_PlaceholderModel</span><span class="p">()</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>

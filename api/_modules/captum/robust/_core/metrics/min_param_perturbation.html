@@ -190,17 +190,15 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="bp">self</span><span class="o">.</span><span class="n">num_attempts</span> <span class="o">=</span> <span class="n">num_attempts</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">preproc_fn</span> <span class="o">=</span> <span class="n">preproc_fn</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">apply_before_preproc</span> <span class="o">=</span> <span class="n">apply_before_preproc</span>
-        <span class="c1"># pyre-fixme[4]: Attribute must be annotated.</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">correct_fn</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span>
-            <span class="c1"># pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.</span>
-            <span class="n">Callable</span><span class="p">,</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">correct_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span>
+            <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
             <span class="n">correct_fn</span> <span class="k">if</span> <span class="n">correct_fn</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">default_correct_fn</span><span class="p">,</span>
         <span class="p">)</span>
 
         <span class="k">assert</span> <span class="p">(</span>
             <span class="n">mode</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span> <span class="ow">in</span> <span class="n">MinParamPerturbationMode</span><span class="o">.</span><span class="n">__members__</span>
         <span class="p">),</span> <span class="sa">f</span><span class="s2">"Provided perturb mode </span><span class="si">{</span><span class="n">mode</span><span class="si">}</span><span class="s2"> is not valid - must be linear or binary"</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">=</span> <span class="n">MinParamPerturbationMode</span><span class="p">[</span><span class="n">mode</span><span class="o">.</span><span class="n">upper</span><span class="p">()]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="p">:</span> <span class="n">MinParamPerturbationMode</span> <span class="o">=</span> <span class="n">MinParamPerturbationMode</span><span class="p">[</span><span class="n">mode</span><span class="o">.</span><span class="n">upper</span><span class="p">()]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate_batch</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -411,8 +409,7 @@ src="/_sphinx/documentation_options.js"></script>
     <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">inputs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-        <span class="c1"># pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.</span>
-        <span class="n">additional_forward_args</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">additional_forward_args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">target</span><span class="p">:</span> <span class="n">TargetType</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">perturbations_per_eval</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
         <span class="n">attack_kwargs</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>

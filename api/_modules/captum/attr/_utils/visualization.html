@@ -206,11 +206,11 @@ src="/_sphinx/documentation_options.js"></script>
     <span class="nb">all</span> <span class="o">=</span> <span class="mi">4</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_prepare_image</span><span class="p">(</span><span class="n">attr_visual</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_prepare_image</span><span class="p">(</span><span class="n">attr_visual</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">attr_visual</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_prepare_image_for_display</span><span class="p">(</span><span class="n">original_image</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_prepare_image_for_display</span><span class="p">(</span><span class="n">original_image</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
     <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">original_image</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">):</span>
         <span class="n">min_value</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">original_image</span><span class="p">)</span>
         <span class="n">max_value</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">original_image</span><span class="p">)</span>
@@ -223,7 +223,7 @@ src="/_sphinx/documentation_options.js"></script>
     <span class="k">return</span> <span class="n">_prepare_image</span><span class="p">(</span><span class="n">original_image</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_normalize_scale</span><span class="p">(</span><span class="n">attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span> <span class="n">scale_factor</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_normalize_scale</span><span class="p">(</span><span class="n">attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">scale_factor</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
     <span class="k">if</span> <span class="n">scale_factor</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
             <span class="s2">"No non-zero attribution values found for the selected sign; "</span>
@@ -243,7 +243,7 @@ src="/_sphinx/documentation_options.js"></script>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_cumulative_sum_threshold</span><span class="p">(</span>
-    <span class="n">values</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span> <span class="n">percentile</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span>
+    <span class="n">values</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">percentile</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
     <span class="c1"># given values should be non-negative</span>
     <span class="k">assert</span> <span class="n">percentile</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">percentile</span> <span class="o">&lt;=</span> <span class="mi">100</span><span class="p">,</span> <span class="p">(</span>
@@ -256,10 +256,10 @@ src="/_sphinx/documentation_options.js"></script>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_normalize_attr</span><span class="p">(</span>
-    <span class="n">attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>  <span class="c1"># 2D (H, W)</span>
+    <span class="n">attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>  <span class="c1"># 2D (H, W)</span>
     <span class="n">sign</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">outlier_perc</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
     <span class="n">sign_type</span> <span class="o">=</span> <span class="n">VisualizeSign</span><span class="p">[</span><span class="n">sign</span><span class="p">]</span>
 
     <span class="c1"># Apply sign-specific transformation to filter/transform attribution values</span>
@@ -327,7 +327,7 @@ src="/_sphinx/documentation_options.js"></script>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_visualize_original_image</span><span class="p">(</span>
     <span class="n">plt_axis</span><span class="p">:</span> <span class="n">Axes</span><span class="p">,</span>
-    <span class="n">original_image</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">],</span>
+    <span class="n">original_image</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]],</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="k">assert</span> <span class="p">(</span>
@@ -341,7 +341,7 @@ src="/_sphinx/documentation_options.js"></script>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_visualize_heat_map</span><span class="p">(</span>
     <span class="n">plt_axis</span><span class="p">:</span> <span class="n">Axes</span><span class="p">,</span>
-    <span class="n">norm_attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
+    <span class="n">norm_attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
     <span class="n">cmap</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Colormap</span><span class="p">],</span>
     <span class="n">vmin</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">vmax</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -354,8 +354,8 @@ src="/_sphinx/documentation_options.js"></script>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_visualize_blended_heat_map</span><span class="p">(</span>
     <span class="n">plt_axis</span><span class="p">:</span> <span class="n">Axes</span><span class="p">,</span>
-    <span class="n">original_image</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
-    <span class="n">norm_attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
+    <span class="n">original_image</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">norm_attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
     <span class="n">cmap</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Colormap</span><span class="p">],</span>
     <span class="n">vmin</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">vmax</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -380,8 +380,8 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="k">def</span><span class="w"> </span><span class="nf">_visualize_masked_image</span><span class="p">(</span>
     <span class="n">plt_axis</span><span class="p">:</span> <span class="n">Axes</span><span class="p">,</span>
     <span class="n">sign</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-    <span class="n">original_image</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
-    <span class="n">norm_attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
+    <span class="n">original_image</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">norm_attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="k">assert</span> <span class="n">VisualizeSign</span><span class="p">[</span><span class="n">sign</span><span class="p">]</span><span class="o">.</span><span class="n">value</span> <span class="o">!=</span> <span class="n">VisualizeSign</span><span class="o">.</span><span class="n">all</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span>
@@ -395,8 +395,8 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="k">def</span><span class="w"> </span><span class="nf">_visualize_alpha_scaling</span><span class="p">(</span>
     <span class="n">plt_axis</span><span class="p">:</span> <span class="n">Axes</span><span class="p">,</span>
     <span class="n">sign</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-    <span class="n">original_image</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
-    <span class="n">norm_attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
+    <span class="n">original_image</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">norm_attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="k">assert</span> <span class="n">VisualizeSign</span><span class="p">[</span><span class="n">sign</span><span class="p">]</span><span class="o">.</span><span class="n">value</span> <span class="o">!=</span> <span class="n">VisualizeSign</span><span class="o">.</span><span class="n">all</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span>
@@ -414,7 +414,7 @@ src="/_sphinx/documentation_options.js"></script>
     <span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_get_image_attr_visualization_array</span><span class="p">(</span><span class="n">image</span><span class="p">:</span> <span class="n">AxesImage</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_image_attr_visualization_array</span><span class="p">(</span><span class="n">image</span><span class="p">:</span> <span class="n">AxesImage</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
     <span class="n">image_array</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">get_array</span><span class="p">())</span>
 
     <span class="k">if</span> <span class="n">image_array</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
@@ -427,8 +427,8 @@ src="/_sphinx/documentation_options.js"></script>
 
 <span class="nd">@overload</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">visualize_image_attr</span><span class="p">(</span>
-    <span class="n">attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
-    <span class="n">original_image</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">original_image</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"heat_map"</span><span class="p">,</span>
     <span class="n">sign</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"absolute_value"</span><span class="p">,</span>
     <span class="n">plt_fig_axis</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">Figure</span><span class="p">,</span> <span class="n">Axes</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -445,8 +445,8 @@ src="/_sphinx/documentation_options.js"></script>
 
 <span class="nd">@overload</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">visualize_image_attr</span><span class="p">(</span>
-    <span class="n">attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
-    <span class="n">original_image</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">original_image</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"heat_map"</span><span class="p">,</span>
     <span class="n">sign</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"absolute_value"</span><span class="p">,</span>
     <span class="n">plt_fig_axis</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">Figure</span><span class="p">,</span> <span class="n">Axes</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -458,14 +458,14 @@ src="/_sphinx/documentation_options.js"></script>
     <span class="n">fig_size</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
     <span class="n">use_pyplot</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">return_numpy</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="kc">True</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">:</span> <span class="o">...</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span> <span class="o">...</span>
 
 
 <div class="viewcode-block" id="visualize_image_attr">
 <a class="viewcode-back" href="../../../../utilities.html#captum.attr.visualization.visualize_image_attr">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">visualize_image_attr</span><span class="p">(</span>
-    <span class="n">attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
-    <span class="n">original_image</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">original_image</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"heat_map"</span><span class="p">,</span>
     <span class="n">sign</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"absolute_value"</span><span class="p">,</span>
     <span class="n">plt_fig_axis</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">Figure</span><span class="p">,</span> <span class="n">Axes</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -477,7 +477,7 @@ src="/_sphinx/documentation_options.js"></script>
     <span class="n">fig_size</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
     <span class="n">use_pyplot</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">return_numpy</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">Figure</span><span class="p">,</span> <span class="n">Axes</span><span class="p">],</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">]:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">Figure</span><span class="p">,</span> <span class="n">Axes</span><span class="p">],</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Visualizes attribution for a given image by normalizing attribution values</span>
 <span class="sd">    of the desired sign (positive, negative, absolute value, or all) and displaying</span>
@@ -674,7 +674,7 @@ src="/_sphinx/documentation_options.js"></script>
     <span class="k">if</span> <span class="n">title</span><span class="p">:</span>
         <span class="n">plt_axis</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">)</span>
 
-    <span class="n">visualization_array</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">visualization_array</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">return_numpy</span><span class="p">:</span>
         <span class="n">image</span> <span class="o">=</span> <span class="n">heat_map</span> <span class="k">if</span> <span class="n">heat_map</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">plt_axis</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
         <span class="n">visualization_array</span> <span class="o">=</span> <span class="n">_get_image_attr_visualization_array</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
@@ -683,7 +683,7 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 
     <span class="k">if</span> <span class="n">return_numpy</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span> <span class="n">visualization_array</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">visualization_array</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">plt_fig</span><span class="p">,</span> <span class="n">plt_axis</span></div>
 
@@ -692,8 +692,8 @@ src="/_sphinx/documentation_options.js"></script>
 <div class="viewcode-block" id="visualize_image_attr_multiple">
 <a class="viewcode-back" href="../../../../utilities.html#captum.attr.visualization.visualize_image_attr_multiple">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">visualize_image_attr_multiple</span><span class="p">(</span>
-    <span class="n">attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
-    <span class="n">original_image</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">],</span>
+    <span class="n">attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">original_image</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]],</span>
     <span class="n">methods</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
     <span class="n">signs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
     <span class="n">titles</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -783,7 +783,7 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="c1"># Figure.subplots returns Axes or array of Axes</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="c1"># https://github.com/numpy/numpy/issues/24738</span>
-        <span class="n">plt_axis</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">List</span><span class="p">[</span><span class="n">Axes</span><span class="p">],</span> <span class="n">cast</span><span class="p">(</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span> <span class="n">plt_axis_np</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+        <span class="n">plt_axis</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">List</span><span class="p">[</span><span class="n">Axes</span><span class="p">],</span> <span class="n">cast</span><span class="p">(</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">plt_axis_np</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
         <span class="n">plt_axis_list</span> <span class="o">=</span> <span class="n">plt_axis</span>
         <span class="c1"># Figure.subplots returns Axes or array of Axes</span>
 
@@ -806,10 +806,10 @@ src="/_sphinx/documentation_options.js"></script>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_plot_attrs_as_axvspan</span><span class="p">(</span>
-    <span class="n">attr_vals</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
-    <span class="n">x_vals</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
+    <span class="n">attr_vals</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">x_vals</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
     <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span><span class="p">,</span>
-    <span class="n">x_values</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
+    <span class="n">x_values</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
     <span class="n">cmap</span><span class="p">:</span> <span class="n">LinearSegmentedColormap</span><span class="p">,</span>
     <span class="n">cm_norm</span><span class="p">:</span> <span class="n">Normalize</span><span class="p">,</span>
     <span class="n">alpha_overlay</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -829,11 +829,11 @@ src="/_sphinx/documentation_options.js"></script>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_visualize_overlay_individual</span><span class="p">(</span>
     <span class="n">num_channels</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-    <span class="n">plt_axis_list</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
-    <span class="n">x_values</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
-    <span class="n">data</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
+    <span class="n">plt_axis_list</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">x_values</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
     <span class="n">channel_labels</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-    <span class="n">norm_attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
+    <span class="n">norm_attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
     <span class="n">cmap</span><span class="p">:</span> <span class="n">LinearSegmentedColormap</span><span class="p">,</span>
     <span class="n">cm_norm</span><span class="p">:</span> <span class="n">Normalize</span><span class="p">,</span>
     <span class="n">alpha_overlay</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -863,11 +863,11 @@ src="/_sphinx/documentation_options.js"></script>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_visualize_overlay_combined</span><span class="p">(</span>
     <span class="n">num_channels</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-    <span class="n">plt_axis_list</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
-    <span class="n">x_values</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
-    <span class="n">data</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
+    <span class="n">plt_axis_list</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">x_values</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
     <span class="n">channel_labels</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-    <span class="n">norm_attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
+    <span class="n">norm_attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
     <span class="n">cmap</span><span class="p">:</span> <span class="n">LinearSegmentedColormap</span><span class="p">,</span>
     <span class="n">cm_norm</span><span class="p">:</span> <span class="n">Normalize</span><span class="p">,</span>
     <span class="n">alpha_overlay</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -897,11 +897,11 @@ src="/_sphinx/documentation_options.js"></script>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_visualize_colored_graph</span><span class="p">(</span>
     <span class="n">num_channels</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-    <span class="n">plt_axis_list</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
-    <span class="n">x_values</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
-    <span class="n">data</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
+    <span class="n">plt_axis_list</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">x_values</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
     <span class="n">channel_labels</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-    <span class="n">norm_attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
+    <span class="n">norm_attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
     <span class="n">cmap</span><span class="p">:</span> <span class="n">LinearSegmentedColormap</span><span class="p">,</span>
     <span class="n">cm_norm</span><span class="p">:</span> <span class="n">Normalize</span><span class="p">,</span>
     <span class="n">alpha_overlay</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -933,9 +933,9 @@ src="/_sphinx/documentation_options.js"></script>
 <div class="viewcode-block" id="visualize_timeseries_attr">
 <a class="viewcode-back" href="../../../../utilities.html#captum.attr.visualization.visualize_timeseries_attr">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">visualize_timeseries_attr</span><span class="p">(</span>
-    <span class="n">attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
-    <span class="n">data</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
-    <span class="n">x_values</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">attr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">x_values</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"overlay_individual"</span><span class="p">,</span>
     <span class="n">sign</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"absolute_value"</span><span class="p">,</span>
     <span class="n">channel_labels</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -1194,30 +1194,30 @@ src="/_sphinx/documentation_options.js"></script>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">word_attributions</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
-        <span class="n">pred_prob</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-        <span class="n">pred_class</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-        <span class="n">true_class</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-        <span class="n">attr_class</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-        <span class="n">attr_score</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">pred_prob</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">Tensor</span><span class="p">,</span>
+        <span class="n">pred_class</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Tensor</span><span class="p">,</span>
+        <span class="n">true_class</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Tensor</span><span class="p">,</span>
+        <span class="n">attr_class</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Tensor</span><span class="p">,</span>
+        <span class="n">attr_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">Tensor</span><span class="p">,</span>
         <span class="n">raw_input_ids</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-        <span class="n">convergence_score</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">convergence_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">Tensor</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">word_attributions</span><span class="p">:</span> <span class="n">Tensor</span> <span class="o">=</span> <span class="n">word_attributions</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">pred_prob</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">pred_prob</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pred_prob</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">Tensor</span> <span class="o">=</span> <span class="n">pred_prob</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">pred_class</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">pred_class</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pred_class</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Tensor</span> <span class="o">=</span> <span class="n">pred_class</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">true_class</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">true_class</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">true_class</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Tensor</span> <span class="o">=</span> <span class="n">true_class</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">attr_class</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">attr_class</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">attr_class</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Tensor</span> <span class="o">=</span> <span class="n">attr_class</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">attr_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">attr_score</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">attr_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">Tensor</span> <span class="o">=</span> <span class="n">attr_score</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">raw_input_ids</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">raw_input_ids</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">convergence_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">convergence_score</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">convergence_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">Tensor</span> <span class="o">=</span> <span class="n">convergence_score</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_get_color</span><span class="p">(</span><span class="n">attr</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -1234,7 +1234,7 @@ src="/_sphinx/documentation_options.js"></script>
     <span class="k">return</span> <span class="s2">"hsl(</span><span class="si">{}</span><span class="s2">, </span><span class="si">{}</span><span class="s2">%, </span><span class="si">{}</span><span class="s2">%)"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">hue</span><span class="p">,</span> <span class="n">sat</span><span class="p">,</span> <span class="n">lig</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">format_classname</span><span class="p">(</span><span class="n">classname</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">format_classname</span><span class="p">(</span><span class="n">classname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="k">return</span> <span class="s1">'&lt;td&gt;&lt;text style="padding-right:2em"&gt;&lt;b&gt;</span><span class="si">{}</span><span class="s1">&lt;/b&gt;&lt;/text&gt;&lt;/td&gt;'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">classname</span><span class="p">)</span>
 
 
