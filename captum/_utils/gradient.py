@@ -136,8 +136,9 @@ def compute_gradients(
             "Target not provided when necessary, cannot"
             " take gradient with respect to multiple outputs."
         )
-        # torch.sum() reduces the overhead so only one gradient call is made.
-        grads = torch.autograd.grad(outputs.sum(), inputs)
+        # Passing a materialized all-ones grad_outputs keeps a single autograd root
+        # while matching torch.unbind(outputs) behavior
+        grads = torch.autograd.grad(outputs, inputs, grad_outputs=torch.ones_like(outputs))
     return grads
 
 

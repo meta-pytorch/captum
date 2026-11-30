@@ -165,6 +165,62 @@ class Test(BaseTest):
         grads = compute_gradients(model, input, target_ind=0)[0]
         assertTensorAlmostEqual(self, grads, [[3.0, 3.0, 3.0]], delta=0.01, mode="max")
 
+    def test_grad_unbind_equivalence(self) -> None:
+        torch.manual_seed(0)
+        batch_size = 16
+        in_features = 5
+        num_classes = 4
+
+        input = torch.randn(batch_size, in_features, requires_grad=True)
+
+        # target=None with model output of shape (N,)
+        scalar_model = torch.nn.Sequential(
+            torch.nn.Linear(in_features, 8),
+            torch.nn.ReLU(),
+            torch.nn.Linear(8, 1),
+        )
+
+        def scalar_forward(x: torch.Tensor) -> torch.Tensor:
+            return scalar_model(x).squeeze(-1)
+
+        grads = compute_gradients(scalar_forward, input)[0]
+        expected = torch.autograd.grad(
+            torch.unbind(scalar_forward(input)), input
+        )[0]
+        assertTensorAlmostEqual(self, grads, expected, delta=1e-6, mode="max")
+
+        # int and list targets with model output of shape (N, C)
+        multi_model = torch.nn.Sequential(
+            torch.nn.Linear(in_features, 8),
+            torch.nn.ReLU(),
+            torch.nn.Linear(8, num_classes),
+        )
+
+        int_target = 2
+        grads_int = compute_gradients(
+            multi_model, input, target_ind=int_target
+        )[0]
+        expected_int = torch.autograd.grad(
+            torch.unbind(multi_model(input)[:, int_target]), input
+        )[0]
+        assertTensorAlmostEqual(
+            self, grads_int, expected_int, delta=1e-6, mode="max"
+        )
+
+        list_target = [i % num_classes for i in range(batch_size)]
+        grads_list = compute_gradients(
+            multi_model, input, target_ind=list_target
+        )[0]
+        expected_list = torch.autograd.grad(
+            torch.unbind(
+                multi_model(input)[torch.arange(batch_size), list_target]
+            ),
+            input,
+        )[0]
+        assertTensorAlmostEqual(
+            self, grads_list, expected_list, delta=1e-6, mode="max"
+        )
+
     def test_layer_gradient_linear0(self) -> None:
         model = BasicModel_MultiLayer()
         input = torch.tensor([[5.0, -11.0, 23.0]], requires_grad=True)
