@@ -66,7 +66,14 @@ class ClassSummarizer(Summarizer, Generic[KeyType]):
         num_labels = 1
 
         labels_typed: Union[List[Any], Tensor]
-        if isinstance(labels, list) or isinstance(labels, Tensor):
+        if isinstance(labels, Tensor):
+            # Normalize Tensor labels to Python values so that identical labels
+            # map to the same class key. Indexing a Tensor yields scalar tensors
+            # which are used as dict keys by identity, splitting equal labels
+            # into separate classes (see issue #1959).
+            labels_typed = labels.tolist()
+            num_labels = len(labels_typed)
+        elif isinstance(labels, list):
             labels_typed = labels
             num_labels = len(labels)  # = labels.size(0) if tensor
         else:

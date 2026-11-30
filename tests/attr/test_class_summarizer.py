@@ -9,7 +9,7 @@
 from typing import List, Optional, Tuple, Union
 
 import torch
-from captum.attr import ClassSummarizer, CommonStats
+from captum.attr import ClassSummarizer, CommonStats, Count, Mean
 from captum.testing.helpers import BaseTest
 from torch import Tensor
 
@@ -100,6 +100,35 @@ class Test(BaseTest):
                     batch_size=batch_size, sizes=sizes_plus_batch, classes=classes
                 ):
                     self.class_test(data, classes, sizes)
+
+    def test_tensor_labels_match_list_labels(self) -> None:
+        # Regression test for #1959: Tensor labels must group identically to the
+        # equivalent Python list, instead of creating one class per example.
+        x = torch.tensor([[1.0], [3.0], [10.0], [20.0]])
+        labels_list = [0, 0, 1, 1]
+        labels_tensor = torch.tensor([0, 0, 1, 1])
+
+        list_summarizer = ClassSummarizer(stats=[Mean(), Count()])
+        list_summarizer.update(x, labels_list)
+        list_summaries = list_summarizer.class_summaries
+
+        tensor_summarizer = ClassSummarizer(stats=[Mean(), Count()])
+        tensor_summarizer.update(x, labels_tensor)
+        tensor_summaries = tensor_summarizer.class_summaries
+
+        # Both inputs must produce the same two class keys.
+        self.assertEqual(set(list_summaries.keys()), {0, 1})
+        self.assertEqual(set(tensor_summaries.keys()), {0, 1})
+        self.assertEqual(len(tensor_summaries), 2)
+        self.assertTrue(0 in tensor_summaries)
+        self.assertTrue(1 in tensor_summaries)
+
+        # Per-class stats must match between the list and Tensor calls.
+        for clazz in (0, 1):
+            list_stats = list_summaries[clazz][0]
+            tensor_stats = tensor_summaries[clazz][0]
+            self.assertTrue(torch.equal(list_stats["mean"], tensor_stats["mean"]))
+            self.assertEqual(list_stats["count"], tensor_stats["count"])
 
     def test_no_class(self) -> None:
         size = (30, 20)
