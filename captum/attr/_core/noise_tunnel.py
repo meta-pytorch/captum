@@ -7,7 +7,20 @@
 
 # pyre-strict
 from enum import Enum
-from typing import Any, cast, Dict, List, Optional, Sequence, Tuple, Union
+from typing import (
+    Any,
+    cast,
+    Dict,
+    Generic,
+    List,
+    Literal,
+    Optional,
+    overload,
+    Sequence,
+    Tuple,
+    TypeVar,
+    Union,
+)
 
 import torch
 from captum._utils.common import (
@@ -19,10 +32,20 @@ from captum._utils.common import (
     _format_tensor_into_tuples,
     _is_tuple,
 )
-from captum.attr._utils.attribution import Attribution, GradientAttribution
+from captum._utils.typing import LayerAttributionOutput, TensorOrTupleOfTensorsGeneric
+from captum.attr._utils.attribution import (
+    Attribution,
+    GradientAttribution,
+    LayerAttribution,
+)
 from captum.attr._utils.common import _validate_noise_tunnel_type
 from captum.log import log_usage
 from torch import Tensor
+
+# The attribution method a `NoiseTunnel` wraps. `NoiseTunnel` returns what that
+# method returns, so its result types depend on it.
+_AttributionT = TypeVar("_AttributionT", bound=Attribution)
+_LayerAttributionT = TypeVar("_LayerAttributionT", bound=LayerAttribution)
 
 
 class NoiseTunnelType(Enum):
@@ -34,7 +57,7 @@ class NoiseTunnelType(Enum):
 SUPPORTED_NOISE_TUNNEL_TYPES: List[str] = list(NoiseTunnelType.__members__.keys())
 
 
-class NoiseTunnel(Attribution):
+class NoiseTunnel(Attribution, Generic[_AttributionT]):
     r"""
     Adds gaussian noise to each input in the batch `nt_samples` times
     and applies the given attribution algorithm to each of the samples.
@@ -65,7 +88,7 @@ class NoiseTunnel(Attribution):
     _multiply_by_inputs: bool
     is_gradient_method: bool
 
-    def __init__(self, attribution_method: Attribution) -> None:
+    def __init__(self, attribution_method: _AttributionT) -> None:
         r"""
         Args:
             attribution_method (Attribution): An instance of any attribution algorithm
@@ -83,6 +106,81 @@ class NoiseTunnel(Attribution):
     @property
     def multiplies_by_inputs(self) -> bool:
         return self._multiply_by_inputs
+
+    @overload
+    def attribute(
+        self: "NoiseTunnel[_LayerAttributionT]",
+        inputs: Tensor | tuple[Tensor, ...],
+        nt_type: str = "smoothgrad",
+        nt_samples: int = 5,
+        nt_samples_batch_size: int | None = None,
+        stdevs: float | tuple[float, ...] = 1.0,
+        draw_baseline_from_distrib: bool = False,
+        *,
+        return_convergence_delta: Literal[False] = False,
+        **kwargs: Any,
+    ) -> LayerAttributionOutput: ...
+
+    @overload
+    def attribute(
+        self: "NoiseTunnel[_LayerAttributionT]",
+        inputs: Tensor | tuple[Tensor, ...],
+        nt_type: str = "smoothgrad",
+        nt_samples: int = 5,
+        nt_samples_batch_size: int | None = None,
+        stdevs: float | tuple[float, ...] = 1.0,
+        draw_baseline_from_distrib: bool = False,
+        *,
+        return_convergence_delta: Literal[True],
+        **kwargs: Any,
+    ) -> tuple[LayerAttributionOutput, Tensor]: ...
+
+    @overload
+    def attribute(
+        self,
+        inputs: TensorOrTupleOfTensorsGeneric,
+        nt_type: str = "smoothgrad",
+        nt_samples: int = 5,
+        nt_samples_batch_size: int | None = None,
+        stdevs: float | tuple[float, ...] = 1.0,
+        draw_baseline_from_distrib: bool = False,
+        *,
+        return_convergence_delta: Literal[False] = False,
+        **kwargs: Any,
+    ) -> TensorOrTupleOfTensorsGeneric: ...
+
+    @overload
+    def attribute(
+        self,
+        inputs: TensorOrTupleOfTensorsGeneric,
+        nt_type: str = "smoothgrad",
+        nt_samples: int = 5,
+        nt_samples_batch_size: int | None = None,
+        stdevs: float | tuple[float, ...] = 1.0,
+        draw_baseline_from_distrib: bool = False,
+        *,
+        return_convergence_delta: Literal[True],
+        **kwargs: Any,
+    ) -> tuple[TensorOrTupleOfTensorsGeneric, Tensor]: ...
+
+    @overload
+    def attribute(
+        self,
+        inputs: Tensor | tuple[Tensor, ...],
+        nt_type: str = "smoothgrad",
+        nt_samples: int = 5,
+        nt_samples_batch_size: int | None = None,
+        stdevs: float | tuple[float, ...] = 1.0,
+        draw_baseline_from_distrib: bool = False,
+        *,
+        return_convergence_delta: bool = False,
+        **kwargs: Any,
+    ) -> (
+        Tensor
+        | tuple[Tensor, Tensor]
+        | tuple[Tensor, ...]
+        | tuple[tuple[Tensor, ...], Tensor]
+    ): ...
 
     @log_usage(part_of_slo=True)
     def attribute(
