@@ -1,35 +1,102 @@
-<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta http-equiv="X-UA-Compatible" content="IE=edge"/><title>Captum · Model Interpretability for PyTorch</title><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="generator" content="Docusaurus"/><meta name="description" content="Model Interpretability for PyTorch"/><meta name="docsearch:language" content="en"/><meta property="og:title" content="Captum · Model Interpretability for PyTorch"/><meta property="og:type" content="website"/><meta property="og:url" content="https://captum.ai/"/><meta property="og:description" content="Model Interpretability for PyTorch"/><meta property="og:image" content="https://captum.ai/img/captum-icon.png"/><meta name="twitter:card" content="summary"/><meta name="twitter:image" content="https://captum.ai/img/captum.png"/><link rel="shortcut icon" href="/img/captum.ico"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/docsearch.js/1/docsearch.min.css"/><link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/styles/default.min.css"/><script>
-              (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-              (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-              m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-              })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+<!DOCTYPE html>
 
-              ga('create', 'UA-44373548-48', 'auto');
-              ga('send', 'pageview');
-            </script><script type="text/javascript" src="https://buttons.github.io/buttons.js"></script><script type="text/javascript" src="/js/code_block_buttons.js"></script><script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.0/clipboard.min.js"></script><script src="https://unpkg.com/vanilla-back-to-top@7.1.14/dist/vanilla-back-to-top.min.js"></script><script>
-        document.addEventListener('DOMContentLoaded', function() {
-          addBackToTop(
-            {"zIndex":100}
-          )
-        });
-        </script><script src="/js/scrollSpy.js"></script><link rel="stylesheet" href="/css/main.css"/><script src="/js/codetabs.js"></script></head><body><div class="fixedHeaderContainer"><div class="headerWrapper wrapper"><header><a href="/"><img class="logo" src="/img/captum_logo.svg" alt="Captum"/></a><div class="navigationWrapper navigationSlider"><nav class="slidingNav"><ul class="nav-site nav-site-internal"><li class=""><a href="/docs/introduction" target="_self">Docs</a></li><li class=""><a href="/tutorials/" target="_self">Tutorials</a></li><li class=""><a href="/api/" target="_self">API Reference</a></li><li class=""><a href="https://github.com/pytorch/captum" target="_self">GitHub</a></li><li class="navSearchWrapper reactNavSearchWrapper"><input type="text" id="search_input_react" placeholder="Search" title="Search"/></li></ul></nav></div></header></div></div><div class="navPusher"><div>
-<script type="text/javascript" id="documentation_options" data-url_root="./"
-src="/_sphinx/documentation_options.js"></script>
-<script type="text/javascript" src="/_sphinx/jquery.js"></script>
-<script type="text/javascript" src="/_sphinx/underscore.js"></script>
-<script type="text/javascript" src="/_sphinx/doctools.js"></script>
-<script type="text/javascript" src="/_sphinx/language_data.js"></script>
-<script type="text/javascript" src="/_sphinx/searchtools.js"></script>
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>captum.module.gaussian_stochastic_gates &#8212; Captum</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/basic.css?v=686e5160" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/alabaster.css?v=27fed22d" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/katex-math.css?v=05624691" />
+    <script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/katex.min.js?v=5cc8ed51"></script>
+    <script src="../../../_static/auto-render.min.js?v=af98beb9"></script>
+    <script src="../../../_static/katex_autorenderer.js?v=bebc588a"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
 
-<script src="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/katex.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/contrib/auto-render.min.js"></script>
-<script src="/_sphinx/katex_autorenderer.js"></script>
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/katex.min.css" />
-<div class="sphinx wrapper"><div class="document">
-<div class="documentwrapper">
-<div class="bodywrapper">
-<div class="body" role="main">
-<h1>Source code for captum.module.gaussian_stochastic_gates</h1><div class="highlight"><pre>
+   
+  <link rel="stylesheet" href="../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+<link rel="icon" href="../../../../img/captum.ico">
+<style>
+  .captum-header, .captum-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    padding: 12px 24px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+  }
+  .captum-header {
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+  .captum-header a, .captum-footer a {
+    border: none;
+    text-decoration: none;
+  }
+  .captum-header a {
+    color: #1c1e21;
+    font-weight: 500;
+  }
+  .captum-header a:hover {
+    color: #f29837;
+  }
+  .captum-header img {
+    display: block;
+    height: 32px;
+  }
+  .captum-header .captum-github {
+    margin-left: auto;
+  }
+  .captum-footer {
+    justify-content: center;
+    margin-top: 40px;
+    background: #303846;
+    color: #ebedf0;
+    font-size: 14px;
+  }
+  .captum-footer a {
+    color: #ebedf0;
+  }
+  /* Alabaster pads the body on narrow screens; keep both bars full width. */
+  @media screen and (max-width: 940px) {
+    .captum-header {
+      margin: -20px -30px 20px;
+    }
+    .captum-footer {
+      margin: 40px -30px -20px;
+    }
+  }
+</style>
+  </head><body>
+<nav class="captum-header" aria-label="Captum site">
+  <a href="../../../../"><img src="../../../../img/captum_logo.svg" alt="Captum"></a>
+  <a href="../../../../docs/introduction">Docs</a>
+  <a href="../../../../docs/tutorials">Tutorials</a>
+  <a href="../../../index.html">API Reference</a>
+  <a class="captum-github" href="https://github.com/meta-pytorch/captum">GitHub</a>
+</nav>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <h1>Source code for captum.module.gaussian_stochastic_gates</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 
 <span class="c1"># Copyright (c) Meta Platforms, Inc. and affiliates.</span>
@@ -49,7 +116,7 @@ src="/_sphinx/documentation_options.js"></script>
 <div class="viewcode-block" id="GaussianStochasticGates">
 <a class="viewcode-back" href="../../../gaussian_stg.html#captum.module.GaussianStochasticGates">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">GaussianStochasticGates</span><span class="p">(</span><span class="n">StochasticGatesBase</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Stochastic Gates with Gaussian distribution.</span>
 
 <span class="sd">    Stochastic Gates is a practical solution to add L0 norm regularization for neural</span>
@@ -58,7 +125,7 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">    L0 is a non-differentiable combinatorial problem. To surrogate L0, Stochastic Gate</span>
 <span class="sd">    uses certain continuous probability distributions (e.g., Concrete, Gaussian) with</span>
 <span class="sd">    hard-sigmoid rectification as a continuous smoothed Bernoulli distribution</span>
-<span class="sd">    determining the weight of a parameter, i.e., gate. Then L0 is equal to the gates's</span>
+<span class="sd">    determining the weight of a parameter, i.e., gate. Then L0 is equal to the gates&#39;s</span>
 <span class="sd">    non-zero probability represented by the parameters of the continuous probability</span>
 <span class="sd">    distribution. The gate value can also be reparameterized to the distribution</span>
 <span class="sd">    parameters with a noise. So the expected L0 can be optimized through learning</span>
@@ -67,7 +134,7 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">    GaussianStochasticGates adopts a gaussian distribution as the smoothed Bernoulli</span>
 <span class="sd">    distribution of gate. While the smoothed Bernoulli distribution should be</span>
 <span class="sd">    within 0 and 1, gaussian does not have boundaries. So hard-sigmoid rectification</span>
-<span class="sd">    is used to "fold" the parts smaller than 0 or larger than 1 back to 0 and 1.</span>
+<span class="sd">    is used to &quot;fold&quot; the parts smaller than 0 or larger than 1 back to 0 and 1.</span>
 
 <span class="sd">    More details can be found in the original paper:</span>
 <span class="sd">    https://arxiv.org/abs/1810.04247</span>
@@ -78,7 +145,7 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">        &gt;&gt;&gt; stg = GaussianStochasticGates(n_params, reg_weight=0.01)</span>
 <span class="sd">        &gt;&gt;&gt; inputs = torch.randn(3, n_params)  # mock inputs with batch size of 3</span>
 <span class="sd">        &gt;&gt;&gt; gated_inputs, reg = stg(mock_inputs)  # gate the inputs</span>
-<span class="sd">    """</span>
+<span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -86,9 +153,9 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">mask</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tensor</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">reg_weight</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
         <span class="n">std</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span>
-        <span class="n">reg_reduction</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"sum"</span><span class="p">,</span>
+        <span class="n">reg_reduction</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;sum&quot;</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Args:</span>
 <span class="sd">            n_gates (int): number of gates.</span>
 
@@ -108,13 +175,13 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">                Default: 0.5</span>
 
 <span class="sd">            reg_reduction (str, optional): the reduction to apply to the regularization:</span>
-<span class="sd">                ``'none'`` | ``'mean'`` | ``'sum'``. ``'none'``: no reduction will be</span>
+<span class="sd">                ``&#39;none&#39;`` | ``&#39;mean&#39;`` | ``&#39;sum&#39;``. ``&#39;none&#39;``: no reduction will be</span>
 <span class="sd">                applied and it will be the same as the return of ``get_active_probs``,</span>
-<span class="sd">                ``'mean'``: the sum of the gates non-zero probabilities will be divided</span>
-<span class="sd">                by the number of gates, ``'sum'``: the gates non-zero probabilities will</span>
+<span class="sd">                ``&#39;mean&#39;``: the sum of the gates non-zero probabilities will be divided</span>
+<span class="sd">                by the number of gates, ``&#39;sum&#39;``: the gates non-zero probabilities will</span>
 <span class="sd">                be summed.</span>
-<span class="sd">                Default: ``'sum'``</span>
-<span class="sd">        """</span>
+<span class="sd">                Default: ``&#39;sum&#39;``</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">n_gates</span><span class="p">,</span>
             <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">,</span>
@@ -126,11 +193,11 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">nn</span><span class="o">.</span><span class="n">init</span><span class="o">.</span><span class="n">normal_</span><span class="p">(</span><span class="n">mu</span><span class="p">,</span> <span class="n">mean</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">std</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">mu</span><span class="p">:</span> <span class="n">nn</span><span class="o">.</span><span class="n">Parameter</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="n">mu</span><span class="p">)</span>
 
-        <span class="k">assert</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">std</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"the standard deviation should be positive, received </span><span class="si">{</span><span class="n">std</span><span class="si">}</span><span class="s2">"</span>  <span class="c1"># type: ignore  # noqa: E501 line too long</span>
+        <span class="k">assert</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">std</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;the standard deviation should be positive, received </span><span class="si">{</span><span class="n">std</span><span class="si">}</span><span class="s2">&quot;</span>  <span class="c1"># type: ignore  # noqa: E501 line too long</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">std</span> <span class="o">=</span> <span class="n">std</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_sample_gate_values</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Sample gate values for each example in the batch from the Gaussian distribution</span>
 
 <span class="sd">        Args:</span>
@@ -138,7 +205,7 @@ src="/_sphinx/documentation_options.js"></script>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            gate_values (Tensor): gate value tensor of shape(batch_size, n_gates)</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">training</span><span class="p">:</span>
             <span class="n">n</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">batch_size</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_gates</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mu</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
@@ -148,34 +215,34 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">mu</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="n">batch_size</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_gates</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_get_gate_values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Get the raw gate values, which are the means of the underneath gate</span>
 <span class="sd">        distributions, the learned mu</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            gate_values (Tensor): value of each gate after model is trained</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">mu</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_get_gate_active_probs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Get the active probability of each gate, i.e, gate value &gt; 0, in the</span>
 <span class="sd">        Gaussian distribution</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            probs (Tensor): probabilities tensor of the gates are active</span>
 <span class="sd">                in shape(n_gates)</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">std</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">std</span>
-        <span class="k">assert</span> <span class="n">std</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"std should not be None"</span>
+        <span class="k">assert</span> <span class="n">std</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;std should not be None&quot;</span>
         <span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mu</span> <span class="o">/</span> <span class="n">std</span>
         <span class="k">return</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">torch</span><span class="o">.</span><span class="n">erf</span><span class="p">(</span><span class="n">x</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)))</span>
 
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_from_pretrained</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span> <span class="n">mu</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"GaussianStochasticGates"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;GaussianStochasticGates&quot;</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Private factory method to create an instance with pretrained parameters</span>
 
 <span class="sd">        Args:</span>
@@ -197,36 +264,47 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">                Default: 0.5</span>
 
 <span class="sd">            reg_reduction (str, optional): the reduction to apply to the regularization:</span>
-<span class="sd">                ``'none'`` | ``'mean'`` | ``'sum'``. ``'none'``: no reduction will be</span>
+<span class="sd">                ``&#39;none&#39;`` | ``&#39;mean&#39;`` | ``&#39;sum&#39;``. ``&#39;none&#39;``: no reduction will be</span>
 <span class="sd">                applied and it will be the same as the return of ``get_active_probs``,</span>
-<span class="sd">                ``'mean'``: the sum of the gates non-zero probabilities will be divided</span>
-<span class="sd">                by the number of gates, ``'sum'``: the gates non-zero probabilities will</span>
+<span class="sd">                ``&#39;mean&#39;``: the sum of the gates non-zero probabilities will be divided</span>
+<span class="sd">                by the number of gates, ``&#39;sum&#39;``: the gates non-zero probabilities will</span>
 <span class="sd">                be summed.</span>
-<span class="sd">                Default: ``'sum'``</span>
+<span class="sd">                Default: ``&#39;sum&#39;``</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            stg (GaussianStochasticGates): StochasticGates instance</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">n_gates</span> <span class="o">=</span> <span class="n">mu</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span>
         <span class="n">stg</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="n">n_gates</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-        <span class="n">stg</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">({</span><span class="s2">"mu"</span><span class="p">:</span> <span class="n">mu</span><span class="p">},</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">stg</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">({</span><span class="s2">&quot;mu&quot;</span><span class="p">:</span> <span class="n">mu</span><span class="p">},</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">stg</span></div>
 
 </pre></div>
-</div>
-</div>
-</div>
-<div aria-label="Main" class="sphinxsidebar" role="navigation">
-<div class="sphinxsidebarwrapper">
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
 <h1 class="logo"><a href="../../../index.html">Captum</a></h1>
-<search id="searchbox" role="search" style="display: none">
-<div class="searchformwrapper">
-<form action="../../../search.html" class="search" method="get">
-<input aria-labelledby="searchlabel" autocapitalize="off" autocomplete="off" autocorrect="off" name="q" placeholder="Search" spellcheck="false" type="text"/>
-<input type="submit" value="Go"/>
-</form>
-</div>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
 </search>
 <script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
@@ -244,45 +322,33 @@ src="/_sphinx/documentation_options.js"></script>
 <li class="toctree-l1"><a class="reference internal" href="../../../utilities.html">Utilities</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../base_classes.html">Base Classes</a></li>
 </ul>
+
 <div class="relations">
 <h3>Related Topics</h3>
 <ul>
-<li><a href="../../../index.html">Documentation overview</a><ul>
-<li><a href="../../index.html">Module code</a><ul>
-</ul></li>
-</ul></li>
+  <li><a href="../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../index.html">Module code</a><ul>
+  </ul></li>
+  </ul></li>
 </ul>
 </div>
-</div>
-</div>
-<div class="clearer"></div>
-</div></div></div><footer class="nav-footer" id="footer"><section class="sitemap"><div class="footerSection"><h5>Docs</h5><a href="/docs/introduction">Introduction</a><a href="/docs/getting_started">Getting Started</a><a href="/tutorials/">Tutorials</a><a href="/api/">API Reference</a></div><div class="footerSection"><h5>Legal</h5><a href="https://opensource.facebook.com/legal/privacy/" target="_blank" rel="noreferrer noopener">Privacy</a><a href="https://opensource.facebook.com/legal/terms/" target="_blank" rel="noreferrer noopener">Terms</a></div><div class="footerSection"><h5>Social</h5><div class="social"><a class="github-button" href="https://github.com/pytorch/captum" data-count-href="https://github.com/pytorch/captum/stargazers" data-show-count="true" data-count-aria-label="# stargazers on GitHub" aria-label="Star Captum on GitHub">captum</a></div></div></section><a href="https://opensource.facebook.com/" target="_blank" rel="noreferrer noopener" class="fbOpenSource"><img src="/img/oss_logo.png" alt="Facebook Open Source" width="170" height="45"/></a><section class="copyright"> Copyright © 2026 Meta Platforms, Inc.</section><script>
-            (function() {
-              var BAD_BASE = '/captum/';
-              if (window.location.origin !== 'https://captum.ai') {
-                var pathname = window.location.pathname;
-                var newPathname = pathname.slice(pathname.indexOf(BAD_BASE) === 0 ? BAD_BASE.length : 1);
-                var newLocation = 'https://captum.ai/' + newPathname;
-                console.log('redirecting to ' + newLocation);
-                window.location.href = newLocation;
-              }
-            })();
-          </script></footer></div><script type="text/javascript" src="https://cdn.jsdelivr.net/docsearch.js/1/docsearch.min.js"></script><script>
-                document.addEventListener('keyup', function(e) {
-                  if (e.target !== document.body) {
-                    return;
-                  }
-                  // keyCode for '/' (slash)
-                  if (e.keyCode === 191) {
-                    const search = document.getElementById('search_input_react');
-                    search && search.focus();
-                  }
-                });
-              </script><script>
-              var search = docsearch({
-                
-                apiKey: '207c27d819f967749142d8611de7cb19',
-                indexName: 'captum',
-                inputSelector: '#search_input_react'
-              });
-            </script></body></html>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+<footer class="captum-footer">
+  <a href="https://opensource.facebook.com/legal/privacy/">Privacy</a>
+  <a href="https://opensource.facebook.com/legal/terms/">Terms</a>
+  <a href="https://github.com/meta-pytorch/captum">GitHub</a>
+  <span>Copyright &#169; 2026 Meta Platforms, Inc.</span>
+</footer>
+  </body>
+</html>

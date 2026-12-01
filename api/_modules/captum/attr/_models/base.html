@@ -1,35 +1,102 @@
-<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta http-equiv="X-UA-Compatible" content="IE=edge"/><title>Captum · Model Interpretability for PyTorch</title><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="generator" content="Docusaurus"/><meta name="description" content="Model Interpretability for PyTorch"/><meta name="docsearch:language" content="en"/><meta property="og:title" content="Captum · Model Interpretability for PyTorch"/><meta property="og:type" content="website"/><meta property="og:url" content="https://captum.ai/"/><meta property="og:description" content="Model Interpretability for PyTorch"/><meta property="og:image" content="https://captum.ai/img/captum-icon.png"/><meta name="twitter:card" content="summary"/><meta name="twitter:image" content="https://captum.ai/img/captum.png"/><link rel="shortcut icon" href="/img/captum.ico"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/docsearch.js/1/docsearch.min.css"/><link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/styles/default.min.css"/><script>
-              (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-              (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-              m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-              })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+<!DOCTYPE html>
 
-              ga('create', 'UA-44373548-48', 'auto');
-              ga('send', 'pageview');
-            </script><script type="text/javascript" src="https://buttons.github.io/buttons.js"></script><script type="text/javascript" src="/js/code_block_buttons.js"></script><script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.0/clipboard.min.js"></script><script src="https://unpkg.com/vanilla-back-to-top@7.1.14/dist/vanilla-back-to-top.min.js"></script><script>
-        document.addEventListener('DOMContentLoaded', function() {
-          addBackToTop(
-            {"zIndex":100}
-          )
-        });
-        </script><script src="/js/scrollSpy.js"></script><link rel="stylesheet" href="/css/main.css"/><script src="/js/codetabs.js"></script></head><body><div class="fixedHeaderContainer"><div class="headerWrapper wrapper"><header><a href="/"><img class="logo" src="/img/captum_logo.svg" alt="Captum"/></a><div class="navigationWrapper navigationSlider"><nav class="slidingNav"><ul class="nav-site nav-site-internal"><li class=""><a href="/docs/introduction" target="_self">Docs</a></li><li class=""><a href="/tutorials/" target="_self">Tutorials</a></li><li class=""><a href="/api/" target="_self">API Reference</a></li><li class=""><a href="https://github.com/pytorch/captum" target="_self">GitHub</a></li><li class="navSearchWrapper reactNavSearchWrapper"><input type="text" id="search_input_react" placeholder="Search" title="Search"/></li></ul></nav></div></header></div></div><div class="navPusher"><div>
-<script type="text/javascript" id="documentation_options" data-url_root="./"
-src="/_sphinx/documentation_options.js"></script>
-<script type="text/javascript" src="/_sphinx/jquery.js"></script>
-<script type="text/javascript" src="/_sphinx/underscore.js"></script>
-<script type="text/javascript" src="/_sphinx/doctools.js"></script>
-<script type="text/javascript" src="/_sphinx/language_data.js"></script>
-<script type="text/javascript" src="/_sphinx/searchtools.js"></script>
+<html lang="en" data-content_root="../../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>captum.attr._models.base &#8212; Captum</title>
+    <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/basic.css?v=686e5160" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/alabaster.css?v=27fed22d" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/katex-math.css?v=05624691" />
+    <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/katex.min.js?v=5cc8ed51"></script>
+    <script src="../../../../_static/auto-render.min.js?v=af98beb9"></script>
+    <script src="../../../../_static/katex_autorenderer.js?v=bebc588a"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
 
-<script src="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/katex.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/contrib/auto-render.min.js"></script>
-<script src="/_sphinx/katex_autorenderer.js"></script>
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/katex.min.css" />
-<div class="sphinx wrapper"><div class="document">
-<div class="documentwrapper">
-<div class="bodywrapper">
-<div class="body" role="main">
-<h1>Source code for captum.attr._models.base</h1><div class="highlight"><pre>
+   
+  <link rel="stylesheet" href="../../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+<link rel="icon" href="../../../../../img/captum.ico">
+<style>
+  .captum-header, .captum-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    padding: 12px 24px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+  }
+  .captum-header {
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+  .captum-header a, .captum-footer a {
+    border: none;
+    text-decoration: none;
+  }
+  .captum-header a {
+    color: #1c1e21;
+    font-weight: 500;
+  }
+  .captum-header a:hover {
+    color: #f29837;
+  }
+  .captum-header img {
+    display: block;
+    height: 32px;
+  }
+  .captum-header .captum-github {
+    margin-left: auto;
+  }
+  .captum-footer {
+    justify-content: center;
+    margin-top: 40px;
+    background: #303846;
+    color: #ebedf0;
+    font-size: 14px;
+  }
+  .captum-footer a {
+    color: #ebedf0;
+  }
+  /* Alabaster pads the body on narrow screens; keep both bars full width. */
+  @media screen and (max-width: 940px) {
+    .captum-header {
+      margin: -20px -30px 20px;
+    }
+    .captum-footer {
+      margin: 40px -30px -20px;
+    }
+  }
+</style>
+  </head><body>
+<nav class="captum-header" aria-label="Captum site">
+  <a href="../../../../../"><img src="../../../../../img/captum_logo.svg" alt="Captum"></a>
+  <a href="../../../../../docs/introduction">Docs</a>
+  <a href="../../../../../docs/tutorials">Tutorials</a>
+  <a href="../../../../index.html">API Reference</a>
+  <a class="captum-github" href="https://github.com/meta-pytorch/captum">GitHub</a>
+</nav>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <h1>Source code for captum.attr._models.base</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 
 <span class="c1"># Copyright (c) Meta Platforms, Inc. and affiliates.</span>
@@ -51,7 +118,7 @@ src="/_sphinx/documentation_options.js"></script>
 <div class="viewcode-block" id="InterpretableEmbeddingBase">
 <a class="viewcode-back" href="../../../../utilities.html#captum.attr.InterpretableEmbeddingBase">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">InterpretableEmbeddingBase</span><span class="p">(</span><span class="n">Module</span><span class="p">):</span>
-<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Since some embedding vectors, e.g. word are created and assigned in</span>
 <span class="sd">    the embedding layers of Pytorch models we need a way to access</span>
 <span class="sd">    those layers, generate the embeddings and subtract the baseline.</span>
@@ -60,12 +127,12 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">    The original embedding layer is being replaced by</span>
 <span class="sd">    `InterpretableEmbeddingBase` layer which passes already</span>
 <span class="sd">    precomputed embedding vectors to the layers below.</span>
-<span class="sd">    """</span>
+<span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">embedding</span><span class="p">:</span> <span class="n">Module</span><span class="p">,</span> <span class="n">full_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">Module</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">num_embeddings</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">embedding</span><span class="p">,</span> <span class="s2">"num_embeddings"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">embedding_dim</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">embedding</span><span class="p">,</span> <span class="s2">"embedding_dim"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">num_embeddings</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">embedding</span><span class="p">,</span> <span class="s2">&quot;num_embeddings&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">embedding_dim</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">embedding</span><span class="p">,</span> <span class="s2">&quot;embedding_dim&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">embedding</span><span class="p">:</span> <span class="n">Module</span> <span class="o">=</span> <span class="n">embedding</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">full_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">full_name</span>
@@ -73,7 +140,7 @@ src="/_sphinx/documentation_options.js"></script>
 <div class="viewcode-block" id="InterpretableEmbeddingBase.forward">
 <a class="viewcode-back" href="../../../../utilities.html#captum.attr.InterpretableEmbeddingBase.forward">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">inputs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        The forward function of a wrapper embedding layer that takes and returns</span>
 <span class="sd">        embedding layer. It allows embeddings to be created outside of the model</span>
 <span class="sd">        and passes them seamlessly to the preceding layers of the model.</span>
@@ -96,7 +163,7 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">                   here an assumption here that `kwargs` is an ordered dict which</span>
 <span class="sd">                   is new in python 3.6 and is not guaranteed that it will</span>
 <span class="sd">                   consistently remain that way in the newer versions. In case</span>
-<span class="sd">                   current implementation doesn't work for special use cases,</span>
+<span class="sd">                   current implementation doesn&#39;t work for special use cases,</span>
 <span class="sd">                   it is encouraged to override `InterpretableEmbeddingBase` and</span>
 <span class="sd">                   address those specifics in descendant classes.</span>
 
@@ -107,11 +174,11 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">                   to the forward function.</span>
 <span class="sd">                   It passes pre-computed embedding tensors to lower layers</span>
 <span class="sd">                   without any modifications.</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">inputs</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span>
-            <span class="s2">"No input arguments are provided to `InterpretableEmbeddingBase`."</span>
-            <span class="s2">"Input embedding tensor has to be provided as first argument to forward "</span>
-            <span class="s2">"function either through inputs argument or kwargs."</span>
+            <span class="s2">&quot;No input arguments are provided to `InterpretableEmbeddingBase`.&quot;</span>
+            <span class="s2">&quot;Input embedding tensor has to be provided as first argument to forward &quot;</span>
+            <span class="s2">&quot;function either through inputs argument or kwargs.&quot;</span>
         <span class="p">)</span>
         <span class="k">return</span> <span class="n">inputs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">inputs</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">kwargs</span><span class="o">.</span><span class="n">values</span><span class="p">())[</span><span class="mi">0</span><span class="p">]</span></div>
 
@@ -119,7 +186,7 @@ src="/_sphinx/documentation_options.js"></script>
 <div class="viewcode-block" id="InterpretableEmbeddingBase.indices_to_embeddings">
 <a class="viewcode-back" href="../../../../utilities.html#captum.attr.InterpretableEmbeddingBase.indices_to_embeddings">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">indices_to_embeddings</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="nb">input</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Maps indices to corresponding embedding vectors. E.g. word embeddings</span>
 
 <span class="sd">        Args:</span>
@@ -135,7 +202,7 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">            tensor:</span>
 <span class="sd">            A tensor of word embeddings corresponding to the</span>
 <span class="sd">            indices specified in the input</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">embedding</span><span class="p">(</span><span class="o">*</span><span class="nb">input</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
 </div>
 
@@ -144,12 +211,12 @@ src="/_sphinx/documentation_options.js"></script>
 <div class="viewcode-block" id="TokenReferenceBase">
 <a class="viewcode-back" href="../../../../utilities.html#captum.attr.TokenReferenceBase">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">TokenReferenceBase</span><span class="p">:</span>
-<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    A base class for creating reference (aka baseline) tensor for a sequence of</span>
 <span class="sd">    tokens. A typical example of such token is `PAD`. Users need to provide the</span>
 <span class="sd">    index of the reference token in the vocabulary as an argument to</span>
 <span class="sd">    `TokenReferenceBase` class.</span>
-<span class="sd">    """</span>
+<span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">reference_token_idx</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">reference_token_idx</span> <span class="o">=</span> <span class="n">reference_token_idx</span>
@@ -159,7 +226,7 @@ src="/_sphinx/documentation_options.js"></script>
     <span class="k">def</span><span class="w"> </span><span class="nf">generate_reference</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">sequence_length</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Generated reference tensor of given `sequence_length` using</span>
 <span class="sd">        `reference_token_idx`.</span>
 
@@ -172,7 +239,7 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">            tensor:</span>
 <span class="sd">            A sequence of reference token with shape:</span>
 <span class="sd">                          [sequence_length]</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">reference_token_idx</span><span class="p">]</span> <span class="o">*</span> <span class="n">sequence_length</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span></div>
 </div>
 
@@ -181,30 +248,30 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="c1"># pyre-fixme[3]: Return type must be annotated.</span>
 <span class="c1"># pyre-fixme[2]: Parameter must be annotated.</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">_get_deep_layer_name</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">layer_names</span><span class="p">):</span>
-<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Traverses through the layer names that are separated by</span>
 <span class="sd">    dot in order to access the embedding layer.</span>
-<span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">reduce</span><span class="p">(</span><span class="nb">getattr</span><span class="p">,</span> <span class="n">layer_names</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"."</span><span class="p">),</span> <span class="n">obj</span><span class="p">)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">reduce</span><span class="p">(</span><span class="nb">getattr</span><span class="p">,</span> <span class="n">layer_names</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">),</span> <span class="n">obj</span><span class="p">)</span>
 
 
 <span class="c1"># pyre-fixme[2]: Parameter must be annotated.</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">_set_deep_layer_value</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">layer_names</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Traverses through the layer names that are separated by</span>
 <span class="sd">    dot in order to access the embedding layer and update its value.</span>
-<span class="sd">    """</span>
-    <span class="n">layer_names</span> <span class="o">=</span> <span class="n">layer_names</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">layer_names</span> <span class="o">=</span> <span class="n">layer_names</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">)</span>
     <span class="nb">setattr</span><span class="p">(</span><span class="n">reduce</span><span class="p">(</span><span class="nb">getattr</span><span class="p">,</span> <span class="n">layer_names</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">obj</span><span class="p">),</span> <span class="n">layer_names</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">value</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="configure_interpretable_embedding_layer">
 <a class="viewcode-back" href="../../../../utilities.html#captum.attr.configure_interpretable_embedding_layer">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">configure_interpretable_embedding_layer</span><span class="p">(</span>
-    <span class="n">model</span><span class="p">:</span> <span class="n">Module</span><span class="p">,</span> <span class="n">embedding_layer_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"embedding"</span>
+    <span class="n">model</span><span class="p">:</span> <span class="n">Module</span><span class="p">,</span> <span class="n">embedding_layer_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;embedding&quot;</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InterpretableEmbeddingBase</span><span class="p">:</span>
-<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
-<span class="sd">    This method wraps a model's embedding layer with an interpretable embedding</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    This method wraps a model&#39;s embedding layer with an interpretable embedding</span>
 <span class="sd">    layer that allows us to access the embeddings through their indices.</span>
 
 <span class="sd">    Args:</span>
@@ -216,27 +283,27 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">    Returns:</span>
 
 <span class="sd">        interpretable_emb (InterpretableEmbeddingBase): An instance of</span>
-<span class="sd">                    `InterpretableEmbeddingBase` embedding layer that wraps model's</span>
+<span class="sd">                    `InterpretableEmbeddingBase` embedding layer that wraps model&#39;s</span>
 <span class="sd">                    embedding layer that is being accessed through</span>
 <span class="sd">                    `embedding_layer_name`.</span>
 
 <span class="sd">    Examples::</span>
 
-<span class="sd">                &gt;&gt;&gt; # Let's assume that we have a DocumentClassifier model that</span>
-<span class="sd">                &gt;&gt;&gt; # has a word embedding layer named 'embedding'.</span>
+<span class="sd">                &gt;&gt;&gt; # Let&#39;s assume that we have a DocumentClassifier model that</span>
+<span class="sd">                &gt;&gt;&gt; # has a word embedding layer named &#39;embedding&#39;.</span>
 <span class="sd">                &gt;&gt;&gt; # To make that layer interpretable we need to execute the</span>
 <span class="sd">                &gt;&gt;&gt; # following command:</span>
 <span class="sd">                &gt;&gt;&gt; net = DocumentClassifier()</span>
 <span class="sd">                &gt;&gt;&gt; interpretable_emb = configure_interpretable_embedding_layer(net,</span>
-<span class="sd">                &gt;&gt;&gt;    'embedding')</span>
+<span class="sd">                &gt;&gt;&gt;    &#39;embedding&#39;)</span>
 <span class="sd">                &gt;&gt;&gt; # then we can use interpretable embedding to convert our</span>
 <span class="sd">                &gt;&gt;&gt; # word indices into embeddings.</span>
-<span class="sd">                &gt;&gt;&gt; # Let's assume that we have the following word indices</span>
+<span class="sd">                &gt;&gt;&gt; # Let&#39;s assume that we have the following word indices</span>
 <span class="sd">                &gt;&gt;&gt; input_indices = torch.tensor([1, 0, 2])</span>
 <span class="sd">                &gt;&gt;&gt; # we can access word embeddings for those indices with the command</span>
 <span class="sd">                &gt;&gt;&gt; # line stated below.</span>
 <span class="sd">                &gt;&gt;&gt; input_emb = interpretable_emb.indices_to_embeddings(input_indices)</span>
-<span class="sd">                &gt;&gt;&gt; # Let's assume that we want to apply integrated gradients to</span>
+<span class="sd">                &gt;&gt;&gt; # Let&#39;s assume that we want to apply integrated gradients to</span>
 <span class="sd">                &gt;&gt;&gt; # our model and that target attribution class is 3</span>
 <span class="sd">                &gt;&gt;&gt; ig = IntegratedGradients(net)</span>
 <span class="sd">                &gt;&gt;&gt; attribution = ig.attribute(input_emb, target=3)</span>
@@ -244,22 +311,22 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">                &gt;&gt;&gt; # interpretable embedding layer with the following command:</span>
 <span class="sd">                &gt;&gt;&gt; remove_interpretable_embedding_layer(net, interpretable_emb)</span>
 
-<span class="sd">    """</span>
+<span class="sd">    &quot;&quot;&quot;</span>
     <span class="n">embedding_layer</span> <span class="o">=</span> <span class="n">_get_deep_layer_name</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">embedding_layer_name</span><span class="p">)</span>
     <span class="k">assert</span> <span class="p">(</span>
         <span class="n">embedding_layer</span><span class="o">.</span><span class="vm">__class__</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">InterpretableEmbeddingBase</span>
-    <span class="p">),</span> <span class="s2">"InterpretableEmbeddingBase has already been configured for layer </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+    <span class="p">),</span> <span class="s2">&quot;InterpretableEmbeddingBase has already been configured for layer </span><span class="si">{}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
         <span class="n">embedding_layer_name</span>
     <span class="p">)</span>
     <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-        <span class="s2">"In order to make embedding layers more interpretable they will "</span>
-        <span class="s2">"be replaced with an interpretable embedding layer which wraps the "</span>
-        <span class="s2">"original embedding layer and takes word embedding vectors as inputs of "</span>
-        <span class="s2">"the forward function. This allows us to generate baselines for word "</span>
-        <span class="s2">"embeddings and compute attributions for each embedding dimension. "</span>
-        <span class="s2">"The original embedding layer must be set "</span>
-        <span class="s2">"back by calling `remove_interpretable_embedding_layer` function "</span>
-        <span class="s2">"after model interpretation is finished. "</span><span class="p">,</span>
+        <span class="s2">&quot;In order to make embedding layers more interpretable they will &quot;</span>
+        <span class="s2">&quot;be replaced with an interpretable embedding layer which wraps the &quot;</span>
+        <span class="s2">&quot;original embedding layer and takes word embedding vectors as inputs of &quot;</span>
+        <span class="s2">&quot;the forward function. This allows us to generate baselines for word &quot;</span>
+        <span class="s2">&quot;embeddings and compute attributions for each embedding dimension. &quot;</span>
+        <span class="s2">&quot;The original embedding layer must be set &quot;</span>
+        <span class="s2">&quot;back by calling `remove_interpretable_embedding_layer` function &quot;</span>
+        <span class="s2">&quot;after model interpretation is finished. &quot;</span><span class="p">,</span>
         <span class="n">stacklevel</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">interpretable_emb</span> <span class="o">=</span> <span class="n">InterpretableEmbeddingBase</span><span class="p">(</span>
@@ -275,7 +342,7 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="k">def</span><span class="w"> </span><span class="nf">remove_interpretable_embedding_layer</span><span class="p">(</span>
     <span class="n">model</span><span class="p">:</span> <span class="n">Module</span><span class="p">,</span> <span class="n">interpretable_emb</span><span class="p">:</span> <span class="n">InterpretableEmbeddingBase</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Removes interpretable embedding layer and sets back original</span>
 <span class="sd">    embedding layer in the model.</span>
 
@@ -289,21 +356,21 @@ src="/_sphinx/documentation_options.js"></script>
 
 <span class="sd">    Examples::</span>
 
-<span class="sd">                &gt;&gt;&gt; # Let's assume that we have a DocumentClassifier model that</span>
-<span class="sd">                &gt;&gt;&gt; # has a word embedding layer named 'embedding'.</span>
+<span class="sd">                &gt;&gt;&gt; # Let&#39;s assume that we have a DocumentClassifier model that</span>
+<span class="sd">                &gt;&gt;&gt; # has a word embedding layer named &#39;embedding&#39;.</span>
 <span class="sd">                &gt;&gt;&gt; # To make that layer interpretable we need to execute the</span>
 <span class="sd">                &gt;&gt;&gt; # following command:</span>
 <span class="sd">                &gt;&gt;&gt; net = DocumentClassifier()</span>
 <span class="sd">                &gt;&gt;&gt; interpretable_emb = configure_interpretable_embedding_layer(net,</span>
-<span class="sd">                &gt;&gt;&gt;    'embedding')</span>
+<span class="sd">                &gt;&gt;&gt;    &#39;embedding&#39;)</span>
 <span class="sd">                &gt;&gt;&gt; # then we can use interpretable embedding to convert our</span>
 <span class="sd">                &gt;&gt;&gt; # word indices into embeddings.</span>
-<span class="sd">                &gt;&gt;&gt; # Let's assume that we have the following word indices</span>
+<span class="sd">                &gt;&gt;&gt; # Let&#39;s assume that we have the following word indices</span>
 <span class="sd">                &gt;&gt;&gt; input_indices = torch.tensor([1, 0, 2])</span>
 <span class="sd">                &gt;&gt;&gt; # we can access word embeddings for those indices with the command</span>
 <span class="sd">                &gt;&gt;&gt; # line stated below.</span>
 <span class="sd">                &gt;&gt;&gt; input_emb = interpretable_emb.indices_to_embeddings(input_indices)</span>
-<span class="sd">                &gt;&gt;&gt; # Let's assume that we want to apply integrated gradients to</span>
+<span class="sd">                &gt;&gt;&gt; # Let&#39;s assume that we want to apply integrated gradients to</span>
 <span class="sd">                &gt;&gt;&gt; # our model and that target attribution class is 3</span>
 <span class="sd">                &gt;&gt;&gt; ig = IntegratedGradients(net)</span>
 <span class="sd">                &gt;&gt;&gt; attribution = ig.attribute(input_emb, target=3)</span>
@@ -311,25 +378,36 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">                &gt;&gt;&gt; # interpretable embedding layer with the following command:</span>
 <span class="sd">                &gt;&gt;&gt; remove_interpretable_embedding_layer(net, interpretable_emb)</span>
 
-<span class="sd">    """</span>
+<span class="sd">    &quot;&quot;&quot;</span>
     <span class="n">_set_deep_layer_value</span><span class="p">(</span>
         <span class="n">model</span><span class="p">,</span> <span class="n">interpretable_emb</span><span class="o">.</span><span class="n">full_name</span><span class="p">,</span> <span class="n">interpretable_emb</span><span class="o">.</span><span class="n">embedding</span>
     <span class="p">)</span></div>
 
 </pre></div>
-</div>
-</div>
-</div>
-<div aria-label="Main" class="sphinxsidebar" role="navigation">
-<div class="sphinxsidebarwrapper">
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
 <h1 class="logo"><a href="../../../../index.html">Captum</a></h1>
-<search id="searchbox" role="search" style="display: none">
-<div class="searchformwrapper">
-<form action="../../../../search.html" class="search" method="get">
-<input aria-labelledby="searchlabel" autocapitalize="off" autocomplete="off" autocorrect="off" name="q" placeholder="Search" spellcheck="false" type="text"/>
-<input type="submit" value="Go"/>
-</form>
-</div>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
 </search>
 <script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
@@ -347,45 +425,33 @@ src="/_sphinx/documentation_options.js"></script>
 <li class="toctree-l1"><a class="reference internal" href="../../../../utilities.html">Utilities</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../base_classes.html">Base Classes</a></li>
 </ul>
+
 <div class="relations">
 <h3>Related Topics</h3>
 <ul>
-<li><a href="../../../../index.html">Documentation overview</a><ul>
-<li><a href="../../../index.html">Module code</a><ul>
-</ul></li>
-</ul></li>
+  <li><a href="../../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../../index.html">Module code</a><ul>
+  </ul></li>
+  </ul></li>
 </ul>
 </div>
-</div>
-</div>
-<div class="clearer"></div>
-</div></div></div><footer class="nav-footer" id="footer"><section class="sitemap"><div class="footerSection"><h5>Docs</h5><a href="/docs/introduction">Introduction</a><a href="/docs/getting_started">Getting Started</a><a href="/tutorials/">Tutorials</a><a href="/api/">API Reference</a></div><div class="footerSection"><h5>Legal</h5><a href="https://opensource.facebook.com/legal/privacy/" target="_blank" rel="noreferrer noopener">Privacy</a><a href="https://opensource.facebook.com/legal/terms/" target="_blank" rel="noreferrer noopener">Terms</a></div><div class="footerSection"><h5>Social</h5><div class="social"><a class="github-button" href="https://github.com/pytorch/captum" data-count-href="https://github.com/pytorch/captum/stargazers" data-show-count="true" data-count-aria-label="# stargazers on GitHub" aria-label="Star Captum on GitHub">captum</a></div></div></section><a href="https://opensource.facebook.com/" target="_blank" rel="noreferrer noopener" class="fbOpenSource"><img src="/img/oss_logo.png" alt="Facebook Open Source" width="170" height="45"/></a><section class="copyright"> Copyright © 2026 Meta Platforms, Inc.</section><script>
-            (function() {
-              var BAD_BASE = '/captum/';
-              if (window.location.origin !== 'https://captum.ai') {
-                var pathname = window.location.pathname;
-                var newPathname = pathname.slice(pathname.indexOf(BAD_BASE) === 0 ? BAD_BASE.length : 1);
-                var newLocation = 'https://captum.ai/' + newPathname;
-                console.log('redirecting to ' + newLocation);
-                window.location.href = newLocation;
-              }
-            })();
-          </script></footer></div><script type="text/javascript" src="https://cdn.jsdelivr.net/docsearch.js/1/docsearch.min.js"></script><script>
-                document.addEventListener('keyup', function(e) {
-                  if (e.target !== document.body) {
-                    return;
-                  }
-                  // keyCode for '/' (slash)
-                  if (e.keyCode === 191) {
-                    const search = document.getElementById('search_input_react');
-                    search && search.focus();
-                  }
-                });
-              </script><script>
-              var search = docsearch({
-                
-                apiKey: '207c27d819f967749142d8611de7cb19',
-                indexName: 'captum',
-                inputSelector: '#search_input_react'
-              });
-            </script></body></html>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+<footer class="captum-footer">
+  <a href="https://opensource.facebook.com/legal/privacy/">Privacy</a>
+  <a href="https://opensource.facebook.com/legal/terms/">Terms</a>
+  <a href="https://github.com/meta-pytorch/captum">GitHub</a>
+  <span>Copyright &#169; 2026 Meta Platforms, Inc.</span>
+</footer>
+  </body>
+</html>

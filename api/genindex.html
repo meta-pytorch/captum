@@ -1,37 +1,106 @@
-<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta http-equiv="X-UA-Compatible" content="IE=edge"/><title>Captum · Model Interpretability for PyTorch</title><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="generator" content="Docusaurus"/><meta name="description" content="Model Interpretability for PyTorch"/><meta name="docsearch:language" content="en"/><meta property="og:title" content="Captum · Model Interpretability for PyTorch"/><meta property="og:type" content="website"/><meta property="og:url" content="https://captum.ai/"/><meta property="og:description" content="Model Interpretability for PyTorch"/><meta property="og:image" content="https://captum.ai/img/captum-icon.png"/><meta name="twitter:card" content="summary"/><meta name="twitter:image" content="https://captum.ai/img/captum.png"/><link rel="shortcut icon" href="/img/captum.ico"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/docsearch.js/1/docsearch.min.css"/><link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/styles/default.min.css"/><script>
-              (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-              (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-              m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-              })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+<!DOCTYPE html>
 
-              ga('create', 'UA-44373548-48', 'auto');
-              ga('send', 'pageview');
-            </script><script type="text/javascript" src="https://buttons.github.io/buttons.js"></script><script type="text/javascript" src="/js/code_block_buttons.js"></script><script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.0/clipboard.min.js"></script><script src="https://unpkg.com/vanilla-back-to-top@7.1.14/dist/vanilla-back-to-top.min.js"></script><script>
-        document.addEventListener('DOMContentLoaded', function() {
-          addBackToTop(
-            {"zIndex":100}
-          )
-        });
-        </script><script src="/js/scrollSpy.js"></script><link rel="stylesheet" href="/css/main.css"/><script src="/js/codetabs.js"></script></head><body><div class="fixedHeaderContainer"><div class="headerWrapper wrapper"><header><a href="/"><img class="logo" src="/img/captum_logo.svg" alt="Captum"/></a><div class="navigationWrapper navigationSlider"><nav class="slidingNav"><ul class="nav-site nav-site-internal"><li class=""><a href="/docs/introduction" target="_self">Docs</a></li><li class=""><a href="/tutorials/" target="_self">Tutorials</a></li><li class=""><a href="/api/" target="_self">API Reference</a></li><li class=""><a href="https://github.com/pytorch/captum" target="_self">GitHub</a></li><li class="navSearchWrapper reactNavSearchWrapper"><input type="text" id="search_input_react" placeholder="Search" title="Search"/></li></ul></nav></div></header></div></div><div class="navPusher"><div>
-<script type="text/javascript" id="documentation_options" data-url_root="./"
-src="/_sphinx/documentation_options.js"></script>
-<script type="text/javascript" src="/_sphinx/jquery.js"></script>
-<script type="text/javascript" src="/_sphinx/underscore.js"></script>
-<script type="text/javascript" src="/_sphinx/doctools.js"></script>
-<script type="text/javascript" src="/_sphinx/language_data.js"></script>
-<script type="text/javascript" src="/_sphinx/searchtools.js"></script>
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Index &#8212; Captum</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=686e5160" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" />
+    <link rel="stylesheet" type="text/css" href="_static/katex-math.css?v=05624691" />
+    <script src="_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/katex.min.js?v=5cc8ed51"></script>
+    <script src="_static/auto-render.min.js?v=af98beb9"></script>
+    <script src="_static/katex_autorenderer.js?v=bebc588a"></script>
+    <link rel="index" title="Index" href="#" />
+    <link rel="search" title="Search" href="search.html" />
 
-<script src="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/katex.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/contrib/auto-render.min.js"></script>
-<script src="/_sphinx/katex_autorenderer.js"></script>
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/katex.min.css" />
-<div class="sphinx wrapper"><div class="document">
-<div class="documentwrapper">
-<div class="bodywrapper">
-<div class="body" role="main">
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+<link rel="icon" href="../img/captum.ico">
+<style>
+  .captum-header, .captum-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    padding: 12px 24px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+  }
+  .captum-header {
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+  .captum-header a, .captum-footer a {
+    border: none;
+    text-decoration: none;
+  }
+  .captum-header a {
+    color: #1c1e21;
+    font-weight: 500;
+  }
+  .captum-header a:hover {
+    color: #f29837;
+  }
+  .captum-header img {
+    display: block;
+    height: 32px;
+  }
+  .captum-header .captum-github {
+    margin-left: auto;
+  }
+  .captum-footer {
+    justify-content: center;
+    margin-top: 40px;
+    background: #303846;
+    color: #ebedf0;
+    font-size: 14px;
+  }
+  .captum-footer a {
+    color: #ebedf0;
+  }
+  /* Alabaster pads the body on narrow screens; keep both bars full width. */
+  @media screen and (max-width: 940px) {
+    .captum-header {
+      margin: -20px -30px 20px;
+    }
+    .captum-footer {
+      margin: 40px -30px -20px;
+    }
+  }
+</style>
+  </head><body>
+<nav class="captum-header" aria-label="Captum site">
+  <a href="../"><img src="../img/captum_logo.svg" alt="Captum"></a>
+  <a href="../docs/introduction">Docs</a>
+  <a href="../docs/tutorials">Tutorials</a>
+  <a href="index.html">API Reference</a>
+  <a class="captum-github" href="https://github.com/meta-pytorch/captum">GitHub</a>
+</nav>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+
 <h1 id="index">Index</h1>
+
 <div class="genindex-jumpbox">
-<a href="#A"><strong>A</strong></a>
+ <a href="#A"><strong>A</strong></a>
  | <a href="#B"><strong>B</strong></a>
  | <a href="#C"><strong>C</strong></a>
  | <a href="#D"><strong>D</strong></a>
@@ -52,643 +121,697 @@ src="/_sphinx/documentation_options.js"></script>
  | <a href="#V"><strong>V</strong></a>
  | <a href="#W"><strong>W</strong></a>
  | <a href="#Z"><strong>Z</strong></a>
+ 
 </div>
 <h2 id="A">A</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="robust.html#captum.robust.AttackComparator.add_attack">add_attack() (captum.robust.AttackComparator method)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="robust.html#captum.robust.AttackComparator.add_attack">add_attack() (captum.robust.AttackComparator method)</a>
 </li>
-<li><a href="robust.html#captum.robust.AttackComparator">AttackComparator (class in captum.robust)</a>
+      <li><a href="robust.html#captum.robust.AttackComparator">AttackComparator (class in captum.robust)</a>
 </li>
-<li><a href="base_classes.html#captum.attr.Attribution.attribute">attribute (captum.attr.Attribution attribute)</a>
-<ul>
-<li><a href="base_classes.html#captum.attr.NeuronAttribution.attribute">(captum.attr.NeuronAttribution attribute)</a>
+      <li><a href="base_classes.html#captum.attr.Attribution.attribute">attribute (captum.attr.Attribution attribute)</a>
+
+      <ul>
+        <li><a href="base_classes.html#captum.attr.NeuronAttribution.attribute">(captum.attr.NeuronAttribution attribute)</a>
 </li>
-</ul></li>
-<li><a href="deconvolution.html#captum.attr.Deconvolution.attribute">attribute() (captum.attr.Deconvolution method)</a>
-<ul>
-<li><a href="deep_lift.html#captum.attr.DeepLift.attribute">(captum.attr.DeepLift method)</a>
+      </ul></li>
+      <li><a href="deconvolution.html#captum.attr.Deconvolution.attribute">attribute() (captum.attr.Deconvolution method)</a>
+
+      <ul>
+        <li><a href="deep_lift.html#captum.attr.DeepLift.attribute">(captum.attr.DeepLift method)</a>
 </li>
-<li><a href="deep_lift_shap.html#captum.attr.DeepLiftShap.attribute">(captum.attr.DeepLiftShap method)</a>
+        <li><a href="deep_lift_shap.html#captum.attr.DeepLiftShap.attribute">(captum.attr.DeepLiftShap method)</a>
 </li>
-<li><a href="feature_ablation.html#captum.attr.FeatureAblation.attribute">(captum.attr.FeatureAblation method)</a>
+        <li><a href="feature_ablation.html#captum.attr.FeatureAblation.attribute">(captum.attr.FeatureAblation method)</a>
 </li>
-<li><a href="feature_permutation.html#captum.attr.FeaturePermutation.attribute">(captum.attr.FeaturePermutation method)</a>
+        <li><a href="feature_permutation.html#captum.attr.FeaturePermutation.attribute">(captum.attr.FeaturePermutation method)</a>
 </li>
-<li><a href="gradient_shap.html#captum.attr.GradientShap.attribute">(captum.attr.GradientShap method)</a>
+        <li><a href="gradient_shap.html#captum.attr.GradientShap.attribute">(captum.attr.GradientShap method)</a>
 </li>
-<li><a href="guided_backprop.html#captum.attr.GuidedBackprop.attribute">(captum.attr.GuidedBackprop method)</a>
+        <li><a href="guided_backprop.html#captum.attr.GuidedBackprop.attribute">(captum.attr.GuidedBackprop method)</a>
 </li>
-<li><a href="guided_grad_cam.html#captum.attr.GuidedGradCam.attribute">(captum.attr.GuidedGradCam method)</a>
+        <li><a href="guided_grad_cam.html#captum.attr.GuidedGradCam.attribute">(captum.attr.GuidedGradCam method)</a>
 </li>
-<li><a href="input_x_gradient.html#captum.attr.InputXGradient.attribute">(captum.attr.InputXGradient method)</a>
+        <li><a href="input_x_gradient.html#captum.attr.InputXGradient.attribute">(captum.attr.InputXGradient method)</a>
 </li>
-<li><a href="integrated_gradients.html#captum.attr.IntegratedGradients.attribute">(captum.attr.IntegratedGradients method)</a>
+        <li><a href="integrated_gradients.html#captum.attr.IntegratedGradients.attribute">(captum.attr.IntegratedGradients method)</a>
 </li>
-<li><a href="layer.html#captum.attr.InternalInfluence.attribute">(captum.attr.InternalInfluence method)</a>
+        <li><a href="layer.html#captum.attr.InternalInfluence.attribute">(captum.attr.InternalInfluence method)</a>
 </li>
-<li><a href="kernel_shap.html#captum.attr.KernelShap.attribute">(captum.attr.KernelShap method)</a>
+        <li><a href="kernel_shap.html#captum.attr.KernelShap.attribute">(captum.attr.KernelShap method)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerActivation.attribute">(captum.attr.LayerActivation method)</a>
+        <li><a href="layer.html#captum.attr.LayerActivation.attribute">(captum.attr.LayerActivation method)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerConductance.attribute">(captum.attr.LayerConductance method)</a>
+        <li><a href="layer.html#captum.attr.LayerConductance.attribute">(captum.attr.LayerConductance method)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerDeepLift.attribute">(captum.attr.LayerDeepLift method)</a>
+        <li><a href="layer.html#captum.attr.LayerDeepLift.attribute">(captum.attr.LayerDeepLift method)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerDeepLiftShap.attribute">(captum.attr.LayerDeepLiftShap method)</a>
+        <li><a href="layer.html#captum.attr.LayerDeepLiftShap.attribute">(captum.attr.LayerDeepLiftShap method)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerFeatureAblation.attribute">(captum.attr.LayerFeatureAblation method)</a>
+        <li><a href="layer.html#captum.attr.LayerFeatureAblation.attribute">(captum.attr.LayerFeatureAblation method)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerFeaturePermutation.attribute">(captum.attr.LayerFeaturePermutation method)</a>
+        <li><a href="layer.html#captum.attr.LayerFeaturePermutation.attribute">(captum.attr.LayerFeaturePermutation method)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerGradCam.attribute">(captum.attr.LayerGradCam method)</a>
+        <li><a href="layer.html#captum.attr.LayerGradCam.attribute">(captum.attr.LayerGradCam method)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerGradientShap.attribute">(captum.attr.LayerGradientShap method)</a>
+        <li><a href="layer.html#captum.attr.LayerGradientShap.attribute">(captum.attr.LayerGradientShap method)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerGradientXActivation.attribute">(captum.attr.LayerGradientXActivation method)</a>
+        <li><a href="layer.html#captum.attr.LayerGradientXActivation.attribute">(captum.attr.LayerGradientXActivation method)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerIntegratedGradients.attribute">(captum.attr.LayerIntegratedGradients method)</a>
+        <li><a href="layer.html#captum.attr.LayerIntegratedGradients.attribute">(captum.attr.LayerIntegratedGradients method)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerLRP.attribute">(captum.attr.LayerLRP method)</a>
+        <li><a href="layer.html#captum.attr.LayerLRP.attribute">(captum.attr.LayerLRP method)</a>
 </li>
-<li><a href="lime.html#captum.attr.Lime.attribute">(captum.attr.Lime method)</a>
+        <li><a href="lime.html#captum.attr.Lime.attribute">(captum.attr.Lime method)</a>
 </li>
-<li><a href="lime.html#captum.attr.LimeBase.attribute">(captum.attr.LimeBase method)</a>
+        <li><a href="lime.html#captum.attr.LimeBase.attribute">(captum.attr.LimeBase method)</a>
 </li>
-<li><a href="llm_attr.html#captum.attr.LLMAttribution.attribute">(captum.attr.LLMAttribution method)</a>
+        <li><a href="llm_attr.html#captum.attr.LLMAttribution.attribute">(captum.attr.LLMAttribution method)</a>
 </li>
-<li><a href="llm_attr.html#captum.attr.LLMGradientAttribution.attribute">(captum.attr.LLMGradientAttribution method)</a>
+        <li><a href="llm_attr.html#captum.attr.LLMGradientAttribution.attribute">(captum.attr.LLMGradientAttribution method)</a>
 </li>
-<li><a href="lrp.html#captum.attr.LRP.attribute">(captum.attr.LRP method)</a>
+        <li><a href="lrp.html#captum.attr.LRP.attribute">(captum.attr.LRP method)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronConductance.attribute">(captum.attr.NeuronConductance method)</a>
+        <li><a href="neuron.html#captum.attr.NeuronConductance.attribute">(captum.attr.NeuronConductance method)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronDeconvolution.attribute">(captum.attr.NeuronDeconvolution method)</a>
+        <li><a href="neuron.html#captum.attr.NeuronDeconvolution.attribute">(captum.attr.NeuronDeconvolution method)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronDeepLift.attribute">(captum.attr.NeuronDeepLift method)</a>
+        <li><a href="neuron.html#captum.attr.NeuronDeepLift.attribute">(captum.attr.NeuronDeepLift method)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronDeepLiftShap.attribute">(captum.attr.NeuronDeepLiftShap method)</a>
+        <li><a href="neuron.html#captum.attr.NeuronDeepLiftShap.attribute">(captum.attr.NeuronDeepLiftShap method)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronFeatureAblation.attribute">(captum.attr.NeuronFeatureAblation method)</a>
+        <li><a href="neuron.html#captum.attr.NeuronFeatureAblation.attribute">(captum.attr.NeuronFeatureAblation method)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronGradient.attribute">(captum.attr.NeuronGradient method)</a>
+        <li><a href="neuron.html#captum.attr.NeuronGradient.attribute">(captum.attr.NeuronGradient method)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronGradientShap.attribute">(captum.attr.NeuronGradientShap method)</a>
+        <li><a href="neuron.html#captum.attr.NeuronGradientShap.attribute">(captum.attr.NeuronGradientShap method)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronGuidedBackprop.attribute">(captum.attr.NeuronGuidedBackprop method)</a>
+        <li><a href="neuron.html#captum.attr.NeuronGuidedBackprop.attribute">(captum.attr.NeuronGuidedBackprop method)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronIntegratedGradients.attribute">(captum.attr.NeuronIntegratedGradients method)</a>
+        <li><a href="neuron.html#captum.attr.NeuronIntegratedGradients.attribute">(captum.attr.NeuronIntegratedGradients method)</a>
 </li>
-<li><a href="noise_tunnel.html#captum.attr.NoiseTunnel.attribute">(captum.attr.NoiseTunnel method)</a>
+        <li><a href="noise_tunnel.html#captum.attr.NoiseTunnel.attribute">(captum.attr.NoiseTunnel method)</a>
 </li>
-<li><a href="occlusion.html#captum.attr.Occlusion.attribute">(captum.attr.Occlusion method)</a>
+        <li><a href="occlusion.html#captum.attr.Occlusion.attribute">(captum.attr.Occlusion method)</a>
 </li>
-<li><a href="kernel_shap.html#captum.attr.RandomBaselineKernelShap.attribute">(captum.attr.RandomBaselineKernelShap method)</a>
+        <li><a href="kernel_shap.html#captum.attr.RandomBaselineKernelShap.attribute">(captum.attr.RandomBaselineKernelShap method)</a>
 </li>
-<li><a href="saliency.html#captum.attr.Saliency.attribute">(captum.attr.Saliency method)</a>
+        <li><a href="saliency.html#captum.attr.Saliency.attribute">(captum.attr.Saliency method)</a>
 </li>
-<li><a href="shapley_value_sampling.html#captum.attr.ShapleyValues.attribute">(captum.attr.ShapleyValues method)</a>
+        <li><a href="shapley_value_sampling.html#captum.attr.ShapleyValues.attribute">(captum.attr.ShapleyValues method)</a>
 </li>
-<li><a href="shapley_value_sampling.html#captum.attr.ShapleyValueSampling.attribute">(captum.attr.ShapleyValueSampling method)</a>
+        <li><a href="shapley_value_sampling.html#captum.attr.ShapleyValueSampling.attribute">(captum.attr.ShapleyValueSampling method)</a>
 </li>
-</ul></li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="base_classes.html#captum.attr.Attribution.attribute_future">attribute_future (captum.attr.Attribution attribute)</a>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="base_classes.html#captum.attr.Attribution.attribute_future">attribute_future (captum.attr.Attribution attribute)</a>
 </li>
-<li><a href="deep_lift.html#captum.attr.DeepLift.attribute_future">attribute_future() (captum.attr.DeepLift method)</a>
-<ul>
-<li><a href="feature_ablation.html#captum.attr.FeatureAblation.attribute_future">(captum.attr.FeatureAblation method)</a>
+      <li><a href="deep_lift.html#captum.attr.DeepLift.attribute_future">attribute_future() (captum.attr.DeepLift method)</a>
+
+      <ul>
+        <li><a href="feature_ablation.html#captum.attr.FeatureAblation.attribute_future">(captum.attr.FeatureAblation method)</a>
 </li>
-<li><a href="feature_permutation.html#captum.attr.FeaturePermutation.attribute_future">(captum.attr.FeaturePermutation method)</a>
+        <li><a href="feature_permutation.html#captum.attr.FeaturePermutation.attribute_future">(captum.attr.FeaturePermutation method)</a>
 </li>
-<li><a href="gradient_shap.html#captum.attr.GradientShap.attribute_future">(captum.attr.GradientShap method)</a>
+        <li><a href="gradient_shap.html#captum.attr.GradientShap.attribute_future">(captum.attr.GradientShap method)</a>
 </li>
-<li><a href="input_x_gradient.html#captum.attr.InputXGradient.attribute_future">(captum.attr.InputXGradient method)</a>
+        <li><a href="input_x_gradient.html#captum.attr.InputXGradient.attribute_future">(captum.attr.InputXGradient method)</a>
 </li>
-<li><a href="integrated_gradients.html#captum.attr.IntegratedGradients.attribute_future">(captum.attr.IntegratedGradients method)</a>
+        <li><a href="integrated_gradients.html#captum.attr.IntegratedGradients.attribute_future">(captum.attr.IntegratedGradients method)</a>
 </li>
-<li><a href="kernel_shap.html#captum.attr.KernelShap.attribute_future">(captum.attr.KernelShap method)</a>
+        <li><a href="kernel_shap.html#captum.attr.KernelShap.attribute_future">(captum.attr.KernelShap method)</a>
 </li>
-<li><a href="lime.html#captum.attr.Lime.attribute_future">(captum.attr.Lime method)</a>
+        <li><a href="lime.html#captum.attr.Lime.attribute_future">(captum.attr.Lime method)</a>
 </li>
-<li><a href="lime.html#captum.attr.LimeBase.attribute_future">(captum.attr.LimeBase method)</a>
+        <li><a href="lime.html#captum.attr.LimeBase.attribute_future">(captum.attr.LimeBase method)</a>
 </li>
-<li><a href="llm_attr.html#captum.attr.LLMAttribution.attribute_future">(captum.attr.LLMAttribution method)</a>
+        <li><a href="llm_attr.html#captum.attr.LLMAttribution.attribute_future">(captum.attr.LLMAttribution method)</a>
 </li>
-<li><a href="llm_attr.html#captum.attr.LLMGradientAttribution.attribute_future">(captum.attr.LLMGradientAttribution method)</a>
+        <li><a href="llm_attr.html#captum.attr.LLMGradientAttribution.attribute_future">(captum.attr.LLMGradientAttribution method)</a>
 </li>
-<li><a href="lrp.html#captum.attr.LRP.attribute_future">(captum.attr.LRP method)</a>
+        <li><a href="lrp.html#captum.attr.LRP.attribute_future">(captum.attr.LRP method)</a>
 </li>
-<li><a href="noise_tunnel.html#captum.attr.NoiseTunnel.attribute_future">(captum.attr.NoiseTunnel method)</a>
+        <li><a href="noise_tunnel.html#captum.attr.NoiseTunnel.attribute_future">(captum.attr.NoiseTunnel method)</a>
 </li>
-<li><a href="occlusion.html#captum.attr.Occlusion.attribute_future">(captum.attr.Occlusion method)</a>
+        <li><a href="occlusion.html#captum.attr.Occlusion.attribute_future">(captum.attr.Occlusion method)</a>
 </li>
-<li><a href="saliency.html#captum.attr.Saliency.attribute_future">(captum.attr.Saliency method)</a>
+        <li><a href="saliency.html#captum.attr.Saliency.attribute_future">(captum.attr.Saliency method)</a>
 </li>
-<li><a href="shapley_value_sampling.html#captum.attr.ShapleyValueSampling.attribute_future">(captum.attr.ShapleyValueSampling method)</a>
+        <li><a href="shapley_value_sampling.html#captum.attr.ShapleyValueSampling.attribute_future">(captum.attr.ShapleyValueSampling method)</a>
 </li>
-</ul></li>
-<li><a href="base_classes.html#captum.attr.Attribution">Attribution (class in captum.attr)</a>
+      </ul></li>
+      <li><a href="base_classes.html#captum.attr.Attribution">Attribution (class in captum.attr)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
+
 <h2 id="B">B</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="binary_concrete_stg.html#captum.module.BinaryConcreteStochasticGates">BinaryConcreteStochasticGates (class in captum.module)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="binary_concrete_stg.html#captum.module.BinaryConcreteStochasticGates">BinaryConcreteStochasticGates (class in captum.module)</a>
 </li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="robust.html#captum.robust.FGSM.bound">bound (captum.robust.FGSM attribute)</a>
-<ul>
-<li><a href="robust.html#captum.robust.PGD.bound">(captum.robust.PGD attribute)</a>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="robust.html#captum.robust.FGSM.bound">bound (captum.robust.FGSM attribute)</a>
+
+      <ul>
+        <li><a href="robust.html#captum.robust.PGD.bound">(captum.robust.PGD attribute)</a>
 </li>
-</ul></li>
-</ul></td>
+      </ul></li>
+  </ul></td>
 </tr></table>
+
 <h2 id="C">C</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="concept.html#captum.concept.Classifier.classes">classes() (captum.concept.Classifier method)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="concept.html#captum.concept.Classifier.classes">classes() (captum.concept.Classifier method)</a>
 </li>
-<li><a href="concept.html#captum.concept.Classifier">Classifier (class in captum.concept)</a>
+      <li><a href="concept.html#captum.concept.Classifier">Classifier (class in captum.concept)</a>
 </li>
-<li><a href="concept.html#captum.concept.TCAV.compute_cavs">compute_cavs() (captum.concept.TCAV method)</a>
+      <li><a href="concept.html#captum.concept.TCAV.compute_cavs">compute_cavs() (captum.concept.TCAV method)</a>
 </li>
-<li><a href="base_classes.html#captum.attr.Attribution.compute_convergence_delta">compute_convergence_delta (captum.attr.Attribution attribute)</a>
+      <li><a href="base_classes.html#captum.attr.Attribution.compute_convergence_delta">compute_convergence_delta (captum.attr.Attribution attribute)</a>
 </li>
-<li><a href="base_classes.html#captum.attr.GradientAttribution.compute_convergence_delta">compute_convergence_delta() (captum.attr.GradientAttribution method)</a>
-<ul>
-<li><a href="lrp.html#captum.attr.LRP.compute_convergence_delta">(captum.attr.LRP method)</a>
+      <li><a href="base_classes.html#captum.attr.GradientAttribution.compute_convergence_delta">compute_convergence_delta() (captum.attr.GradientAttribution method)</a>
+
+      <ul>
+        <li><a href="lrp.html#captum.attr.LRP.compute_convergence_delta">(captum.attr.LRP method)</a>
 </li>
-</ul></li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="influence.html#captum.influence.TracInCP.compute_intermediate_quantities">compute_intermediate_quantities() (captum.influence.TracInCP method)</a>
-<ul>
-<li><a href="influence.html#captum.influence.TracInCPFastRandProj.compute_intermediate_quantities">(captum.influence.TracInCPFastRandProj method)</a>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="influence.html#captum.influence.TracInCP.compute_intermediate_quantities">compute_intermediate_quantities() (captum.influence.TracInCP method)</a>
+
+      <ul>
+        <li><a href="influence.html#captum.influence.TracInCPFastRandProj.compute_intermediate_quantities">(captum.influence.TracInCPFastRandProj method)</a>
 </li>
-</ul></li>
-<li><a href="concept.html#captum.concept.Concept">Concept (class in captum.concept)</a>
+      </ul></li>
+      <li><a href="concept.html#captum.concept.Concept">Concept (class in captum.concept)</a>
 </li>
-<li><a href="concept.html#captum.concept.ConceptInterpreter">ConceptInterpreter (class in captum.concept)</a>
+      <li><a href="concept.html#captum.concept.ConceptInterpreter">ConceptInterpreter (class in captum.concept)</a>
 </li>
-<li><a href="utilities.html#captum.attr.configure_interpretable_embedding_layer">configure_interpretable_embedding_layer() (in module captum.attr)</a>
+      <li><a href="utilities.html#captum.attr.configure_interpretable_embedding_layer">configure_interpretable_embedding_layer() (in module captum.attr)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
+
 <h2 id="D">D</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="influence.html#captum.influence.DataInfluence">DataInfluence (class in captum.influence)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="influence.html#captum.influence.DataInfluence">DataInfluence (class in captum.influence)</a>
 </li>
-<li><a href="deconvolution.html#captum.attr.Deconvolution">Deconvolution (class in captum.attr)</a>
+      <li><a href="deconvolution.html#captum.attr.Deconvolution">Deconvolution (class in captum.attr)</a>
 </li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="deep_lift.html#captum.attr.DeepLift">DeepLift (class in captum.attr)</a>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="deep_lift.html#captum.attr.DeepLift">DeepLift (class in captum.attr)</a>
 </li>
-<li><a href="deep_lift_shap.html#captum.attr.DeepLiftShap">DeepLiftShap (class in captum.attr)</a>
+      <li><a href="deep_lift_shap.html#captum.attr.DeepLiftShap">DeepLiftShap (class in captum.attr)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
+
 <h2 id="E">E</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="robust.html#captum.robust.AttackComparator.evaluate">evaluate() (captum.robust.AttackComparator method)</a>
-<ul>
-<li><a href="robust.html#captum.robust.MinParamPerturbation.evaluate">(captum.robust.MinParamPerturbation method)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="robust.html#captum.robust.AttackComparator.evaluate">evaluate() (captum.robust.AttackComparator method)</a>
+
+      <ul>
+        <li><a href="robust.html#captum.robust.MinParamPerturbation.evaluate">(captum.robust.MinParamPerturbation method)</a>
 </li>
-</ul></li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="feature_ablation.html#captum.attr.FeatureAblation.expected_forward_count">expected_forward_count() (captum.attr.FeatureAblation method)</a>
-<ul>
-<li><a href="feature_permutation.html#captum.attr.FeaturePermutation.expected_forward_count">(captum.attr.FeaturePermutation method)</a>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="feature_ablation.html#captum.attr.FeatureAblation.expected_forward_count">expected_forward_count() (captum.attr.FeatureAblation method)</a>
+
+      <ul>
+        <li><a href="feature_permutation.html#captum.attr.FeaturePermutation.expected_forward_count">(captum.attr.FeaturePermutation method)</a>
 </li>
-<li><a href="shapley_value_sampling.html#captum.attr.ShapleyValueSampling.expected_forward_count">(captum.attr.ShapleyValueSampling method)</a>
+        <li><a href="shapley_value_sampling.html#captum.attr.ShapleyValueSampling.expected_forward_count">(captum.attr.ShapleyValueSampling method)</a>
 </li>
-</ul></li>
-</ul></td>
+      </ul></li>
+  </ul></td>
 </tr></table>
+
 <h2 id="F">F</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="feature_ablation.html#captum.attr.FeatureAblation">FeatureAblation (class in captum.attr)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="feature_ablation.html#captum.attr.FeatureAblation">FeatureAblation (class in captum.attr)</a>
 </li>
-<li><a href="feature_permutation.html#captum.attr.FeaturePermutation">FeaturePermutation (class in captum.attr)</a>
+      <li><a href="feature_permutation.html#captum.attr.FeaturePermutation">FeaturePermutation (class in captum.attr)</a>
 </li>
-<li><a href="robust.html#captum.robust.FGSM">FGSM (class in captum.robust)</a>
+      <li><a href="robust.html#captum.robust.FGSM">FGSM (class in captum.robust)</a>
 </li>
-<li><a href="utilities.html#captum._utils.models.linear_model.SGDLasso.fit">fit() (captum._utils.models.linear_model.SGDLasso method)</a>
-<ul>
-<li><a href="utilities.html#captum._utils.models.linear_model.SGDRidge.fit">(captum._utils.models.linear_model.SGDRidge method)</a>
+      <li><a href="utilities.html#captum._utils.models.linear_model.SGDLasso.fit">fit() (captum._utils.models.linear_model.SGDLasso method)</a>
+
+      <ul>
+        <li><a href="utilities.html#captum._utils.models.linear_model.SGDRidge.fit">(captum._utils.models.linear_model.SGDRidge method)</a>
 </li>
-<li><a href="utilities.html#captum._utils.models.linear_model.SkLearnLasso.fit">(captum._utils.models.linear_model.SkLearnLasso method)</a>
+        <li><a href="utilities.html#captum._utils.models.linear_model.SkLearnLasso.fit">(captum._utils.models.linear_model.SkLearnLasso method)</a>
 </li>
-<li><a href="utilities.html#captum._utils.models.linear_model.SkLearnLinearModel.fit">(captum._utils.models.linear_model.SkLearnLinearModel method)</a>
+        <li><a href="utilities.html#captum._utils.models.linear_model.SkLearnLinearModel.fit">(captum._utils.models.linear_model.SkLearnLinearModel method)</a>
 </li>
-<li><a href="utilities.html#captum._utils.models.linear_model.SkLearnLinearRegression.fit">(captum._utils.models.linear_model.SkLearnLinearRegression method)</a>
+        <li><a href="utilities.html#captum._utils.models.linear_model.SkLearnLinearRegression.fit">(captum._utils.models.linear_model.SkLearnLinearRegression method)</a>
 </li>
-<li><a href="utilities.html#captum._utils.models.linear_model.SkLearnRidge.fit">(captum._utils.models.linear_model.SkLearnRidge method)</a>
+        <li><a href="utilities.html#captum._utils.models.linear_model.SkLearnRidge.fit">(captum._utils.models.linear_model.SkLearnRidge method)</a>
 </li>
-<li><a href="utilities.html#captum._utils.models.model.Model.fit">(captum._utils.models.model.Model method)</a>
+        <li><a href="utilities.html#captum._utils.models.model.Model.fit">(captum._utils.models.model.Model method)</a>
 </li>
-</ul></li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="utilities.html#captum.attr.InterpretableInput.format_attr">format_attr() (captum.attr.InterpretableInput method)</a>
-<ul>
-<li><a href="utilities.html#captum.attr.TextTemplateInput.format_attr">(captum.attr.TextTemplateInput method)</a>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="utilities.html#captum.attr.InterpretableInput.format_attr">format_attr() (captum.attr.InterpretableInput method)</a>
+
+      <ul>
+        <li><a href="utilities.html#captum.attr.TextTemplateInput.format_attr">(captum.attr.TextTemplateInput method)</a>
 </li>
-<li><a href="utilities.html#captum.attr.TextTokenInput.format_attr">(captum.attr.TextTokenInput method)</a>
+        <li><a href="utilities.html#captum.attr.TextTokenInput.format_attr">(captum.attr.TextTokenInput method)</a>
 </li>
-</ul></li>
-<li><a href="utilities.html#captum.attr.InterpretableEmbeddingBase.forward">forward() (captum.attr.InterpretableEmbeddingBase method)</a>
-<ul>
-<li><a href="binary_concrete_stg.html#captum.module.BinaryConcreteStochasticGates.forward">(captum.module.BinaryConcreteStochasticGates method)</a>
+      </ul></li>
+      <li><a href="utilities.html#captum.attr.InterpretableEmbeddingBase.forward">forward() (captum.attr.InterpretableEmbeddingBase method)</a>
+
+      <ul>
+        <li><a href="binary_concrete_stg.html#captum.module.BinaryConcreteStochasticGates.forward">(captum.module.BinaryConcreteStochasticGates method)</a>
 </li>
-<li><a href="gaussian_stg.html#captum.module.GaussianStochasticGates.forward">(captum.module.GaussianStochasticGates method)</a>
+        <li><a href="gaussian_stg.html#captum.module.GaussianStochasticGates.forward">(captum.module.GaussianStochasticGates method)</a>
 </li>
-</ul></li>
-</ul></td>
+      </ul></li>
+  </ul></td>
 </tr></table>
+
 <h2 id="G">G</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="gaussian_stg.html#captum.module.GaussianStochasticGates">GaussianStochasticGates (class in captum.module)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="gaussian_stg.html#captum.module.GaussianStochasticGates">GaussianStochasticGates (class in captum.module)</a>
 </li>
-<li><a href="concept.html#captum.concept.TCAV.generate_activation">generate_activation() (captum.concept.TCAV method)</a>
+      <li><a href="concept.html#captum.concept.TCAV.generate_activation">generate_activation() (captum.concept.TCAV method)</a>
 </li>
-<li><a href="concept.html#captum.concept.TCAV.generate_activations">generate_activations() (captum.concept.TCAV method)</a>
+      <li><a href="concept.html#captum.concept.TCAV.generate_activations">generate_activations() (captum.concept.TCAV method)</a>
 </li>
-<li><a href="concept.html#captum.concept.TCAV.generate_all_activations">generate_all_activations() (captum.concept.TCAV method)</a>
+      <li><a href="concept.html#captum.concept.TCAV.generate_all_activations">generate_all_activations() (captum.concept.TCAV method)</a>
 </li>
-<li><a href="utilities.html#captum.attr.TokenReferenceBase.generate_reference">generate_reference() (captum.attr.TokenReferenceBase method)</a>
+      <li><a href="utilities.html#captum.attr.TokenReferenceBase.generate_reference">generate_reference() (captum.attr.TokenReferenceBase method)</a>
 </li>
-<li><a href="lime.html#captum.attr._core.lime.get_exp_kernel_similarity_function">get_exp_kernel_similarity_function() (in module captum.attr._core.lime)</a>
+      <li><a href="lime.html#captum.attr._core.lime.get_exp_kernel_similarity_function">get_exp_kernel_similarity_function() (in module captum.attr._core.lime)</a>
 </li>
-<li><a href="binary_concrete_stg.html#captum.module.BinaryConcreteStochasticGates.get_gate_active_probs">get_gate_active_probs() (captum.module.BinaryConcreteStochasticGates method)</a>
-<ul>
-<li><a href="gaussian_stg.html#captum.module.GaussianStochasticGates.get_gate_active_probs">(captum.module.GaussianStochasticGates method)</a>
+      <li><a href="binary_concrete_stg.html#captum.module.BinaryConcreteStochasticGates.get_gate_active_probs">get_gate_active_probs() (captum.module.BinaryConcreteStochasticGates method)</a>
+
+      <ul>
+        <li><a href="gaussian_stg.html#captum.module.GaussianStochasticGates.get_gate_active_probs">(captum.module.GaussianStochasticGates method)</a>
 </li>
-</ul></li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="binary_concrete_stg.html#captum.module.BinaryConcreteStochasticGates.get_gate_values">get_gate_values() (captum.module.BinaryConcreteStochasticGates method)</a>
-<ul>
-<li><a href="gaussian_stg.html#captum.module.GaussianStochasticGates.get_gate_values">(captum.module.GaussianStochasticGates method)</a>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="binary_concrete_stg.html#captum.module.BinaryConcreteStochasticGates.get_gate_values">get_gate_values() (captum.module.BinaryConcreteStochasticGates method)</a>
+
+      <ul>
+        <li><a href="gaussian_stg.html#captum.module.GaussianStochasticGates.get_gate_values">(captum.module.GaussianStochasticGates method)</a>
 </li>
-</ul></li>
-<li><a href="base_classes.html#captum.attr.Attribution.get_name">get_name() (captum.attr.Attribution class method)</a>
-<ul>
-<li><a href="influence.html#captum.influence.DataInfluence.get_name">(captum.influence.DataInfluence class method)</a>
+      </ul></li>
+      <li><a href="base_classes.html#captum.attr.Attribution.get_name">get_name() (captum.attr.Attribution class method)</a>
+
+      <ul>
+        <li><a href="influence.html#captum.influence.DataInfluence.get_name">(captum.influence.DataInfluence class method)</a>
 </li>
-<li><a href="influence.html#captum.influence.TracInCPBase.get_name">(captum.influence.TracInCPBase class method)</a>
+        <li><a href="influence.html#captum.influence.TracInCPBase.get_name">(captum.influence.TracInCPBase class method)</a>
 </li>
-</ul></li>
-<li><a href="base_classes.html#captum.attr.GradientAttribution">GradientAttribution (class in captum.attr)</a>
+      </ul></li>
+      <li><a href="base_classes.html#captum.attr.GradientAttribution">GradientAttribution (class in captum.attr)</a>
 </li>
-<li><a href="gradient_shap.html#captum.attr.GradientShap">GradientShap (class in captum.attr)</a>
+      <li><a href="gradient_shap.html#captum.attr.GradientShap">GradientShap (class in captum.attr)</a>
 </li>
-<li><a href="guided_backprop.html#captum.attr.GuidedBackprop">GuidedBackprop (class in captum.attr)</a>
+      <li><a href="guided_backprop.html#captum.attr.GuidedBackprop">GuidedBackprop (class in captum.attr)</a>
 </li>
-<li><a href="guided_grad_cam.html#captum.attr.GuidedGradCam">GuidedGradCam (class in captum.attr)</a>
+      <li><a href="guided_grad_cam.html#captum.attr.GuidedGradCam">GuidedGradCam (class in captum.attr)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
+
 <h2 id="H">H</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="base_classes.html#captum.attr.Attribution.has_convergence_delta">has_convergence_delta() (captum.attr.Attribution method)</a>
-<ul>
-<li><a href="deep_lift.html#captum.attr.DeepLift.has_convergence_delta">(captum.attr.DeepLift method)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="base_classes.html#captum.attr.Attribution.has_convergence_delta">has_convergence_delta() (captum.attr.Attribution method)</a>
+
+      <ul>
+        <li><a href="deep_lift.html#captum.attr.DeepLift.has_convergence_delta">(captum.attr.DeepLift method)</a>
 </li>
-<li><a href="gradient_shap.html#captum.attr.GradientShap.has_convergence_delta">(captum.attr.GradientShap method)</a>
+        <li><a href="gradient_shap.html#captum.attr.GradientShap.has_convergence_delta">(captum.attr.GradientShap method)</a>
 </li>
-<li><a href="integrated_gradients.html#captum.attr.IntegratedGradients.has_convergence_delta">(captum.attr.IntegratedGradients method)</a>
+        <li><a href="integrated_gradients.html#captum.attr.IntegratedGradients.has_convergence_delta">(captum.attr.IntegratedGradients method)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerConductance.has_convergence_delta">(captum.attr.LayerConductance method)</a>
+        <li><a href="layer.html#captum.attr.LayerConductance.has_convergence_delta">(captum.attr.LayerConductance method)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerGradientShap.has_convergence_delta">(captum.attr.LayerGradientShap method)</a>
+        <li><a href="layer.html#captum.attr.LayerGradientShap.has_convergence_delta">(captum.attr.LayerGradientShap method)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerIntegratedGradients.has_convergence_delta">(captum.attr.LayerIntegratedGradients method)</a>
+        <li><a href="layer.html#captum.attr.LayerIntegratedGradients.has_convergence_delta">(captum.attr.LayerIntegratedGradients method)</a>
 </li>
-<li><a href="lime.html#captum.attr.LimeBase.has_convergence_delta">(captum.attr.LimeBase method)</a>
+        <li><a href="lime.html#captum.attr.LimeBase.has_convergence_delta">(captum.attr.LimeBase method)</a>
 </li>
-<li><a href="lrp.html#captum.attr.LRP.has_convergence_delta">(captum.attr.LRP method)</a>
+        <li><a href="lrp.html#captum.attr.LRP.has_convergence_delta">(captum.attr.LRP method)</a>
 </li>
-<li><a href="noise_tunnel.html#captum.attr.NoiseTunnel.has_convergence_delta">(captum.attr.NoiseTunnel method)</a>
+        <li><a href="noise_tunnel.html#captum.attr.NoiseTunnel.has_convergence_delta">(captum.attr.NoiseTunnel method)</a>
 </li>
-</ul></li>
-</ul></td>
+      </ul></li>
+  </ul></td>
 </tr></table>
+
 <h2 id="I">I</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="utilities.html#captum.attr.InterpretableEmbeddingBase.indices_to_embeddings">indices_to_embeddings() (captum.attr.InterpretableEmbeddingBase method)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="utilities.html#captum.attr.InterpretableEmbeddingBase.indices_to_embeddings">indices_to_embeddings() (captum.attr.InterpretableEmbeddingBase method)</a>
 </li>
-<li><a href="metrics.html#captum.metrics.infidelity">infidelity (class in captum.metrics)</a>
+      <li><a href="metrics.html#captum.metrics.infidelity">infidelity (class in captum.metrics)</a>
 </li>
-<li><a href="influence.html#captum.influence.DataInfluence.influence">influence() (captum.influence.DataInfluence method)</a>
-<ul>
-<li><a href="influence.html#captum.influence.SimilarityInfluence.influence">(captum.influence.SimilarityInfluence method)</a>
+      <li><a href="influence.html#captum.influence.DataInfluence.influence">influence() (captum.influence.DataInfluence method)</a>
+
+      <ul>
+        <li><a href="influence.html#captum.influence.SimilarityInfluence.influence">(captum.influence.SimilarityInfluence method)</a>
 </li>
-<li><a href="influence.html#captum.influence.TracInCP.influence">(captum.influence.TracInCP method)</a>
+        <li><a href="influence.html#captum.influence.TracInCP.influence">(captum.influence.TracInCP method)</a>
 </li>
-<li><a href="influence.html#captum.influence.TracInCPBase.influence">(captum.influence.TracInCPBase method)</a>
+        <li><a href="influence.html#captum.influence.TracInCPBase.influence">(captum.influence.TracInCPBase method)</a>
 </li>
-<li><a href="influence.html#captum.influence.TracInCPFast.influence">(captum.influence.TracInCPFast method)</a>
+        <li><a href="influence.html#captum.influence.TracInCPFast.influence">(captum.influence.TracInCPFast method)</a>
 </li>
-<li><a href="influence.html#captum.influence.TracInCPFastRandProj.influence">(captum.influence.TracInCPFastRandProj method)</a>
+        <li><a href="influence.html#captum.influence.TracInCPFastRandProj.influence">(captum.influence.TracInCPFastRandProj method)</a>
 </li>
-</ul></li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="input_x_gradient.html#captum.attr.InputXGradient">InputXGradient (class in captum.attr)</a>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="input_x_gradient.html#captum.attr.InputXGradient">InputXGradient (class in captum.attr)</a>
 </li>
-<li><a href="integrated_gradients.html#captum.attr.IntegratedGradients">IntegratedGradients (class in captum.attr)</a>
+      <li><a href="integrated_gradients.html#captum.attr.IntegratedGradients">IntegratedGradients (class in captum.attr)</a>
 </li>
-<li><a href="layer.html#captum.attr.InternalInfluence">InternalInfluence (class in captum.attr)</a>
+      <li><a href="layer.html#captum.attr.InternalInfluence">InternalInfluence (class in captum.attr)</a>
 </li>
-<li><a href="base_classes.html#captum.attr.LayerAttribution.interpolate">interpolate() (captum.attr.LayerAttribution static method)</a>
+      <li><a href="base_classes.html#captum.attr.LayerAttribution.interpolate">interpolate() (captum.attr.LayerAttribution static method)</a>
 </li>
-<li><a href="concept.html#captum.concept.ConceptInterpreter.interpret">interpret (captum.concept.ConceptInterpreter attribute)</a>
+      <li><a href="concept.html#captum.concept.ConceptInterpreter.interpret">interpret (captum.concept.ConceptInterpreter attribute)</a>
 </li>
-<li><a href="concept.html#captum.concept.TCAV.interpret">interpret() (captum.concept.TCAV method)</a>
+      <li><a href="concept.html#captum.concept.TCAV.interpret">interpret() (captum.concept.TCAV method)</a>
 </li>
-<li><a href="utilities.html#captum.attr.InterpretableEmbeddingBase">InterpretableEmbeddingBase (class in captum.attr)</a>
+      <li><a href="utilities.html#captum.attr.InterpretableEmbeddingBase">InterpretableEmbeddingBase (class in captum.attr)</a>
 </li>
-<li><a href="utilities.html#captum.attr.InterpretableInput">InterpretableInput (class in captum.attr)</a>
+      <li><a href="utilities.html#captum.attr.InterpretableInput">InterpretableInput (class in captum.attr)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
+
 <h2 id="K">K</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="kernel_shap.html#captum.attr.KernelShap.kernel_shap_perturb_generator">kernel_shap_perturb_generator() (captum.attr.KernelShap method)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="kernel_shap.html#captum.attr.KernelShap.kernel_shap_perturb_generator">kernel_shap_perturb_generator() (captum.attr.KernelShap method)</a>
 </li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="kernel_shap.html#captum.attr.KernelShap">KernelShap (class in captum.attr)</a>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="kernel_shap.html#captum.attr.KernelShap">KernelShap (class in captum.attr)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
+
 <h2 id="L">L</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="layer.html#captum.attr.LayerActivation">LayerActivation (class in captum.attr)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="layer.html#captum.attr.LayerActivation">LayerActivation (class in captum.attr)</a>
 </li>
-<li><a href="base_classes.html#captum.attr.LayerAttribution">LayerAttribution (class in captum.attr)</a>
+      <li><a href="base_classes.html#captum.attr.LayerAttribution">LayerAttribution (class in captum.attr)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerConductance">LayerConductance (class in captum.attr)</a>
+      <li><a href="layer.html#captum.attr.LayerConductance">LayerConductance (class in captum.attr)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerDeepLift">LayerDeepLift (class in captum.attr)</a>
+      <li><a href="layer.html#captum.attr.LayerDeepLift">LayerDeepLift (class in captum.attr)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerDeepLiftShap">LayerDeepLiftShap (class in captum.attr)</a>
+      <li><a href="layer.html#captum.attr.LayerDeepLiftShap">LayerDeepLiftShap (class in captum.attr)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerFeatureAblation">LayerFeatureAblation (class in captum.attr)</a>
+      <li><a href="layer.html#captum.attr.LayerFeatureAblation">LayerFeatureAblation (class in captum.attr)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerFeaturePermutation">LayerFeaturePermutation (class in captum.attr)</a>
+      <li><a href="layer.html#captum.attr.LayerFeaturePermutation">LayerFeaturePermutation (class in captum.attr)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerGradCam">LayerGradCam (class in captum.attr)</a>
+      <li><a href="layer.html#captum.attr.LayerGradCam">LayerGradCam (class in captum.attr)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerGradientShap">LayerGradientShap (class in captum.attr)</a>
+      <li><a href="layer.html#captum.attr.LayerGradientShap">LayerGradientShap (class in captum.attr)</a>
 </li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="layer.html#captum.attr.LayerGradientXActivation">LayerGradientXActivation (class in captum.attr)</a>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="layer.html#captum.attr.LayerGradientXActivation">LayerGradientXActivation (class in captum.attr)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerIntegratedGradients">LayerIntegratedGradients (class in captum.attr)</a>
+      <li><a href="layer.html#captum.attr.LayerIntegratedGradients">LayerIntegratedGradients (class in captum.attr)</a>
 </li>
-<li><a href="layer.html#captum.attr.LayerLRP">LayerLRP (class in captum.attr)</a>
+      <li><a href="layer.html#captum.attr.LayerLRP">LayerLRP (class in captum.attr)</a>
 </li>
-<li><a href="lime.html#captum.attr.Lime">Lime (class in captum.attr)</a>
+      <li><a href="lime.html#captum.attr.Lime">Lime (class in captum.attr)</a>
 </li>
-<li><a href="lime.html#captum.attr.LimeBase">LimeBase (class in captum.attr)</a>
+      <li><a href="lime.html#captum.attr.LimeBase">LimeBase (class in captum.attr)</a>
 </li>
-<li><a href="llm_attr.html#captum.attr.LLMAttribution">LLMAttribution (class in captum.attr)</a>
+      <li><a href="llm_attr.html#captum.attr.LLMAttribution">LLMAttribution (class in captum.attr)</a>
 </li>
-<li><a href="llm_attr.html#captum.attr.LLMAttributionResult">LLMAttributionResult (class in captum.attr)</a>
+      <li><a href="llm_attr.html#captum.attr.LLMAttributionResult">LLMAttributionResult (class in captum.attr)</a>
 </li>
-<li><a href="llm_attr.html#captum.attr.LLMGradientAttribution">LLMGradientAttribution (class in captum.attr)</a>
+      <li><a href="llm_attr.html#captum.attr.LLMGradientAttribution">LLMGradientAttribution (class in captum.attr)</a>
 </li>
-<li><a href="concept.html#captum.concept.TCAV.load_cavs">load_cavs() (captum.concept.TCAV method)</a>
+      <li><a href="concept.html#captum.concept.TCAV.load_cavs">load_cavs() (captum.concept.TCAV method)</a>
 </li>
-<li><a href="lrp.html#captum.attr.LRP">LRP (class in captum.attr)</a>
+      <li><a href="lrp.html#captum.attr.LRP">LRP (class in captum.attr)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
+
 <h2 id="M">M</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="robust.html#captum.robust.MinParamPerturbation">MinParamPerturbation (class in captum.robust)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="robust.html#captum.robust.MinParamPerturbation">MinParamPerturbation (class in captum.robust)</a>
 </li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="utilities.html#captum._utils.models.model.Model">Model (class in captum._utils.models.model)</a>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="utilities.html#captum._utils.models.model.Model">Model (class in captum._utils.models.model)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
+
 <h2 id="N">N</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="base_classes.html#captum.attr.NeuronAttribution">NeuronAttribution (class in captum.attr)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="base_classes.html#captum.attr.NeuronAttribution">NeuronAttribution (class in captum.attr)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronConductance">NeuronConductance (class in captum.attr)</a>
+      <li><a href="neuron.html#captum.attr.NeuronConductance">NeuronConductance (class in captum.attr)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronDeconvolution">NeuronDeconvolution (class in captum.attr)</a>
+      <li><a href="neuron.html#captum.attr.NeuronDeconvolution">NeuronDeconvolution (class in captum.attr)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronDeepLift">NeuronDeepLift (class in captum.attr)</a>
+      <li><a href="neuron.html#captum.attr.NeuronDeepLift">NeuronDeepLift (class in captum.attr)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronDeepLiftShap">NeuronDeepLiftShap (class in captum.attr)</a>
+      <li><a href="neuron.html#captum.attr.NeuronDeepLiftShap">NeuronDeepLiftShap (class in captum.attr)</a>
 </li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="neuron.html#captum.attr.NeuronFeatureAblation">NeuronFeatureAblation (class in captum.attr)</a>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="neuron.html#captum.attr.NeuronFeatureAblation">NeuronFeatureAblation (class in captum.attr)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronGradient">NeuronGradient (class in captum.attr)</a>
+      <li><a href="neuron.html#captum.attr.NeuronGradient">NeuronGradient (class in captum.attr)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronGradientShap">NeuronGradientShap (class in captum.attr)</a>
+      <li><a href="neuron.html#captum.attr.NeuronGradientShap">NeuronGradientShap (class in captum.attr)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronGuidedBackprop">NeuronGuidedBackprop (class in captum.attr)</a>
+      <li><a href="neuron.html#captum.attr.NeuronGuidedBackprop">NeuronGuidedBackprop (class in captum.attr)</a>
 </li>
-<li><a href="neuron.html#captum.attr.NeuronIntegratedGradients">NeuronIntegratedGradients (class in captum.attr)</a>
+      <li><a href="neuron.html#captum.attr.NeuronIntegratedGradients">NeuronIntegratedGradients (class in captum.attr)</a>
 </li>
-<li><a href="noise_tunnel.html#captum.attr.NoiseTunnel">NoiseTunnel (class in captum.attr)</a>
+      <li><a href="noise_tunnel.html#captum.attr.NoiseTunnel">NoiseTunnel (class in captum.attr)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
+
 <h2 id="O">O</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="occlusion.html#captum.attr.Occlusion">Occlusion (class in captum.attr)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="occlusion.html#captum.attr.Occlusion">Occlusion (class in captum.attr)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
+
 <h2 id="P">P</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="robust.html#captum.robust.FGSM.perturb">perturb() (captum.robust.FGSM method)</a>
-<ul>
-<li><a href="robust.html#captum.robust.PGD.perturb">(captum.robust.PGD method)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="robust.html#captum.robust.FGSM.perturb">perturb() (captum.robust.FGSM method)</a>
+
+      <ul>
+        <li><a href="robust.html#captum.robust.PGD.perturb">(captum.robust.PGD method)</a>
 </li>
-</ul></li>
-<li><a href="base_classes.html#captum.attr.PerturbationAttribution">PerturbationAttribution (class in captum.attr)</a>
+      </ul></li>
+      <li><a href="base_classes.html#captum.attr.PerturbationAttribution">PerturbationAttribution (class in captum.attr)</a>
 </li>
-<li><a href="robust.html#captum.robust.PGD">PGD (class in captum.robust)</a>
+      <li><a href="robust.html#captum.robust.PGD">PGD (class in captum.robust)</a>
 </li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="llm_attr.html#captum.attr.LLMAttributionResult.plot_image_heatmap">plot_image_heatmap() (captum.attr.LLMAttributionResult method)</a>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="llm_attr.html#captum.attr.LLMAttributionResult.plot_image_heatmap">plot_image_heatmap() (captum.attr.LLMAttributionResult method)</a>
 </li>
-<li><a href="llm_attr.html#captum.attr.LLMAttributionResult.plot_seq_attr">plot_seq_attr() (captum.attr.LLMAttributionResult method)</a>
+      <li><a href="llm_attr.html#captum.attr.LLMAttributionResult.plot_seq_attr">plot_seq_attr() (captum.attr.LLMAttributionResult method)</a>
 </li>
-<li><a href="llm_attr.html#captum.attr.LLMAttributionResult.plot_token_attr">plot_token_attr() (captum.attr.LLMAttributionResult method)</a>
+      <li><a href="llm_attr.html#captum.attr.LLMAttributionResult.plot_token_attr">plot_token_attr() (captum.attr.LLMAttributionResult method)</a>
 </li>
-<li><a href="utilities.html#captum.attr.ProductBaselines">ProductBaselines (class in captum.attr)</a>
+      <li><a href="utilities.html#captum.attr.ProductBaselines">ProductBaselines (class in captum.attr)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
+
 <h2 id="R">R</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="kernel_shap.html#captum.attr.RandomBaselineKernelShap">RandomBaselineKernelShap (class in captum.attr)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="kernel_shap.html#captum.attr.RandomBaselineKernelShap">RandomBaselineKernelShap (class in captum.attr)</a>
 </li>
-<li><a href="utilities.html#captum.attr.remove_interpretable_embedding_layer">remove_interpretable_embedding_layer() (in module captum.attr)</a>
+      <li><a href="utilities.html#captum.attr.remove_interpretable_embedding_layer">remove_interpretable_embedding_layer() (in module captum.attr)</a>
 </li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="utilities.html#captum._utils.models.model.Model.representation">representation() (captum._utils.models.model.Model method)</a>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="utilities.html#captum._utils.models.model.Model.representation">representation() (captum._utils.models.model.Model method)</a>
 </li>
-<li><a href="robust.html#captum.robust.AttackComparator.reset">reset() (captum.robust.AttackComparator method)</a>
+      <li><a href="robust.html#captum.robust.AttackComparator.reset">reset() (captum.robust.AttackComparator method)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
+
 <h2 id="S">S</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="saliency.html#captum.attr.Saliency">Saliency (class in captum.attr)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="saliency.html#captum.attr.Saliency">Saliency (class in captum.attr)</a>
 </li>
-<li><a href="influence.html#captum.influence.TracInCP.self_influence">self_influence() (captum.influence.TracInCP method)</a>
-<ul>
-<li><a href="influence.html#captum.influence.TracInCPBase.self_influence">(captum.influence.TracInCPBase method)</a>
+      <li><a href="influence.html#captum.influence.TracInCP.self_influence">self_influence() (captum.influence.TracInCP method)</a>
+
+      <ul>
+        <li><a href="influence.html#captum.influence.TracInCPBase.self_influence">(captum.influence.TracInCPBase method)</a>
 </li>
-<li><a href="influence.html#captum.influence.TracInCPFast.self_influence">(captum.influence.TracInCPFast method)</a>
+        <li><a href="influence.html#captum.influence.TracInCPFast.self_influence">(captum.influence.TracInCPFast method)</a>
 </li>
-<li><a href="influence.html#captum.influence.TracInCPFastRandProj.self_influence">(captum.influence.TracInCPFastRandProj method)</a>
+        <li><a href="influence.html#captum.influence.TracInCPFastRandProj.self_influence">(captum.influence.TracInCPFastRandProj method)</a>
 </li>
-</ul></li>
-<li><a href="metrics.html#captum.metrics.sensitivity_max">sensitivity_max (class in captum.metrics)</a>
+      </ul></li>
+      <li><a href="metrics.html#captum.metrics.sensitivity_max">sensitivity_max (class in captum.metrics)</a>
 </li>
-<li><a href="utilities.html#captum._utils.models.linear_model.SGDLasso">SGDLasso (class in captum._utils.models.linear_model)</a>
+      <li><a href="utilities.html#captum._utils.models.linear_model.SGDLasso">SGDLasso (class in captum._utils.models.linear_model)</a>
 </li>
-<li><a href="utilities.html#captum._utils.models.linear_model.SGDLinearModel">SGDLinearModel (class in captum._utils.models.linear_model)</a>
+      <li><a href="utilities.html#captum._utils.models.linear_model.SGDLinearModel">SGDLinearModel (class in captum._utils.models.linear_model)</a>
 </li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="utilities.html#captum._utils.models.linear_model.SGDRidge">SGDRidge (class in captum._utils.models.linear_model)</a>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="utilities.html#captum._utils.models.linear_model.SGDRidge">SGDRidge (class in captum._utils.models.linear_model)</a>
 </li>
-<li><a href="shapley_value_sampling.html#captum.attr.ShapleyValues">ShapleyValues (class in captum.attr)</a>
+      <li><a href="shapley_value_sampling.html#captum.attr.ShapleyValues">ShapleyValues (class in captum.attr)</a>
 </li>
-<li><a href="shapley_value_sampling.html#captum.attr.ShapleyValueSampling">ShapleyValueSampling (class in captum.attr)</a>
+      <li><a href="shapley_value_sampling.html#captum.attr.ShapleyValueSampling">ShapleyValueSampling (class in captum.attr)</a>
 </li>
-<li><a href="influence.html#captum.influence.SimilarityInfluence">SimilarityInfluence (class in captum.influence)</a>
+      <li><a href="influence.html#captum.influence.SimilarityInfluence">SimilarityInfluence (class in captum.influence)</a>
 </li>
-<li><a href="utilities.html#captum._utils.models.linear_model.SkLearnLasso">SkLearnLasso (class in captum._utils.models.linear_model)</a>
+      <li><a href="utilities.html#captum._utils.models.linear_model.SkLearnLasso">SkLearnLasso (class in captum._utils.models.linear_model)</a>
 </li>
-<li><a href="utilities.html#captum._utils.models.linear_model.SkLearnLinearModel">SkLearnLinearModel (class in captum._utils.models.linear_model)</a>
+      <li><a href="utilities.html#captum._utils.models.linear_model.SkLearnLinearModel">SkLearnLinearModel (class in captum._utils.models.linear_model)</a>
 </li>
-<li><a href="utilities.html#captum._utils.models.linear_model.SkLearnLinearRegression">SkLearnLinearRegression (class in captum._utils.models.linear_model)</a>
+      <li><a href="utilities.html#captum._utils.models.linear_model.SkLearnLinearRegression">SkLearnLinearRegression (class in captum._utils.models.linear_model)</a>
 </li>
-<li><a href="utilities.html#captum._utils.models.linear_model.SkLearnRidge">SkLearnRidge (class in captum._utils.models.linear_model)</a>
+      <li><a href="utilities.html#captum._utils.models.linear_model.SkLearnRidge">SkLearnRidge (class in captum._utils.models.linear_model)</a>
 </li>
-<li><a href="robust.html#captum.robust.AttackComparator.summary">summary() (captum.robust.AttackComparator method)</a>
+      <li><a href="robust.html#captum.robust.AttackComparator.summary">summary() (captum.robust.AttackComparator method)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
+
 <h2 id="T">T</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="concept.html#captum.concept.TCAV">TCAV (class in captum.concept)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="concept.html#captum.concept.TCAV">TCAV (class in captum.concept)</a>
 </li>
-<li><a href="influence.html#captum.influence.TracInCP.test_reduction_type">test_reduction_type (captum.influence.TracInCP attribute)</a>
+      <li><a href="influence.html#captum.influence.TracInCP.test_reduction_type">test_reduction_type (captum.influence.TracInCP attribute)</a>
 </li>
-<li><a href="utilities.html#captum.attr.TextTemplateInput">TextTemplateInput (class in captum.attr)</a>
+      <li><a href="utilities.html#captum.attr.TextTemplateInput">TextTemplateInput (class in captum.attr)</a>
 </li>
-<li><a href="utilities.html#captum.attr.TextTokenInput">TextTokenInput (class in captum.attr)</a>
+      <li><a href="utilities.html#captum.attr.TextTokenInput">TextTokenInput (class in captum.attr)</a>
 </li>
-<li><a href="utilities.html#captum.attr.InterpretableInput.to_model_input">to_model_input() (captum.attr.InterpretableInput method)</a>
-<ul>
-<li><a href="utilities.html#captum.attr.TextTemplateInput.to_model_input">(captum.attr.TextTemplateInput method)</a>
+      <li><a href="utilities.html#captum.attr.InterpretableInput.to_model_input">to_model_input() (captum.attr.InterpretableInput method)</a>
+
+      <ul>
+        <li><a href="utilities.html#captum.attr.TextTemplateInput.to_model_input">(captum.attr.TextTemplateInput method)</a>
 </li>
-<li><a href="utilities.html#captum.attr.TextTokenInput.to_model_input">(captum.attr.TextTokenInput method)</a>
+        <li><a href="utilities.html#captum.attr.TextTokenInput.to_model_input">(captum.attr.TextTokenInput method)</a>
 </li>
-</ul></li>
-<li><a href="utilities.html#captum.attr.InterpretableInput.to_tensor">to_tensor() (captum.attr.InterpretableInput method)</a>
-<ul>
-<li><a href="utilities.html#captum.attr.TextTemplateInput.to_tensor">(captum.attr.TextTemplateInput method)</a>
+      </ul></li>
+      <li><a href="utilities.html#captum.attr.InterpretableInput.to_tensor">to_tensor() (captum.attr.InterpretableInput method)</a>
+
+      <ul>
+        <li><a href="utilities.html#captum.attr.TextTemplateInput.to_tensor">(captum.attr.TextTemplateInput method)</a>
 </li>
-<li><a href="utilities.html#captum.attr.TextTokenInput.to_tensor">(captum.attr.TextTokenInput method)</a>
+        <li><a href="utilities.html#captum.attr.TextTokenInput.to_tensor">(captum.attr.TextTokenInput method)</a>
 </li>
-</ul></li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="utilities.html#captum.attr.TokenReferenceBase">TokenReferenceBase (class in captum.attr)</a>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="utilities.html#captum.attr.TokenReferenceBase">TokenReferenceBase (class in captum.attr)</a>
 </li>
-<li><a href="influence.html#captum.influence.TracInCP">TracInCP (class in captum.influence)</a>
+      <li><a href="influence.html#captum.influence.TracInCP">TracInCP (class in captum.influence)</a>
 </li>
-<li><a href="influence.html#captum.influence.TracInCPBase">TracInCPBase (class in captum.influence)</a>
+      <li><a href="influence.html#captum.influence.TracInCPBase">TracInCPBase (class in captum.influence)</a>
 </li>
-<li><a href="influence.html#captum.influence.TracInCPFast">TracInCPFast (class in captum.influence)</a>
+      <li><a href="influence.html#captum.influence.TracInCPFast">TracInCPFast (class in captum.influence)</a>
 </li>
-<li><a href="influence.html#captum.influence.TracInCPFastRandProj">TracInCPFastRandProj (class in captum.influence)</a>
+      <li><a href="influence.html#captum.influence.TracInCPFastRandProj">TracInCPFastRandProj (class in captum.influence)</a>
 </li>
-<li><a href="concept.html#captum.concept.Classifier.train_and_eval">train_and_eval() (captum.concept.Classifier method)</a>
+      <li><a href="concept.html#captum.concept.Classifier.train_and_eval">train_and_eval() (captum.concept.Classifier method)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
+
 <h2 id="V">V</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="utilities.html#captum.attr.visualization.visualize_image_attr">visualize_image_attr() (in module captum.attr.visualization)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="utilities.html#captum.attr.visualization.visualize_image_attr">visualize_image_attr() (in module captum.attr.visualization)</a>
 </li>
-</ul></td>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="utilities.html#captum.attr.visualization.visualize_image_attr_multiple">visualize_image_attr_multiple() (in module captum.attr.visualization)</a>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="utilities.html#captum.attr.visualization.visualize_image_attr_multiple">visualize_image_attr_multiple() (in module captum.attr.visualization)</a>
 </li>
-<li><a href="utilities.html#captum.attr.visualization.visualize_timeseries_attr">visualize_timeseries_attr() (in module captum.attr.visualization)</a>
+      <li><a href="utilities.html#captum.attr.visualization.visualize_timeseries_attr">visualize_timeseries_attr() (in module captum.attr.visualization)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
+
 <h2 id="W">W</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="concept.html#captum.concept.Classifier.weights">weights() (captum.concept.Classifier method)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="concept.html#captum.concept.Classifier.weights">weights() (captum.concept.Classifier method)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
+
 <h2 id="Z">Z</h2>
-<table class="indextable genindextable" style="width: 100%"><tr>
-<td style="width: 33%; vertical-align: top;"><ul>
-<li><a href="robust.html#captum.robust.FGSM.zero_thresh">zero_thresh (captum.robust.FGSM attribute)</a>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="robust.html#captum.robust.FGSM.zero_thresh">zero_thresh (captum.robust.FGSM attribute)</a>
 </li>
-</ul></td>
+  </ul></td>
 </tr></table>
-</div>
-</div>
-</div>
-<div aria-label="Main" class="sphinxsidebar" role="navigation">
-<div class="sphinxsidebarwrapper">
+
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
 <h1 class="logo"><a href="index.html">Captum</a></h1>
-<search id="searchbox" role="search" style="display: none">
-<div class="searchformwrapper">
-<form action="search.html" class="search" method="get">
-<input aria-labelledby="searchlabel" autocapitalize="off" autocomplete="off" autocorrect="off" name="q" placeholder="Search" spellcheck="false" type="text"/>
-<input type="submit" value="Go"/>
-</form>
-</div>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
 </search>
 <script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
@@ -706,43 +829,31 @@ src="/_sphinx/documentation_options.js"></script>
 <li class="toctree-l1"><a class="reference internal" href="utilities.html">Utilities</a></li>
 <li class="toctree-l1"><a class="reference internal" href="base_classes.html">Base Classes</a></li>
 </ul>
+
 <div class="relations">
 <h3>Related Topics</h3>
 <ul>
-<li><a href="index.html">Documentation overview</a><ul>
-</ul></li>
+  <li><a href="index.html">Documentation overview</a><ul>
+  </ul></li>
 </ul>
 </div>
-</div>
-</div>
-<div class="clearer"></div>
-</div></div></div><footer class="nav-footer" id="footer"><section class="sitemap"><div class="footerSection"><h5>Docs</h5><a href="/docs/introduction">Introduction</a><a href="/docs/getting_started">Getting Started</a><a href="/tutorials/">Tutorials</a><a href="/api/">API Reference</a></div><div class="footerSection"><h5>Legal</h5><a href="https://opensource.facebook.com/legal/privacy/" target="_blank" rel="noreferrer noopener">Privacy</a><a href="https://opensource.facebook.com/legal/terms/" target="_blank" rel="noreferrer noopener">Terms</a></div><div class="footerSection"><h5>Social</h5><div class="social"><a class="github-button" href="https://github.com/pytorch/captum" data-count-href="https://github.com/pytorch/captum/stargazers" data-show-count="true" data-count-aria-label="# stargazers on GitHub" aria-label="Star Captum on GitHub">captum</a></div></div></section><a href="https://opensource.facebook.com/" target="_blank" rel="noreferrer noopener" class="fbOpenSource"><img src="/img/oss_logo.png" alt="Facebook Open Source" width="170" height="45"/></a><section class="copyright"> Copyright © 2026 Meta Platforms, Inc.</section><script>
-            (function() {
-              var BAD_BASE = '/captum/';
-              if (window.location.origin !== 'https://captum.ai') {
-                var pathname = window.location.pathname;
-                var newPathname = pathname.slice(pathname.indexOf(BAD_BASE) === 0 ? BAD_BASE.length : 1);
-                var newLocation = 'https://captum.ai/' + newPathname;
-                console.log('redirecting to ' + newLocation);
-                window.location.href = newLocation;
-              }
-            })();
-          </script></footer></div><script type="text/javascript" src="https://cdn.jsdelivr.net/docsearch.js/1/docsearch.min.js"></script><script>
-                document.addEventListener('keyup', function(e) {
-                  if (e.target !== document.body) {
-                    return;
-                  }
-                  // keyCode for '/' (slash)
-                  if (e.keyCode === 191) {
-                    const search = document.getElementById('search_input_react');
-                    search && search.focus();
-                  }
-                });
-              </script><script>
-              var search = docsearch({
-                
-                apiKey: '207c27d819f967749142d8611de7cb19',
-                indexName: 'captum',
-                inputSelector: '#search_input_react'
-              });
-            </script></body></html>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+<footer class="captum-footer">
+  <a href="https://opensource.facebook.com/legal/privacy/">Privacy</a>
+  <a href="https://opensource.facebook.com/legal/terms/">Terms</a>
+  <a href="https://github.com/meta-pytorch/captum">GitHub</a>
+  <span>Copyright &#169; 2026 Meta Platforms, Inc.</span>
+</footer>
+  </body>
+</html>

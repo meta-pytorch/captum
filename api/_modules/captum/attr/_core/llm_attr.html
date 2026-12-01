@@ -1,35 +1,102 @@
-<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta http-equiv="X-UA-Compatible" content="IE=edge"/><title>Captum · Model Interpretability for PyTorch</title><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="generator" content="Docusaurus"/><meta name="description" content="Model Interpretability for PyTorch"/><meta name="docsearch:language" content="en"/><meta property="og:title" content="Captum · Model Interpretability for PyTorch"/><meta property="og:type" content="website"/><meta property="og:url" content="https://captum.ai/"/><meta property="og:description" content="Model Interpretability for PyTorch"/><meta property="og:image" content="https://captum.ai/img/captum-icon.png"/><meta name="twitter:card" content="summary"/><meta name="twitter:image" content="https://captum.ai/img/captum.png"/><link rel="shortcut icon" href="/img/captum.ico"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/docsearch.js/1/docsearch.min.css"/><link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/styles/default.min.css"/><script>
-              (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-              (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-              m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-              })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+<!DOCTYPE html>
 
-              ga('create', 'UA-44373548-48', 'auto');
-              ga('send', 'pageview');
-            </script><script type="text/javascript" src="https://buttons.github.io/buttons.js"></script><script type="text/javascript" src="/js/code_block_buttons.js"></script><script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.0/clipboard.min.js"></script><script src="https://unpkg.com/vanilla-back-to-top@7.1.14/dist/vanilla-back-to-top.min.js"></script><script>
-        document.addEventListener('DOMContentLoaded', function() {
-          addBackToTop(
-            {"zIndex":100}
-          )
-        });
-        </script><script src="/js/scrollSpy.js"></script><link rel="stylesheet" href="/css/main.css"/><script src="/js/codetabs.js"></script></head><body><div class="fixedHeaderContainer"><div class="headerWrapper wrapper"><header><a href="/"><img class="logo" src="/img/captum_logo.svg" alt="Captum"/></a><div class="navigationWrapper navigationSlider"><nav class="slidingNav"><ul class="nav-site nav-site-internal"><li class=""><a href="/docs/introduction" target="_self">Docs</a></li><li class=""><a href="/tutorials/" target="_self">Tutorials</a></li><li class=""><a href="/api/" target="_self">API Reference</a></li><li class=""><a href="https://github.com/pytorch/captum" target="_self">GitHub</a></li><li class="navSearchWrapper reactNavSearchWrapper"><input type="text" id="search_input_react" placeholder="Search" title="Search"/></li></ul></nav></div></header></div></div><div class="navPusher"><div>
-<script type="text/javascript" id="documentation_options" data-url_root="./"
-src="/_sphinx/documentation_options.js"></script>
-<script type="text/javascript" src="/_sphinx/jquery.js"></script>
-<script type="text/javascript" src="/_sphinx/underscore.js"></script>
-<script type="text/javascript" src="/_sphinx/doctools.js"></script>
-<script type="text/javascript" src="/_sphinx/language_data.js"></script>
-<script type="text/javascript" src="/_sphinx/searchtools.js"></script>
+<html lang="en" data-content_root="../../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>captum.attr._core.llm_attr &#8212; Captum</title>
+    <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/basic.css?v=686e5160" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/alabaster.css?v=27fed22d" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/katex-math.css?v=05624691" />
+    <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/katex.min.js?v=5cc8ed51"></script>
+    <script src="../../../../_static/auto-render.min.js?v=af98beb9"></script>
+    <script src="../../../../_static/katex_autorenderer.js?v=bebc588a"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
 
-<script src="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/katex.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/contrib/auto-render.min.js"></script>
-<script src="/_sphinx/katex_autorenderer.js"></script>
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/katex.min.css" />
-<div class="sphinx wrapper"><div class="document">
-<div class="documentwrapper">
-<div class="bodywrapper">
-<div class="body" role="main">
-<h1>Source code for captum.attr._core.llm_attr</h1><div class="highlight"><pre>
+   
+  <link rel="stylesheet" href="../../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+<link rel="icon" href="../../../../../img/captum.ico">
+<style>
+  .captum-header, .captum-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    padding: 12px 24px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+  }
+  .captum-header {
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+  .captum-header a, .captum-footer a {
+    border: none;
+    text-decoration: none;
+  }
+  .captum-header a {
+    color: #1c1e21;
+    font-weight: 500;
+  }
+  .captum-header a:hover {
+    color: #f29837;
+  }
+  .captum-header img {
+    display: block;
+    height: 32px;
+  }
+  .captum-header .captum-github {
+    margin-left: auto;
+  }
+  .captum-footer {
+    justify-content: center;
+    margin-top: 40px;
+    background: #303846;
+    color: #ebedf0;
+    font-size: 14px;
+  }
+  .captum-footer a {
+    color: #ebedf0;
+  }
+  /* Alabaster pads the body on narrow screens; keep both bars full width. */
+  @media screen and (max-width: 940px) {
+    .captum-header {
+      margin: -20px -30px 20px;
+    }
+    .captum-footer {
+      margin: 40px -30px -20px;
+    }
+  }
+</style>
+  </head><body>
+<nav class="captum-header" aria-label="Captum site">
+  <a href="../../../../../"><img src="../../../../../img/captum_logo.svg" alt="Captum"></a>
+  <a href="../../../../../docs/introduction">Docs</a>
+  <a href="../../../../../docs/tutorials">Tutorials</a>
+  <a href="../../../../index.html">API Reference</a>
+  <a class="captum-github" href="https://github.com/meta-pytorch/captum">GitHub</a>
+</nav>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <h1>Source code for captum.attr._core.llm_attr</h1><div class="highlight"><pre>
 <span></span><span class="c1"># Copyright (c) Meta Platforms, Inc. and affiliates.</span>
 <span class="c1">#</span>
 <span class="c1"># This source code is licensed under the BSD-style license found in the</span>
@@ -87,10 +154,10 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span><span class="p">,</span> <span class="n">Tensor</span>
 
 <span class="n">DEFAULT_GEN_ARGS</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"max_new_tokens"</span><span class="p">:</span> <span class="mi">25</span><span class="p">,</span>
-    <span class="s2">"do_sample"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-    <span class="s2">"temperature"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="s2">"top_p"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="s2">&quot;max_new_tokens&quot;</span><span class="p">:</span> <span class="mi">25</span><span class="p">,</span>
+    <span class="s2">&quot;do_sample&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="s2">&quot;temperature&quot;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="s2">&quot;top_p&quot;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">}</span>
 
 
@@ -98,11 +165,11 @@ src="/_sphinx/documentation_options.js"></script>
 <a class="viewcode-back" href="../../../../llm_attr.html#captum.attr.LLMAttributionResult">[docs]</a>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">LLMAttributionResult</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Data class for the return result of LLMAttribution,</span>
 <span class="sd">    which includes the necessary properties of the attribution.</span>
 <span class="sd">    It also provides utilities to help present and plot the result in different forms.</span>
-<span class="sd">    """</span>
+<span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="n">input_tokens</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
     <span class="n">output_tokens</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
@@ -146,10 +213,10 @@ src="/_sphinx/documentation_options.js"></script>
             <span class="bp">self</span><span class="o">.</span><span class="n">_seq_attr</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">seq_attr</span><span class="p">)</span>
         <span class="c1"># IDEA: in the future we might want to support higher dim seq_attr</span>
         <span class="c1"># (e.g. attention w.r.t. multiple layers, gradients w.r.t. different classes)</span>
-        <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_seq_attr</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"seq_attr must be a 1D tensor"</span>
+        <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_seq_attr</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;seq_attr must be a 1D tensor&quot;</span>
         <span class="k">assert</span> <span class="p">(</span>
             <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">input_tokens</span><span class="p">)</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">_seq_attr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="p">),</span> <span class="s2">"seq_attr and input_tokens must have the same length"</span>
+        <span class="p">),</span> <span class="s2">&quot;seq_attr and input_tokens must have the same length&quot;</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">token_attr</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tensor</span><span class="p">]:</span>
@@ -166,16 +233,16 @@ src="/_sphinx/documentation_options.js"></script>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_token_attr</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="c1"># IDEA: in the future we might want to support higher dim seq_attr</span>
-            <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_token_attr</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"token_attr must be a 2D tensor"</span>
+            <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_token_attr</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">&quot;token_attr must be a 2D tensor&quot;</span>
             <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">_token_attr</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span>
                 <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_tokens</span><span class="p">),</span>
                 <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">input_tokens</span><span class="p">),</span>
             <span class="p">),</span> <span class="n">dedent</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"""</span><span class="se">\</span>
+                <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span><span class="se">\</span>
 <span class="s2">                Expect token_attr to have shape</span>
 <span class="s2">                </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_tokens</span><span class="p">),</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">input_tokens</span><span class="p">)</span><span class="si">}</span><span class="s2">,</span>
 <span class="s2">                got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_token_attr</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span>
-<span class="s2">                """</span>
+<span class="s2">                &quot;&quot;&quot;</span>
             <span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -194,10 +261,10 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_output_probs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">assert</span> <span class="p">(</span>
                 <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_output_probs</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
-            <span class="p">),</span> <span class="s2">"output_probs must be a 1D tensor"</span>
+            <span class="p">),</span> <span class="s2">&quot;output_probs must be a 1D tensor&quot;</span>
             <span class="k">assert</span> <span class="p">(</span>
                 <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_tokens</span><span class="p">)</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">_output_probs</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-            <span class="p">),</span> <span class="s2">"seq_attr and input_tokens must have the same length"</span>
+            <span class="p">),</span> <span class="s2">&quot;seq_attr and input_tokens must have the same length&quot;</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">seq_attr_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
@@ -207,8 +274,8 @@ src="/_sphinx/documentation_options.js"></script>
 <a class="viewcode-back" href="../../../../llm_attr.html#captum.attr.LLMAttributionResult.plot_token_attr">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot_token_attr</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">show</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="s2">"Figure"</span><span class="p">,</span> <span class="s2">"Axes"</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="s2">&quot;Figure&quot;</span><span class="p">,</span> <span class="s2">&quot;Axes&quot;</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Generate a matplotlib plot for visualising the attribution</span>
 <span class="sd">        of the output tokens.</span>
 
@@ -221,12 +288,12 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">            None or tuple[Figure, Axes]: If show is True, displays the plot and returns</span>
 <span class="sd">                None. If show is False, returns a tuple of (figure, axes) for further</span>
 <span class="sd">                customization.</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">token_attr</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"token_attr is None (no token-level attribution was performed), please "</span>
-                <span class="s2">"use plot_seq_attr instead for the sequence-level attribution plot"</span>
+                <span class="s2">&quot;token_attr is None (no token-level attribution was performed), please &quot;</span>
+                <span class="s2">&quot;use plot_seq_attr instead for the sequence-level attribution plot&quot;</span>
             <span class="p">)</span>
         <span class="n">token_attr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">token_attr</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span>
 
@@ -254,17 +321,17 @@ src="/_sphinx/documentation_options.js"></script>
             <span class="n">vmax</span><span class="o">=</span><span class="n">max_abs_attr_val</span><span class="p">,</span>
             <span class="n">vmin</span><span class="o">=-</span><span class="n">max_abs_attr_val</span><span class="p">,</span>
             <span class="n">cmap</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_get_plot_color_map</span><span class="p">(),</span>
-            <span class="n">aspect</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span>
+            <span class="n">aspect</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="n">fig</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="s2">"white"</span><span class="p">)</span>
+        <span class="n">fig</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="s2">&quot;white&quot;</span><span class="p">)</span>
 
         <span class="c1"># Create colorbar</span>
         <span class="n">cbar</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
-        <span class="n">cbar</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Token Attribution"</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=-</span><span class="mi">90</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">"bottom"</span><span class="p">)</span>
+        <span class="n">cbar</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Token Attribution&quot;</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=-</span><span class="mi">90</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">&quot;bottom&quot;</span><span class="p">)</span>
 
         <span class="c1"># Show all ticks and label them with the respective list entries.</span>
         <span class="n">shortened_tokens</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">shorten</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">t</span><span class="p">)[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">width</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">placeholder</span><span class="o">=</span><span class="s2">"..."</span><span class="p">)</span>
+            <span class="n">shorten</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">t</span><span class="p">)[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">width</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">placeholder</span><span class="o">=</span><span class="s2">&quot;...&quot;</span><span class="p">)</span>
             <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">input_tokens</span>
         <span class="p">]</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">labels</span><span class="o">=</span><span class="n">shortened_tokens</span><span class="p">)</span>
@@ -277,21 +344,21 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">top</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">bottom</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">labeltop</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">labelbottom</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
         <span class="c1"># Rotate the tick labels and set their alignment.</span>
-        <span class="n">plt</span><span class="o">.</span><span class="n">setp</span><span class="p">(</span><span class="n">ax</span><span class="o">.</span><span class="n">get_xticklabels</span><span class="p">(),</span> <span class="n">rotation</span><span class="o">=-</span><span class="mi">30</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"right"</span><span class="p">,</span> <span class="n">rotation_mode</span><span class="o">=</span><span class="s2">"anchor"</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">setp</span><span class="p">(</span><span class="n">ax</span><span class="o">.</span><span class="n">get_xticklabels</span><span class="p">(),</span> <span class="n">rotation</span><span class="o">=-</span><span class="mi">30</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;right&quot;</span><span class="p">,</span> <span class="n">rotation_mode</span><span class="o">=</span><span class="s2">&quot;anchor&quot;</span><span class="p">)</span>
 
-        <span class="c1"># Loop over the data and create a `Text` for each "pixel".</span>
-        <span class="c1"># Change the text's color depending on the data.</span>
+        <span class="c1"># Loop over the data and create a `Text` for each &quot;pixel&quot;.</span>
+        <span class="c1"># Change the text&#39;s color depending on the data.</span>
         <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
             <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
                 <span class="n">val</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
                 <span class="n">norm_val</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">im</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">val</span><span class="p">))</span>
-                <span class="n">color</span> <span class="o">=</span> <span class="s2">"black"</span> <span class="k">if</span> <span class="mf">0.2</span> <span class="o">&lt;</span> <span class="n">norm_val</span> <span class="o">&lt;</span> <span class="mf">0.8</span> <span class="k">else</span> <span class="s2">"white"</span>
+                <span class="n">color</span> <span class="o">=</span> <span class="s2">&quot;black&quot;</span> <span class="k">if</span> <span class="mf">0.2</span> <span class="o">&lt;</span> <span class="n">norm_val</span> <span class="o">&lt;</span> <span class="mf">0.8</span> <span class="k">else</span> <span class="s2">&quot;white&quot;</span>
                 <span class="n">im</span><span class="o">.</span><span class="n">axes</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
                     <span class="n">j</span><span class="p">,</span>
                     <span class="n">i</span><span class="p">,</span>
-                    <span class="s2">"</span><span class="si">%.4f</span><span class="s2">"</span> <span class="o">%</span> <span class="n">val</span><span class="p">,</span>
-                    <span class="n">horizontalalignment</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span>
-                    <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span>
+                    <span class="s2">&quot;</span><span class="si">%.4f</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">val</span><span class="p">,</span>
+                    <span class="n">horizontalalignment</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+                    <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
                     <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
                 <span class="p">)</span>
 
@@ -304,8 +371,8 @@ src="/_sphinx/documentation_options.js"></script>
 
 <div class="viewcode-block" id="LLMAttributionResult.plot_seq_attr">
 <a class="viewcode-back" href="../../../../llm_attr.html#captum.attr.LLMAttributionResult.plot_seq_attr">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">plot_seq_attr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">show</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="s2">"Figure"</span><span class="p">,</span> <span class="s2">"Axes"</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">plot_seq_attr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">show</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="s2">&quot;Figure&quot;</span><span class="p">,</span> <span class="s2">&quot;Axes&quot;</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Generate a matplotlib plot for visualising the attribution</span>
 <span class="sd">        of the output sequence.</span>
 
@@ -318,7 +385,7 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">            None or tuple[Figure, Axes]: If show is True, displays the plot and returns</span>
 <span class="sd">                None. If show is False, returns a tuple of (figure, axes) for further</span>
 <span class="sd">                customization.</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
 
         <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
@@ -329,7 +396,7 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">fig</span><span class="o">.</span><span class="n">set_size_inches</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">6.4</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="mi">4</span><span class="p">,</span> <span class="mf">4.8</span><span class="p">))</span>
 
         <span class="n">shortened_tokens</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">shorten</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">t</span><span class="p">)[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">width</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">placeholder</span><span class="o">=</span><span class="s2">"..."</span><span class="p">)</span>
+            <span class="n">shorten</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">t</span><span class="p">)[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">width</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">placeholder</span><span class="o">=</span><span class="s2">&quot;...&quot;</span><span class="p">)</span>
             <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">input_tokens</span>
         <span class="p">]</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">labels</span><span class="o">=</span><span class="n">shortened_tokens</span><span class="p">)</span>
@@ -339,28 +406,28 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">plt</span><span class="o">.</span><span class="n">setp</span><span class="p">(</span>
             <span class="n">ax</span><span class="o">.</span><span class="n">get_xticklabels</span><span class="p">(),</span>
             <span class="n">rotation</span><span class="o">=-</span><span class="mi">30</span><span class="p">,</span>
-            <span class="n">ha</span><span class="o">=</span><span class="s2">"right"</span><span class="p">,</span>
-            <span class="n">rotation_mode</span><span class="o">=</span><span class="s2">"anchor"</span><span class="p">,</span>
+            <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;right&quot;</span><span class="p">,</span>
+            <span class="n">rotation_mode</span><span class="o">=</span><span class="s2">&quot;anchor&quot;</span><span class="p">,</span>
         <span class="p">)</span>
 
-        <span class="n">fig</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="s2">"white"</span><span class="p">)</span>
+        <span class="n">fig</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="s2">&quot;white&quot;</span><span class="p">)</span>
 
         <span class="c1"># pos bar</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span>
             <span class="nb">range</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
             <span class="p">[</span><span class="nb">max</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">data</span><span class="p">],</span>
-            <span class="n">align</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span>
-            <span class="n">color</span><span class="o">=</span><span class="s2">"#4772b3"</span><span class="p">,</span>
+            <span class="n">align</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+            <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#4772b3&quot;</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="c1"># neg bar</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span>
             <span class="nb">range</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
             <span class="p">[</span><span class="nb">min</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">data</span><span class="p">],</span>
-            <span class="n">align</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span>
-            <span class="n">color</span><span class="o">=</span><span class="s2">"#d0365b"</span><span class="p">,</span>
+            <span class="n">align</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+            <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#d0365b&quot;</span><span class="p">,</span>
         <span class="p">)</span>
 
-        <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Sequence Attribution"</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="mi">90</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">"bottom"</span><span class="p">)</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Sequence Attribution&quot;</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="mi">90</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">&quot;bottom&quot;</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">show</span><span class="p">:</span>
             <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
@@ -377,8 +444,8 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">target_token_pos</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">border_width</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
         <span class="n">show_legends</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="s2">"Figure"</span><span class="p">,</span> <span class="s2">"Axes"</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="s2">&quot;Figure&quot;</span><span class="p">,</span> <span class="s2">&quot;Axes&quot;</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Plot the image in the input with the overlay of salience based on</span>
 <span class="sd">        the attribution. Only available for certain multi-modality input types.</span>
 
@@ -403,11 +470,11 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">            None or tuple[Figure, Axes]: If show is True, displays the plot and returns</span>
 <span class="sd">                None. If show is False, returns a tuple of (figure, axes) for further</span>
 <span class="sd">                customization.</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
 
         <span class="n">inp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inp</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">inp</span><span class="p">,</span> <span class="n">ImageMaskInput</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"plot_image_heatmap is only available for ImageMaskInput"</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;plot_image_heatmap is only available for ImageMaskInput&quot;</span><span class="p">)</span>
 
         <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
@@ -416,8 +483,8 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">token_attr</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="s2">"token_attr is None (no token-level attribution was performed), "</span>
-                    <span class="s2">"please use target_token_pos=None for sequence-level attribution"</span>
+                    <span class="s2">&quot;token_attr is None (no token-level attribution was performed), &quot;</span>
+                    <span class="s2">&quot;please use target_token_pos=None for sequence-level attribution&quot;</span>
                 <span class="p">)</span>
 
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">target_token_pos</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
@@ -427,7 +494,7 @@ src="/_sphinx/documentation_options.js"></script>
                 <span class="n">attr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">token_attr</span><span class="p">[</span><span class="n">from_pos</span><span class="p">:</span><span class="n">to_pos</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 
         <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
-        <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">inp</span><span class="o">.</span><span class="n">image</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"gray"</span><span class="p">)</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">inp</span><span class="o">.</span><span class="n">image</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;gray&quot;</span><span class="p">)</span>
 
         <span class="c1"># Get pixel-level attribution using format_pixel_attr</span>
         <span class="n">pixel_attr</span> <span class="o">=</span> <span class="n">inp</span><span class="o">.</span><span class="n">format_pixel_attr</span><span class="p">(</span><span class="n">attr</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
@@ -444,10 +511,10 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="p">)</span>
 
         <span class="n">cbar</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">heatmap</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
-        <span class="n">cbar</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Attribution"</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=-</span><span class="mi">90</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">"bottom"</span><span class="p">)</span>
+        <span class="n">cbar</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Attribution&quot;</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=-</span><span class="mi">90</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">&quot;bottom&quot;</span><span class="p">)</span>
 
         <span class="c1"># Draw borders and legends on top if mask_list is available</span>
-        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">inp</span><span class="p">,</span> <span class="s2">"get_mask_list"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">inp</span><span class="p">,</span> <span class="s2">&quot;get_mask_list&quot;</span><span class="p">):</span>
             <span class="n">mask_list</span> <span class="o">=</span> <span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">inp</span><span class="o">.</span><span class="n">get_mask_list</span><span class="p">()]</span>
             <span class="n">mask_ids</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">inp</span><span class="o">.</span><span class="n">mask_id_to_idx</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
             <span class="n">cmap</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_plot_color_map</span><span class="p">()</span>
@@ -473,8 +540,8 @@ src="/_sphinx/documentation_options.js"></script>
                 <span class="k">if</span> <span class="n">show_legends</span><span class="p">:</span>
                     <span class="n">draw_mask_legend</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">mask</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">mask_ids</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span>
 
-        <span class="n">fig</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="s2">"white"</span><span class="p">)</span>
-        <span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
+        <span class="n">fig</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="s2">&quot;white&quot;</span><span class="p">)</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">&quot;off&quot;</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">show</span><span class="p">:</span>
             <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
@@ -487,14 +554,14 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="c1"># stays unified with the color convention used in Captum</span>
         <span class="c1"># https://github.com/meta-pytorch/captum/blob/master/captum/attr/_utils/visualization.py</span>
         <span class="k">return</span> <span class="n">mcolors</span><span class="o">.</span><span class="n">LinearSegmentedColormap</span><span class="o">.</span><span class="n">from_list</span><span class="p">(</span>
-            <span class="s2">"RdWhGn"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"red"</span><span class="p">,</span> <span class="s2">"white"</span><span class="p">,</span> <span class="s2">"green"</span><span class="p">]</span>
+            <span class="s2">&quot;RdWhGn&quot;</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;red&quot;</span><span class="p">,</span> <span class="s2">&quot;white&quot;</span><span class="p">,</span> <span class="s2">&quot;green&quot;</span><span class="p">]</span>
         <span class="p">)</span></div>
 
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_clean_up_pretty_token</span><span class="p">(</span><span class="n">token</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Remove newlines and leading/trailing whitespace from token."""</span>
-    <span class="k">return</span> <span class="n">token</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"</span><span class="se">\\</span><span class="s2">n"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Remove newlines and leading/trailing whitespace from token.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">token</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="se">\\</span><span class="s2">n&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_encode_with_offsets</span><span class="p">(</span>
@@ -509,11 +576,11 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">add_special_tokens</span><span class="o">=</span><span class="n">add_special_tokens</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">input_ids</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">enc</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">])</span>
-    <span class="n">offset_mapping</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]],</span> <span class="n">enc</span><span class="p">[</span><span class="s2">"offset_mapping"</span><span class="p">])</span>
+    <span class="n">input_ids</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">enc</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">])</span>
+    <span class="n">offset_mapping</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]],</span> <span class="n">enc</span><span class="p">[</span><span class="s2">&quot;offset_mapping&quot;</span><span class="p">])</span>
     <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">input_ids</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">offset_mapping</span><span class="p">),</span> <span class="p">(</span>
-        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">input_ids</span><span class="p">)</span><span class="si">}</span><span class="s2"> != </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">offset_mapping</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">txt</span><span class="si">}</span><span class="s2"> -&gt; "</span>
-        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">input_ids</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">offset_mapping</span><span class="si">}</span><span class="s2">"</span>
+        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">input_ids</span><span class="p">)</span><span class="si">}</span><span class="s2"> != </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">offset_mapping</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">txt</span><span class="si">}</span><span class="s2"> -&gt; &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">input_ids</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">offset_mapping</span><span class="si">}</span><span class="s2">&quot;</span>
     <span class="p">)</span>
     <span class="c1"># For the case where offsets are not set properly (the end and start are</span>
     <span class="c1"># equal for all tokens - fall back on the start of the next span in the</span>
@@ -533,7 +600,7 @@ src="/_sphinx/documentation_options.js"></script>
     <span class="n">ids</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
     <span class="n">tokenizer</span><span class="p">:</span> <span class="n">TokenizerLike</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Convert ids to tokens without ugly unicode characters (e.g., Ġ). See:</span>
 <span class="sd">    https://github.com/huggingface/transformers/issues/4786 and</span>
 <span class="sd">    https://discuss.huggingface.co/t/bpe-tokenizers-and-spaces-before-words/475/2</span>
@@ -545,10 +612,10 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">    &gt; Spaces are converted in a special character (the Ġ) in the tokenizer prior to</span>
 <span class="sd">    &gt; BPE splitting mostly to avoid digesting spaces since the standard BPE algorithm</span>
 <span class="sd">    &gt; used spaces in its process</span>
-<span class="sd">    """</span>
+<span class="sd">    &quot;&quot;&quot;</span>
     <span class="n">txt</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span>
     <span class="n">input_ids</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="c1"># Don't add special tokens (they're either already there, or we don't want them)</span>
+    <span class="c1"># Don&#39;t add special tokens (they&#39;re either already there, or we don&#39;t want them)</span>
     <span class="n">input_ids</span><span class="p">,</span> <span class="n">offset_mapping</span> <span class="o">=</span> <span class="n">_encode_with_offsets</span><span class="p">(</span>
         <span class="n">txt</span><span class="p">,</span> <span class="n">tokenizer</span><span class="p">,</span> <span class="n">add_special_tokens</span><span class="o">=</span><span class="kc">False</span>
     <span class="p">)</span>
@@ -559,27 +626,27 @@ src="/_sphinx/documentation_options.js"></script>
     <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">offset</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">offset_mapping</span><span class="p">):</span>
         <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">offset</span>
         <span class="k">if</span> <span class="n">input_ids</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">!=</span> <span class="n">ids</span><span class="p">[</span><span class="n">idx</span><span class="p">]:</span>
-            <span class="c1"># When the re-encoded string doesn't match the original encoding we skip</span>
+            <span class="c1"># When the re-encoded string doesn&#39;t match the original encoding we skip</span>
             <span class="c1"># this token and hope for the best, falling back on a naive method. This</span>
             <span class="c1"># can happen when a tokenizer might add a token that corresponds to</span>
             <span class="c1"># a space only when add_special_tokens=False.</span>
             <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"(i=</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">, idx=</span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">) input_ids[i] </span><span class="si">{</span><span class="n">input_ids</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s2"> != ids[idx] "</span>
-                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ids</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="si">}</span><span class="s2"> (corresponding to text: </span><span class="si">{</span><span class="nb">repr</span><span class="p">(</span><span class="n">txt</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">])</span><span class="si">}</span><span class="s2">). "</span>
-                <span class="s2">"Skipping this token."</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">&quot;(i=</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">, idx=</span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">) input_ids[i] </span><span class="si">{</span><span class="n">input_ids</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s2"> != ids[idx] &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">ids</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="si">}</span><span class="s2"> (corresponding to text: </span><span class="si">{</span><span class="nb">repr</span><span class="p">(</span><span class="n">txt</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">])</span><span class="si">}</span><span class="s2">). &quot;</span>
+                <span class="s2">&quot;Skipping this token.&quot;</span><span class="p">,</span>
                 <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="k">continue</span>
         <span class="n">pretty_tokens</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="n">_clean_up_pretty_token</span><span class="p">(</span><span class="n">txt</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">])</span>
-            <span class="o">+</span> <span class="p">(</span><span class="s2">" [OVERLAP]"</span> <span class="k">if</span> <span class="n">end_prev</span> <span class="o">&gt;</span> <span class="n">start</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+            <span class="o">+</span> <span class="p">(</span><span class="s2">&quot; [OVERLAP]&quot;</span> <span class="k">if</span> <span class="n">end_prev</span> <span class="o">&gt;</span> <span class="n">start</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
         <span class="p">)</span>
         <span class="n">end_prev</span> <span class="o">=</span> <span class="n">end</span>
         <span class="n">idx</span> <span class="o">+=</span> <span class="mi">1</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">pretty_tokens</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">):</span>
         <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"Pretty tokens length </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pretty_tokens</span><span class="p">)</span><span class="si">}</span><span class="s2"> != ids length </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span><span class="si">}</span><span class="s2">! "</span>
-            <span class="s2">"Falling back to naive decoding logic."</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">&quot;Pretty tokens length </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pretty_tokens</span><span class="p">)</span><span class="si">}</span><span class="s2"> != ids length </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span><span class="si">}</span><span class="s2">! &quot;</span>
+            <span class="s2">&quot;Falling back to naive decoding logic.&quot;</span><span class="p">,</span>
             <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">return</span> <span class="n">_convert_ids_to_pretty_tokens_fallback</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">tokenizer</span><span class="p">)</span>
@@ -589,9 +656,9 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="k">def</span><span class="w"> </span><span class="nf">_convert_ids_to_pretty_tokens_fallback</span><span class="p">(</span>
     <span class="n">ids</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">tokenizer</span><span class="p">:</span> <span class="n">TokenizerLike</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Fallback function that naively handles logic when multiple ids map to one string.</span>
-<span class="sd">    """</span>
+<span class="sd">    &quot;&quot;&quot;</span>
     <span class="n">pretty_tokens</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">idx</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">while</span> <span class="n">idx</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">):</span>
@@ -599,16 +666,16 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">decoded_pretty</span> <span class="o">=</span> <span class="n">_clean_up_pretty_token</span><span class="p">(</span><span class="n">decoded</span><span class="p">)</span>
         <span class="c1"># Handle case where single token (e.g. unicode) is split into multiple IDs</span>
         <span class="c1"># NOTE: This logic will fail if a tokenizer splits a token into 3+ IDs</span>
-        <span class="k">if</span> <span class="n">decoded</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"�"</span> <span class="ow">and</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">decoded</span><span class="p">)</span> <span class="o">!=</span> <span class="p">[</span><span class="n">ids</span><span class="p">[</span><span class="n">idx</span><span class="p">]]:</span>
+        <span class="k">if</span> <span class="n">decoded</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">==</span> <span class="s2">&quot;�&quot;</span> <span class="ow">and</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">decoded</span><span class="p">)</span> <span class="o">!=</span> <span class="p">[</span><span class="n">ids</span><span class="p">[</span><span class="n">idx</span><span class="p">]]:</span>
             <span class="c1"># ID at idx is split, ensure next token is also from a split</span>
             <span class="n">decoded_next</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">ids</span><span class="p">[</span><span class="n">idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span>
-            <span class="k">if</span> <span class="n">decoded_next</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"�"</span> <span class="ow">and</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">decoded_next</span><span class="p">)</span> <span class="o">!=</span> <span class="p">[</span>
+            <span class="k">if</span> <span class="n">decoded_next</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">==</span> <span class="s2">&quot;�&quot;</span> <span class="ow">and</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">decoded_next</span><span class="p">)</span> <span class="o">!=</span> <span class="p">[</span>
                 <span class="n">ids</span><span class="p">[</span><span class="n">idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
             <span class="p">]:</span>
                 <span class="c1"># Both tokens are from a split, combine them</span>
                 <span class="n">decoded</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">ids</span><span class="p">[</span><span class="n">idx</span> <span class="p">:</span> <span class="n">idx</span> <span class="o">+</span> <span class="mi">2</span><span class="p">])</span>
                 <span class="n">pretty_tokens</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">decoded_pretty</span><span class="p">)</span>
-                <span class="n">pretty_tokens</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">decoded_pretty</span> <span class="o">+</span> <span class="s2">" [OVERLAP]"</span><span class="p">)</span>
+                <span class="n">pretty_tokens</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">decoded_pretty</span> <span class="o">+</span> <span class="s2">&quot; [OVERLAP]&quot;</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="c1"># Treat tokens as separate</span>
                 <span class="n">pretty_tokens</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">decoded_pretty</span><span class="p">)</span>
@@ -622,7 +689,7 @@ src="/_sphinx/documentation_options.js"></script>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">BaseLLMAttribution</span><span class="p">(</span><span class="n">Attribution</span><span class="p">,</span> <span class="n">ABC</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Base class for LLM Attribution methods"""</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Base class for LLM Attribution methods&quot;&quot;&quot;</span>
 
     <span class="n">SUPPORTED_INPUTS</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Type</span><span class="p">[</span><span class="n">InterpretableInput</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span>
     <span class="n">SUPPORTED_METHODS</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Type</span><span class="p">[</span><span class="n">Attribution</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span>
@@ -638,11 +705,11 @@ src="/_sphinx/documentation_options.js"></script>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span>
             <span class="n">attr_method</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">SUPPORTED_METHODS</span>
-        <span class="p">),</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> does not support </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">attr_method</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">),</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> does not support </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">attr_method</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
 
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">attr_method</span><span class="o">.</span><span class="n">forward_func</span><span class="p">)</span>
 
-        <span class="c1"># alias, we really need a model and don't support wrapper functions</span>
+        <span class="c1"># alias, we really need a model and don&#39;t support wrapper functions</span>
         <span class="c1"># coz we need call model.forward, model.generate, etc.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">:</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">forward_func</span><span class="p">)</span>
 
@@ -650,7 +717,7 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="c1"># pyrefly: ignore [read-only]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">cast</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
-            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="s2">"device"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="s2">&quot;device&quot;</span><span class="p">)</span>
             <span class="k">else</span> <span class="nb">next</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">())</span><span class="o">.</span><span class="n">device</span>
         <span class="p">)</span>
 
@@ -662,13 +729,13 @@ src="/_sphinx/documentation_options.js"></script>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
         <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span>
             <span class="n">inp</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">SUPPORTED_INPUTS</span>
-        <span class="p">),</span> <span class="sa">f</span><span class="s2">"LLMAttribution does not support input type </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">inp</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">),</span> <span class="sa">f</span><span class="s2">&quot;LLMAttribution does not support input type </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">inp</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
 
         <span class="k">if</span> <span class="n">target</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="c1"># generate when None</span>
-            <span class="k">assert</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="s2">"generate"</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">callable</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">),</span> <span class="p">(</span>
-                <span class="s2">"The model does not have recognizable generate function."</span>
-                <span class="s2">"Target must be given for attribution"</span>
+            <span class="k">assert</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="s2">&quot;generate&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">callable</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">),</span> <span class="p">(</span>
+                <span class="s2">&quot;The model does not have recognizable generate function.&quot;</span>
+                <span class="s2">&quot;Target must be given for attribution&quot;</span>
             <span class="p">)</span>
             <span class="n">generate_func</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">)</span>
 
@@ -676,11 +743,11 @@ src="/_sphinx/documentation_options.js"></script>
 
             <span class="n">model_inp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_format_model_input</span><span class="p">(</span><span class="n">inp</span><span class="o">.</span><span class="n">to_model_input</span><span class="p">())</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_update_model_input_for_generation</span><span class="p">(</span><span class="n">model_inp</span><span class="p">,</span> <span class="n">gen_args</span><span class="p">)</span>
-            <span class="n">input_token_len</span> <span class="o">=</span> <span class="n">model_inp</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">]</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+            <span class="n">input_token_len</span> <span class="o">=</span> <span class="n">model_inp</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
             <span class="n">output_tokens</span> <span class="o">=</span> <span class="n">generate_func</span><span class="p">(</span><span class="o">**</span><span class="n">model_inp</span><span class="p">,</span> <span class="o">**</span><span class="n">gen_args</span><span class="p">)</span>
             <span class="n">target_tokens</span> <span class="o">=</span> <span class="n">output_tokens</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">input_token_len</span><span class="p">:]</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">assert</span> <span class="n">gen_args</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"gen_args must be None when target is given"</span>
+            <span class="k">assert</span> <span class="n">gen_args</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;gen_args must be None when target is given&quot;</span>
 
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
                 <span class="c1"># skip the leading special token bos</span>
@@ -695,47 +762,47 @@ src="/_sphinx/documentation_options.js"></script>
                 <span class="n">target_tokens</span> <span class="o">=</span> <span class="n">target</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-                    <span class="s2">"target must either be str or Tensor, but the type of target is "</span>
-                    <span class="s2">"</span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">target</span><span class="p">))</span>
+                    <span class="s2">&quot;target must either be str or Tensor, but the type of target is &quot;</span>
+                    <span class="s2">&quot;</span><span class="si">{}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">target</span><span class="p">))</span>
                 <span class="p">)</span>
         <span class="k">return</span> <span class="n">target_tokens</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_update_model_input_for_generation</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">model_inp</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">gen_args</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">input_ids</span> <span class="o">=</span> <span class="n">model_inp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"input_ids"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">input_ids</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"attention_mask"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">model_inp</span><span class="p">:</span>
-            <span class="n">model_inp</span><span class="p">[</span><span class="s2">"attention_mask"</span><span class="p">]</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">input_ids</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">long</span><span class="p">)</span>
+        <span class="n">input_ids</span> <span class="o">=</span> <span class="n">model_inp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;input_ids&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">input_ids</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">&quot;attention_mask&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">model_inp</span><span class="p">:</span>
+            <span class="n">model_inp</span><span class="p">[</span><span class="s2">&quot;attention_mask&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">input_ids</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">long</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="s2">"pad_token_id"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">gen_args</span><span class="p">:</span>
-            <span class="n">pad_token_id</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span><span class="p">,</span> <span class="s2">"pad_token_id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">&quot;pad_token_id&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">gen_args</span><span class="p">:</span>
+            <span class="n">pad_token_id</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span><span class="p">,</span> <span class="s2">&quot;pad_token_id&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">pad_token_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">pad_token_id</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span><span class="p">,</span> <span class="s2">"eos_token_id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+                <span class="n">pad_token_id</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span><span class="p">,</span> <span class="s2">&quot;eos_token_id&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">pad_token_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">gen_args</span><span class="p">[</span><span class="s2">"pad_token_id"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pad_token_id</span>
+                <span class="n">gen_args</span><span class="p">[</span><span class="s2">&quot;pad_token_id&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">pad_token_id</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_format_model_input</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">model_input</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">]</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Modern LLMs usually expect a series of inputs, primarily including input_ids</span>
 <span class="sd">        This fun ensures the model input from InterpretableInput to be a dict-like</span>
 <span class="sd">        - convert str to tokenized tensor input_ids</span>
 <span class="sd">        - for tensor, assume it is input_ids. Wrap in a dict</span>
 <span class="sd">        - for other dict-like, assume they are processed correctly by any processor.</span>
 <span class="sd">          E.g., BatchFeature returned by transformers processor. Convert to dict</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="c1"># return tensor(1, n_tokens)</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model_input</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-            <span class="n">model_input</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">model_input</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">)</span>
+            <span class="n">model_input</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">model_input</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">&quot;pt&quot;</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model_input</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">):</span>
             <span class="n">input_ids</span> <span class="o">=</span> <span class="n">model_input</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
-            <span class="k">return</span> <span class="p">{</span><span class="s2">"input_ids"</span><span class="p">:</span> <span class="n">input_ids</span><span class="p">}</span>
+            <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;input_ids&quot;</span><span class="p">:</span> <span class="n">input_ids</span><span class="p">}</span>
 
         <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span>
             <span class="n">model_input</span><span class="p">,</span> <span class="n">Mapping</span>
-        <span class="p">),</span> <span class="sa">f</span><span class="s2">"Invalid model input. </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model_input</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">),</span> <span class="sa">f</span><span class="s2">&quot;Invalid model input. </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model_input</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
 
         <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">model_input</span><span class="p">}</span>
 
@@ -743,15 +810,15 @@ src="/_sphinx/documentation_options.js"></script>
 <div class="viewcode-block" id="LLMAttribution">
 <a class="viewcode-back" href="../../../../llm_attr.html#captum.attr.LLMAttribution">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">LLMAttribution</span><span class="p">(</span><span class="n">BaseLLMAttribution</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Attribution class for large language models. It wraps a perturbation-based</span>
 <span class="sd">    attribution algorthm to produce commonly interested attribution</span>
 <span class="sd">    results for the use case of text generation.</span>
 <span class="sd">    The wrapped instance will calculate attribution in the</span>
 <span class="sd">    same way as configured in the original attribution algorthm, but it will provide a</span>
-<span class="sd">    new "attribute" function which accepts text-based inputs</span>
+<span class="sd">    new &quot;attribute&quot; function which accepts text-based inputs</span>
 <span class="sd">    and returns LLMAttributionResult</span>
-<span class="sd">    """</span>
+<span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="n">SUPPORTED_METHODS</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">type</span><span class="p">[</span><span class="n">Attribution</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">FeatureAblation</span><span class="p">,</span>
@@ -775,9 +842,9 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">attr_method</span><span class="p">:</span> <span class="n">PerturbationAttribution</span><span class="p">,</span>
         <span class="n">tokenizer</span><span class="p">:</span> <span class="n">TokenizerLike</span><span class="p">,</span>
-        <span class="n">attr_target</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"log_prob"</span><span class="p">,</span>  <span class="c1"># TODO: support callable attr_target</span>
+        <span class="n">attr_target</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;log_prob&quot;</span><span class="p">,</span>  <span class="c1"># TODO: support callable attr_target</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Args:</span>
 <span class="sd">            attr_method (Attribution): Instance of a supported perturbation attribution</span>
 <span class="sd">                    Supported methods include FeatureAblation, ShapleyValueSampling,</span>
@@ -788,9 +855,9 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">                    interface convention</span>
 <span class="sd">            tokenizer (Tokenizer): tokenizer of the llm model used in the attr_method</span>
 <span class="sd">            attr_target (str): attribute towards log probability or probability.</span>
-<span class="sd">                    Available values ["log_prob", "prob"]</span>
-<span class="sd">                    Default: "log_prob"</span>
-<span class="sd">        """</span>
+<span class="sd">                    Available values [&quot;log_prob&quot;, &quot;prob&quot;]</span>
+<span class="sd">                    Default: &quot;log_prob&quot;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
 
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">attr_method</span><span class="p">,</span> <span class="n">tokenizer</span><span class="p">)</span>
 
@@ -803,9 +870,9 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="bp">self</span><span class="o">.</span><span class="n">attr_method</span><span class="o">.</span><span class="n">forward_func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forward_func</span>
 
         <span class="k">assert</span> <span class="n">attr_target</span> <span class="ow">in</span> <span class="p">(</span>
-            <span class="s2">"log_prob"</span><span class="p">,</span>
-            <span class="s2">"prob"</span><span class="p">,</span>
-        <span class="p">),</span> <span class="s2">"attr_target should be either 'log_prob' or 'prob'"</span>
+            <span class="s2">&quot;log_prob&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;prob&quot;</span><span class="p">,</span>
+        <span class="p">),</span> <span class="s2">&quot;attr_target should be either &#39;log_prob&#39; or &#39;prob&#39;&quot;</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">attr_target</span> <span class="o">=</span> <span class="n">attr_target</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_forward_func_by_seq</span><span class="p">(</span>
@@ -814,26 +881,26 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">inp</span><span class="p">:</span> <span class="n">InterpretableInput</span><span class="p">,</span>
         <span class="n">target_tokens</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        LLM wrapper's forward function that process the concatenated input and target</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        LLM wrapper&#39;s forward function that process the concatenated input and target</span>
 <span class="sd">        in one run. The result logits are often not the same as ones from</span>
 <span class="sd">        the actual auto-regression generation process which produces the target string</span>
-<span class="sd">        token by token, due to modern LLMs' internal mechanisms like cache.</span>
-<span class="sd">        But it's a reasonable approximation for efficiency since it only</span>
+<span class="sd">        token by token, due to modern LLMs&#39; internal mechanisms like cache.</span>
+<span class="sd">        But it&#39;s a reasonable approximation for efficiency since it only</span>
 <span class="sd">        calls the underlying model forward once regardless of the sequence length.</span>
 <span class="sd">        In contrast, use _forward_func_by_tokens to simulate more authentic</span>
 <span class="sd">        generation process.</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">perturbed_input</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_format_model_input</span><span class="p">(</span><span class="n">inp</span><span class="o">.</span><span class="n">to_model_input</span><span class="p">(</span><span class="n">perturbed_tensor</span><span class="p">))</span>
 
-        <span class="n">input_ids</span> <span class="o">=</span> <span class="n">perturbed_input</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">]</span>
+        <span class="n">input_ids</span> <span class="o">=</span> <span class="n">perturbed_input</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">]</span>
         <span class="n">target_token_tensor</span> <span class="o">=</span> <span class="n">target_tokens</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">input_ids</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
         <span class="n">combined_ids</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">input_ids</span><span class="p">,</span> <span class="n">target_token_tensor</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 
         <span class="n">model_inp</span> <span class="o">=</span> <span class="p">{</span>
             <span class="o">**</span><span class="n">perturbed_input</span><span class="p">,</span>
-            <span class="s2">"input_ids"</span><span class="p">:</span> <span class="n">combined_ids</span><span class="p">,</span>
-            <span class="s2">"attention_mask"</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span>
+            <span class="s2">&quot;input_ids&quot;</span><span class="p">:</span> <span class="n">combined_ids</span><span class="p">,</span>
+            <span class="s2">&quot;attention_mask&quot;</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span>
                 <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">combined_ids</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">long</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">combined_ids</span><span class="o">.</span><span class="n">device</span>
             <span class="p">),</span>
         <span class="p">}</span>
@@ -869,7 +936,7 @@ src="/_sphinx/documentation_options.js"></script>
             <span class="n">target_log_probs</span> <span class="o">=</span> <span class="n">total_log_prob</span>
         <span class="n">target_probs</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">target_log_probs</span><span class="p">)</span>
 
-        <span class="k">return</span> <span class="n">target_probs</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">attr_target</span> <span class="o">!=</span> <span class="s2">"log_prob"</span> <span class="k">else</span> <span class="n">target_log_probs</span>
+        <span class="k">return</span> <span class="n">target_probs</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">attr_target</span> <span class="o">!=</span> <span class="s2">&quot;log_prob&quot;</span> <span class="k">else</span> <span class="n">target_log_probs</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_forward_func_by_tokens</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -879,38 +946,38 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">use_cached_outputs</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">_inspect_forward</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span> <span class="kc">None</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        LLM wrapper's forward function that decode token one by one.</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        LLM wrapper&#39;s forward function that decode token one by one.</span>
 <span class="sd">        This method best authentically replicate the actual generation process of</span>
 <span class="sd">        how a model will produce the target string in practice.</span>
-<span class="sd">        But it's slow to re-generate target tokens one by one, since each token means</span>
+<span class="sd">        But it&#39;s slow to re-generate target tokens one by one, since each token means</span>
 <span class="sd">        calling the underneath model forward once, while _forward_func_by_seq is</span>
 <span class="sd">        a more efficient approximation that concatenate all target token and forward</span>
 <span class="sd">        in one shot</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">perturbed_input</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_format_model_input</span><span class="p">(</span><span class="n">inp</span><span class="o">.</span><span class="n">to_model_input</span><span class="p">(</span><span class="n">perturbed_tensor</span><span class="p">))</span>
         <span class="n">init_model_inp</span> <span class="o">=</span> <span class="n">perturbed_input</span>
 
         <span class="n">model_inp</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">init_model_inp</span><span class="p">}</span>
 
-        <span class="c1"># model's forward function kwargs modifications</span>
+        <span class="c1"># model&#39;s forward function kwargs modifications</span>
         <span class="c1"># we assume the model should extends GenerationMixin</span>
         <span class="c1"># need trace its generate fn to understand how to set args for model forward</span>
         <span class="c1"># https://github.com/huggingface/transformers/blob/main/src/transformers/generation/utils.py#L2252</span>
 
-        <span class="n">input_ids</span> <span class="o">=</span> <span class="n">model_inp</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">]</span>
-        <span class="k">if</span> <span class="s2">"attention_mask"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">model_inp</span><span class="p">:</span>
-            <span class="n">model_inp</span><span class="p">[</span><span class="s2">"attention_mask"</span><span class="p">]</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span>
+        <span class="n">input_ids</span> <span class="o">=</span> <span class="n">model_inp</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">]</span>
+        <span class="k">if</span> <span class="s2">&quot;attention_mask&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">model_inp</span><span class="p">:</span>
+            <span class="n">model_inp</span><span class="p">[</span><span class="s2">&quot;attention_mask&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span>
                 <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">input_ids</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">long</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">input_ids</span><span class="o">.</span><span class="n">device</span>
             <span class="p">)</span>
 
         <span class="k">if</span> <span class="n">use_cached_outputs</span><span class="p">:</span>
-            <span class="n">model_inp</span><span class="p">[</span><span class="s2">"cache_position"</span><span class="p">]</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span>
+            <span class="n">model_inp</span><span class="p">[</span><span class="s2">&quot;cache_position&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span>
                 <span class="n">input_ids</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">int64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">input_ids</span><span class="o">.</span><span class="n">device</span>
             <span class="p">)</span>
-            <span class="n">model_inp</span><span class="p">[</span><span class="s2">"use_cache"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="n">model_inp</span><span class="p">[</span><span class="s2">&quot;use_cache&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">model_inp</span><span class="p">[</span><span class="s2">"use_cache"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="n">model_inp</span><span class="p">[</span><span class="s2">&quot;use_cache&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
 
         <span class="n">log_prob_list</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Tensor</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">outputs</span> <span class="o">=</span> <span class="kc">None</span>
@@ -935,13 +1002,13 @@ src="/_sphinx/documentation_options.js"></script>
                 <span class="n">outputs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">forward</span><span class="p">(</span><span class="o">**</span><span class="n">model_inputs</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="c1"># Update attention mask to adapt to input size change</span>
-                <span class="n">input_ids</span> <span class="o">=</span> <span class="n">model_inp</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">]</span>
+                <span class="n">input_ids</span> <span class="o">=</span> <span class="n">model_inp</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">]</span>
                 <span class="n">attention_mask</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span>
-                    <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">model_inp</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span>
+                    <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">model_inp</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span>
                     <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">long</span><span class="p">,</span>
                     <span class="n">device</span><span class="o">=</span><span class="n">input_ids</span><span class="o">.</span><span class="n">device</span><span class="p">,</span>
                 <span class="p">)</span>
-                <span class="n">model_inp</span><span class="p">[</span><span class="s2">"attention_mask"</span><span class="p">]</span> <span class="o">=</span> <span class="n">attention_mask</span>
+                <span class="n">model_inp</span><span class="p">[</span><span class="s2">&quot;attention_mask&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">attention_mask</span>
                 <span class="n">outputs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">forward</span><span class="p">(</span><span class="o">**</span><span class="n">model_inp</span><span class="p">)</span>
 
             <span class="n">logits</span> <span class="o">=</span> <span class="n">outputs</span><span class="o">.</span><span class="n">logits</span>
@@ -957,10 +1024,10 @@ src="/_sphinx/documentation_options.js"></script>
             <span class="n">log_probs</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">log_softmax</span><span class="p">(</span><span class="n">new_token_logits</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
             <span class="n">log_prob_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">log_probs</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">target_token</span><span class="p">]</span><span class="o">.</span><span class="n">detach</span><span class="p">())</span>
 
-            <span class="n">model_inp</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">]</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">(</span>
+            <span class="n">model_inp</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">(</span>
                 <span class="c1"># pyrefly: ignore [bad-argument-type]</span>
                 <span class="p">(</span>
-                    <span class="n">model_inp</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">],</span>
+                    <span class="n">model_inp</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">],</span>
                     <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="n">target_token</span><span class="p">]])</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">),</span>
                 <span class="p">),</span>
                 <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
@@ -978,13 +1045,13 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">target_probs</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">target_log_probs</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">_inspect_forward</span><span class="p">:</span>
-            <span class="n">prompt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">init_model_inp</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+            <span class="n">prompt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">init_model_inp</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
             <span class="n">response</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">target_tokens</span><span class="p">)</span>
 
             <span class="c1"># callback for externals to inspect (prompt, response, seq_prob)</span>
             <span class="n">_inspect_forward</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">response</span><span class="p">,</span> <span class="n">target_probs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
 
-        <span class="k">return</span> <span class="n">target_probs</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">attr_target</span> <span class="o">!=</span> <span class="s2">"log_prob"</span> <span class="k">else</span> <span class="n">target_log_probs</span>
+        <span class="k">return</span> <span class="n">target_probs</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">attr_target</span> <span class="o">!=</span> <span class="s2">&quot;log_prob&quot;</span> <span class="k">else</span> <span class="n">target_log_probs</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_forward_func</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -1024,7 +1091,7 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">forward_in_tokens</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LLMAttributionResult</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Args:</span>
 <span class="sd">            inp (InterpretableInput): input prompt for which attributions are computed</span>
 <span class="sd">            target (str or Tensor, optional): target response with respect to</span>
@@ -1036,8 +1103,8 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">                    Defaults: 1.</span>
 <span class="sd">            gen_args (dict, optional): arguments for generating the target. Only used if</span>
 <span class="sd">                    target is not given. When None, the default arguments are used,</span>
-<span class="sd">                    {"max_new_tokens": 25, "do_sample": False,</span>
-<span class="sd">                    "temperature": None, "top_p": None}</span>
+<span class="sd">                    {&quot;max_new_tokens&quot;: 25, &quot;do_sample&quot;: False,</span>
+<span class="sd">                    &quot;temperature&quot;: None, &quot;top_p&quot;: None}</span>
 <span class="sd">                    Defaults: None</span>
 <span class="sd">            use_cached_outputs (bool, optional): whether to use cached outputs when</span>
 <span class="sd">                    generating tokens in sequence. Only support huggingface</span>
@@ -1049,7 +1116,7 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">                    to replicate the actual generation process authentically. When</span>
 <span class="sd">                    False, it concatenates the input and target tokens and forwards</span>
 <span class="sd">                    them in one pass, which is more efficient but may produce slightly</span>
-<span class="sd">                    different logits due to modern LLMs' internal mechanisms like cache.</span>
+<span class="sd">                    different logits due to modern LLMs&#39; internal mechanisms like cache.</span>
 <span class="sd">                    Defaults: True.</span>
 <span class="sd">            **kwargs (Any): any extra keyword arguments passed to the call of the</span>
 <span class="sd">                    underlying attribute function of the given attribution instance</span>
@@ -1058,7 +1125,7 @@ src="/_sphinx/documentation_options.js"></script>
 
 <span class="sd">            attr (LLMAttributionResult): Attribution result. token_attr will be None</span>
 <span class="sd">                    if attr method is Lime or KernelShap.</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">target_tokens</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_target_tokens</span><span class="p">(</span>
             <span class="n">inp</span><span class="p">,</span>
             <span class="n">target</span><span class="p">,</span>
@@ -1089,7 +1156,7 @@ src="/_sphinx/documentation_options.js"></script>
                 <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
             <span class="p">)</span>
 
-            <span class="c1"># temp necessary due to FA &amp; Shapley's different return shape of multi-task</span>
+            <span class="c1"># temp necessary due to FA &amp; Shapley&#39;s different return shape of multi-task</span>
             <span class="c1"># FA will flatten output shape internally (n_output_token, n_itp_features)</span>
             <span class="c1"># Shapley will keep output shape (batch, n_output_token, n_input_features)</span>
             <span class="n">cur_attr</span> <span class="o">=</span> <span class="n">cur_attr</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">attr</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
@@ -1114,11 +1181,11 @@ src="/_sphinx/documentation_options.js"></script>
 <div class="viewcode-block" id="LLMAttribution.attribute_future">
 <a class="viewcode-back" href="../../../../llm_attr.html#captum.attr.LLMAttribution.attribute_future">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">attribute_future</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">LLMAttributionResult</span><span class="p">]:</span>
-<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        This method is not implemented for LLMAttribution.</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
-            <span class="s2">"attribute_future is not implemented for LLMAttribution"</span>
+            <span class="s2">&quot;attribute_future is not implemented for LLMAttribution&quot;</span>
         <span class="p">)</span></div>
 </div>
 
@@ -1127,7 +1194,7 @@ src="/_sphinx/documentation_options.js"></script>
 <div class="viewcode-block" id="LLMGradientAttribution">
 <a class="viewcode-back" href="../../../../llm_attr.html#captum.attr.LLMGradientAttribution">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">LLMGradientAttribution</span><span class="p">(</span><span class="n">BaseLLMAttribution</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Attribution class for large language models. It wraps a gradient-based</span>
 <span class="sd">    attribution algorthm to produce commonly interested attribution</span>
 <span class="sd">    results for the use case of text generation.</span>
@@ -1135,9 +1202,9 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">    same way as configured in the original attribution algorthm,</span>
 <span class="sd">    with respect to the log probabilities of each</span>
 <span class="sd">    generated token and the whole sequence. It will provide a</span>
-<span class="sd">    new "attribute" function which accepts text-based inputs</span>
+<span class="sd">    new &quot;attribute&quot; function which accepts text-based inputs</span>
 <span class="sd">    and returns LLMAttributionResult</span>
-<span class="sd">    """</span>
+<span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="n">SUPPORTED_METHODS</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">type</span><span class="p">[</span><span class="n">Attribution</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">LayerGradientShap</span><span class="p">,</span>
@@ -1151,13 +1218,13 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">attr_method</span><span class="p">:</span> <span class="n">GradientAttribution</span><span class="p">,</span>
         <span class="n">tokenizer</span><span class="p">:</span> <span class="n">TokenizerLike</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Args:</span>
 <span class="sd">            attr_method (Attribution): instance of a supported perturbation attribution</span>
 <span class="sd">                    class created with the llm model that follows huggingface style</span>
 <span class="sd">                    interface convention</span>
 <span class="sd">            tokenizer (Tokenizer): tokenizer of the llm model used in the attr_method</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">attr_method</span><span class="p">,</span> <span class="n">tokenizer</span><span class="p">)</span>
 
         <span class="c1"># shallow copy is enough to avoid modifying original instance</span>
@@ -1173,7 +1240,7 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">gen_args</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LLMAttributionResult</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Args:</span>
 <span class="sd">            inp (InterpretableInput): input prompt for which attributions are computed</span>
 <span class="sd">            target (str or Tensor, optional): target response with respect to</span>
@@ -1182,8 +1249,8 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">                    Default: None</span>
 <span class="sd">            gen_args (dict, optional): arguments for generating the target. Only used if</span>
 <span class="sd">                    target is not given. When None, the default arguments are used,</span>
-<span class="sd">                    {"max_new_tokens": 25, "do_sample": False,</span>
-<span class="sd">                    "temperature": None, "top_p": None}</span>
+<span class="sd">                    {&quot;max_new_tokens&quot;: 25, &quot;do_sample&quot;: False,</span>
+<span class="sd">                    &quot;temperature&quot;: None, &quot;top_p&quot;: None}</span>
 <span class="sd">                    Defaults: None</span>
 <span class="sd">            **kwargs (Any): any extra keyword arguments passed to the call of the</span>
 <span class="sd">                    underlying attribute function of the given attribution instance</span>
@@ -1191,7 +1258,7 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">        Returns:</span>
 
 <span class="sd">            attr (LLMAttributionResult): attribution result</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">target_tokens</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_target_tokens</span><span class="p">(</span>
             <span class="n">inp</span><span class="p">,</span>
             <span class="n">target</span><span class="p">,</span>
@@ -1231,7 +1298,7 @@ src="/_sphinx/documentation_options.js"></script>
 
         <span class="c1"># grad attr method do not care the length of features in interpretable format</span>
         <span class="c1"># it attributes to all the elements of the output of the specified layer</span>
-        <span class="c1"># so we need special handling for the inp type which don't care all the elements</span>
+        <span class="c1"># so we need special handling for the inp type which don&#39;t care all the elements</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">inp</span><span class="p">,</span> <span class="n">TextTokenInput</span><span class="p">)</span> <span class="ow">and</span> <span class="n">inp</span><span class="o">.</span><span class="n">itp_mask</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">itp_mask</span> <span class="o">=</span> <span class="n">inp</span><span class="o">.</span><span class="n">itp_mask</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">attr</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
             <span class="n">itp_mask</span> <span class="o">=</span> <span class="n">itp_mask</span><span class="o">.</span><span class="n">expand_as</span><span class="p">(</span><span class="n">attr</span><span class="p">)</span>
@@ -1253,20 +1320,20 @@ src="/_sphinx/documentation_options.js"></script>
 <div class="viewcode-block" id="LLMGradientAttribution.attribute_future">
 <a class="viewcode-back" href="../../../../llm_attr.html#captum.attr.LLMGradientAttribution.attribute_future">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">attribute_future</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">LLMAttributionResult</span><span class="p">]:</span>
-<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        This method is not implemented for LLMGradientAttribution.</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
-            <span class="s2">"attribute_future is not implemented for LLMGradientAttribution"</span>
+            <span class="s2">&quot;attribute_future is not implemented for LLMGradientAttribution&quot;</span>
         <span class="p">)</span></div>
 </div>
 
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">GradientForwardFunc</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    A wrapper class for the forward function of a model in LLMGradientAttribution</span>
-<span class="sd">    """</span>
+<span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attr</span><span class="p">:</span> <span class="n">LLMGradientAttribution</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
@@ -1283,7 +1350,7 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="c1"># TODO: support model that needs more than just input_ids</span>
         <span class="n">perturbed_input</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">attr</span><span class="o">.</span><span class="n">_format_model_input</span><span class="p">(</span>
             <span class="n">inp</span><span class="o">.</span><span class="n">to_model_input</span><span class="p">(</span><span class="n">perturbed_tensor</span><span class="p">)</span>
-        <span class="p">)[</span><span class="s2">"input_ids"</span><span class="p">]</span>
+        <span class="p">)[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">]</span>
 
         <span class="k">if</span> <span class="n">cur_target_idx</span><span class="p">:</span>
             <span class="c1"># the input batch size can be expanded by attr method</span>
@@ -1310,25 +1377,25 @@ src="/_sphinx/documentation_options.js"></script>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">_PlaceholderModel</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Simple placeholder model that can be used with</span>
 <span class="sd">    RemoteLLMAttribution without needing a real model.</span>
 <span class="sd">    This can be acheived by `lambda *_:0` but BaseLLMAttribution expects</span>
 <span class="sd">    `device`, so creating this class to set the device.</span>
-<span class="sd">    """</span>
+<span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cpu"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">&quot;cpu&quot;</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
         <span class="k">return</span> <span class="mi">0</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">RemoteLLMAttribution</span><span class="p">(</span><span class="n">LLMAttribution</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Attribution class for large language models</span>
 <span class="sd">    that are hosted remotely and offer logprob APIs.</span>
-<span class="sd">    """</span>
+<span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="n">placeholder_model</span><span class="p">:</span> <span class="n">_PlaceholderModel</span> <span class="o">=</span> <span class="n">_PlaceholderModel</span><span class="p">()</span>
 
@@ -1337,17 +1404,17 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">attr_method</span><span class="p">:</span> <span class="n">PerturbationAttribution</span><span class="p">,</span>
         <span class="n">tokenizer</span><span class="p">:</span> <span class="n">TokenizerLike</span><span class="p">,</span>
         <span class="n">provider</span><span class="p">:</span> <span class="n">RemoteLLMProvider</span><span class="p">,</span>
-        <span class="n">attr_target</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"log_prob"</span><span class="p">,</span>
+        <span class="n">attr_target</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;log_prob&quot;</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Args:</span>
 <span class="sd">            attr_method: Instance of a supported perturbation attribution class</span>
 <span class="sd">            tokenizer (Tokenizer): tokenizer of the llm model used in the attr_method</span>
 <span class="sd">            provider: Remote LLM provider that implements the RemoteLLMProvider protocol</span>
 <span class="sd">            attr_target: attribute towards log probability or probability.</span>
-<span class="sd">                    Available values ["log_prob", "prob"]</span>
-<span class="sd">                    Default: "log_prob"</span>
-<span class="sd">        """</span>
+<span class="sd">                    Available values [&quot;log_prob&quot;, &quot;prob&quot;]</span>
+<span class="sd">                    Default: &quot;log_prob&quot;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">attr_method</span><span class="o">=</span><span class="n">attr_method</span><span class="p">,</span>
             <span class="n">tokenizer</span><span class="o">=</span><span class="n">tokenizer</span><span class="p">,</span>
@@ -1363,21 +1430,21 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">target</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">gen_args</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Get the target tokens for the remote LLM provider.</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span>
             <span class="n">inp</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">SUPPORTED_INPUTS</span>
-        <span class="p">),</span> <span class="sa">f</span><span class="s2">"RemoteLLMAttribution does not support input type </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">inp</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">),</span> <span class="sa">f</span><span class="s2">&quot;RemoteLLMAttribution does not support input type </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">inp</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
 
         <span class="k">if</span> <span class="n">target</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="c1"># generate when None with remote provider</span>
-            <span class="k">assert</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">provider</span><span class="p">,</span> <span class="s2">"generate"</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">callable</span><span class="p">(</span>
+            <span class="k">assert</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">provider</span><span class="p">,</span> <span class="s2">&quot;generate&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">callable</span><span class="p">(</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">provider</span><span class="o">.</span><span class="n">generate</span>
             <span class="p">),</span> <span class="p">(</span>
-                <span class="s2">"The provider does not have generate function"</span>
-                <span class="s2">" for generating target sequence."</span>
-                <span class="s2">"Target must be given for attribution"</span>
+                <span class="s2">&quot;The provider does not have generate function&quot;</span>
+                <span class="s2">&quot; for generating target sequence.&quot;</span>
+                <span class="s2">&quot;Target must be given for attribution&quot;</span>
             <span class="p">)</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">gen_args</span><span class="p">:</span>
                 <span class="n">gen_args</span> <span class="o">=</span> <span class="n">DEFAULT_GEN_ARGS</span>
@@ -1385,7 +1452,7 @@ src="/_sphinx/documentation_options.js"></script>
             <span class="n">model_inp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_format_remote_model_input</span><span class="p">(</span><span class="n">inp</span><span class="o">.</span><span class="n">to_model_input</span><span class="p">())</span>
             <span class="n">target_str</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">provider</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">model_inp</span><span class="p">,</span> <span class="o">**</span><span class="n">gen_args</span><span class="p">)</span>
             <span class="n">target_tokens</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span>
-                <span class="n">target_str</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">,</span> <span class="n">add_special_tokens</span><span class="o">=</span><span class="kc">False</span>
+                <span class="n">target_str</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">&quot;pt&quot;</span><span class="p">,</span> <span class="n">add_special_tokens</span><span class="o">=</span><span class="kc">False</span>
             <span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 
         <span class="k">else</span><span class="p">:</span>
@@ -1394,12 +1461,12 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="k">return</span> <span class="n">target_tokens</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_format_remote_model_input</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model_input</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Format the model input for the remote LLM provider.</span>
 <span class="sd">        Convert tokenized tensor to str</span>
 <span class="sd">        to make RemoteLLMAttribution work with model inputs of both</span>
 <span class="sd">        raw text and text token tensors</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="c1"># return str input</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model_input</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">):</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">model_input</span><span class="o">.</span><span class="n">flatten</span><span class="p">())</span>
@@ -1419,12 +1486,12 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="c1"># VLLMProvider for now only support concat sequence forward</span>
         <span class="n">forward_in_tokens</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Forward function for the remote LLM provider.</span>
 
 <span class="sd">        Raises:</span>
-<span class="sd">            ValueError: If the number of token logprobs doesn't match expected length</span>
-<span class="sd">        """</span>
+<span class="sd">            ValueError: If the number of token logprobs doesn&#39;t match expected length</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">perturbed_input</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_format_remote_model_input</span><span class="p">(</span>
             <span class="n">inp</span><span class="o">.</span><span class="n">to_model_input</span><span class="p">(</span><span class="n">perturbed_tensor</span><span class="p">)</span>
         <span class="p">)</span>
@@ -1439,9 +1506,9 @@ src="/_sphinx/documentation_options.js"></script>
 
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">target_token_probs</span><span class="p">)</span> <span class="o">!=</span> <span class="n">target_tokens</span><span class="o">.</span><span class="n">size</span><span class="p">()[</span><span class="mi">0</span><span class="p">]:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Number of token logprobs from provider (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">target_token_probs</span><span class="p">)</span><span class="si">}</span><span class="s2">) "</span>
-                <span class="sa">f</span><span class="s2">"does not match expected target "</span>
-                <span class="sa">f</span><span class="s2">"token length (</span><span class="si">{</span><span class="n">target_tokens</span><span class="o">.</span><span class="n">size</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span>
+                <span class="sa">f</span><span class="s2">&quot;Number of token logprobs from provider (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">target_token_probs</span><span class="p">)</span><span class="si">}</span><span class="s2">) &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;does not match expected target &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;token length (</span><span class="si">{</span><span class="n">target_tokens</span><span class="o">.</span><span class="n">size</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">)&quot;</span>
             <span class="p">)</span>
 
         <span class="n">log_prob_list</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Tensor</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">,</span> <span class="n">target_token_probs</span><span class="p">))</span>
@@ -1464,21 +1531,32 @@ src="/_sphinx/documentation_options.js"></script>
             <span class="c1"># callback for externals to inspect (prompt, response, seq_prob)</span>
             <span class="n">_inspect_forward</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">response</span><span class="p">,</span> <span class="n">target_probs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
 
-        <span class="k">return</span> <span class="n">target_probs</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">attr_target</span> <span class="o">!=</span> <span class="s2">"log_prob"</span> <span class="k">else</span> <span class="n">target_log_probs</span>
+        <span class="k">return</span> <span class="n">target_probs</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">attr_target</span> <span class="o">!=</span> <span class="s2">&quot;log_prob&quot;</span> <span class="k">else</span> <span class="n">target_log_probs</span>
 </pre></div>
-</div>
-</div>
-</div>
-<div aria-label="Main" class="sphinxsidebar" role="navigation">
-<div class="sphinxsidebarwrapper">
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
 <h1 class="logo"><a href="../../../../index.html">Captum</a></h1>
-<search id="searchbox" role="search" style="display: none">
-<div class="searchformwrapper">
-<form action="../../../../search.html" class="search" method="get">
-<input aria-labelledby="searchlabel" autocapitalize="off" autocomplete="off" autocorrect="off" name="q" placeholder="Search" spellcheck="false" type="text"/>
-<input type="submit" value="Go"/>
-</form>
-</div>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
 </search>
 <script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
@@ -1496,45 +1574,33 @@ src="/_sphinx/documentation_options.js"></script>
 <li class="toctree-l1"><a class="reference internal" href="../../../../utilities.html">Utilities</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../base_classes.html">Base Classes</a></li>
 </ul>
+
 <div class="relations">
 <h3>Related Topics</h3>
 <ul>
-<li><a href="../../../../index.html">Documentation overview</a><ul>
-<li><a href="../../../index.html">Module code</a><ul>
-</ul></li>
-</ul></li>
+  <li><a href="../../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../../index.html">Module code</a><ul>
+  </ul></li>
+  </ul></li>
 </ul>
 </div>
-</div>
-</div>
-<div class="clearer"></div>
-</div></div></div><footer class="nav-footer" id="footer"><section class="sitemap"><div class="footerSection"><h5>Docs</h5><a href="/docs/introduction">Introduction</a><a href="/docs/getting_started">Getting Started</a><a href="/tutorials/">Tutorials</a><a href="/api/">API Reference</a></div><div class="footerSection"><h5>Legal</h5><a href="https://opensource.facebook.com/legal/privacy/" target="_blank" rel="noreferrer noopener">Privacy</a><a href="https://opensource.facebook.com/legal/terms/" target="_blank" rel="noreferrer noopener">Terms</a></div><div class="footerSection"><h5>Social</h5><div class="social"><a class="github-button" href="https://github.com/pytorch/captum" data-count-href="https://github.com/pytorch/captum/stargazers" data-show-count="true" data-count-aria-label="# stargazers on GitHub" aria-label="Star Captum on GitHub">captum</a></div></div></section><a href="https://opensource.facebook.com/" target="_blank" rel="noreferrer noopener" class="fbOpenSource"><img src="/img/oss_logo.png" alt="Facebook Open Source" width="170" height="45"/></a><section class="copyright"> Copyright © 2026 Meta Platforms, Inc.</section><script>
-            (function() {
-              var BAD_BASE = '/captum/';
-              if (window.location.origin !== 'https://captum.ai') {
-                var pathname = window.location.pathname;
-                var newPathname = pathname.slice(pathname.indexOf(BAD_BASE) === 0 ? BAD_BASE.length : 1);
-                var newLocation = 'https://captum.ai/' + newPathname;
-                console.log('redirecting to ' + newLocation);
-                window.location.href = newLocation;
-              }
-            })();
-          </script></footer></div><script type="text/javascript" src="https://cdn.jsdelivr.net/docsearch.js/1/docsearch.min.js"></script><script>
-                document.addEventListener('keyup', function(e) {
-                  if (e.target !== document.body) {
-                    return;
-                  }
-                  // keyCode for '/' (slash)
-                  if (e.keyCode === 191) {
-                    const search = document.getElementById('search_input_react');
-                    search && search.focus();
-                  }
-                });
-              </script><script>
-              var search = docsearch({
-                
-                apiKey: '207c27d819f967749142d8611de7cb19',
-                indexName: 'captum',
-                inputSelector: '#search_input_react'
-              });
-            </script></body></html>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+<footer class="captum-footer">
+  <a href="https://opensource.facebook.com/legal/privacy/">Privacy</a>
+  <a href="https://opensource.facebook.com/legal/terms/">Terms</a>
+  <a href="https://github.com/meta-pytorch/captum">GitHub</a>
+  <span>Copyright &#169; 2026 Meta Platforms, Inc.</span>
+</footer>
+  </body>
+</html>

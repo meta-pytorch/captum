@@ -1,35 +1,102 @@
-<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta http-equiv="X-UA-Compatible" content="IE=edge"/><title>Captum · Model Interpretability for PyTorch</title><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="generator" content="Docusaurus"/><meta name="description" content="Model Interpretability for PyTorch"/><meta name="docsearch:language" content="en"/><meta property="og:title" content="Captum · Model Interpretability for PyTorch"/><meta property="og:type" content="website"/><meta property="og:url" content="https://captum.ai/"/><meta property="og:description" content="Model Interpretability for PyTorch"/><meta property="og:image" content="https://captum.ai/img/captum-icon.png"/><meta name="twitter:card" content="summary"/><meta name="twitter:image" content="https://captum.ai/img/captum.png"/><link rel="shortcut icon" href="/img/captum.ico"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/docsearch.js/1/docsearch.min.css"/><link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/styles/default.min.css"/><script>
-              (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-              (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-              m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-              })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+<!DOCTYPE html>
 
-              ga('create', 'UA-44373548-48', 'auto');
-              ga('send', 'pageview');
-            </script><script type="text/javascript" src="https://buttons.github.io/buttons.js"></script><script type="text/javascript" src="/js/code_block_buttons.js"></script><script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.0/clipboard.min.js"></script><script src="https://unpkg.com/vanilla-back-to-top@7.1.14/dist/vanilla-back-to-top.min.js"></script><script>
-        document.addEventListener('DOMContentLoaded', function() {
-          addBackToTop(
-            {"zIndex":100}
-          )
-        });
-        </script><script src="/js/scrollSpy.js"></script><link rel="stylesheet" href="/css/main.css"/><script src="/js/codetabs.js"></script></head><body><div class="fixedHeaderContainer"><div class="headerWrapper wrapper"><header><a href="/"><img class="logo" src="/img/captum_logo.svg" alt="Captum"/></a><div class="navigationWrapper navigationSlider"><nav class="slidingNav"><ul class="nav-site nav-site-internal"><li class=""><a href="/docs/introduction" target="_self">Docs</a></li><li class=""><a href="/tutorials/" target="_self">Tutorials</a></li><li class=""><a href="/api/" target="_self">API Reference</a></li><li class=""><a href="https://github.com/pytorch/captum" target="_self">GitHub</a></li><li class="navSearchWrapper reactNavSearchWrapper"><input type="text" id="search_input_react" placeholder="Search" title="Search"/></li></ul></nav></div></header></div></div><div class="navPusher"><div>
-<script type="text/javascript" id="documentation_options" data-url_root="./"
-src="/_sphinx/documentation_options.js"></script>
-<script type="text/javascript" src="/_sphinx/jquery.js"></script>
-<script type="text/javascript" src="/_sphinx/underscore.js"></script>
-<script type="text/javascript" src="/_sphinx/doctools.js"></script>
-<script type="text/javascript" src="/_sphinx/language_data.js"></script>
-<script type="text/javascript" src="/_sphinx/searchtools.js"></script>
+<html lang="en" data-content_root="../../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>captum.influence._core.similarity_influence &#8212; Captum</title>
+    <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/basic.css?v=686e5160" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/alabaster.css?v=27fed22d" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/katex-math.css?v=05624691" />
+    <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/katex.min.js?v=5cc8ed51"></script>
+    <script src="../../../../_static/auto-render.min.js?v=af98beb9"></script>
+    <script src="../../../../_static/katex_autorenderer.js?v=bebc588a"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
 
-<script src="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/katex.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/contrib/auto-render.min.js"></script>
-<script src="/_sphinx/katex_autorenderer.js"></script>
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/katex.min.css" />
-<div class="sphinx wrapper"><div class="document">
-<div class="documentwrapper">
-<div class="bodywrapper">
-<div class="body" role="main">
-<h1>Source code for captum.influence._core.similarity_influence</h1><div class="highlight"><pre>
+   
+  <link rel="stylesheet" href="../../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+<link rel="icon" href="../../../../../img/captum.ico">
+<style>
+  .captum-header, .captum-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    padding: 12px 24px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+  }
+  .captum-header {
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+  .captum-header a, .captum-footer a {
+    border: none;
+    text-decoration: none;
+  }
+  .captum-header a {
+    color: #1c1e21;
+    font-weight: 500;
+  }
+  .captum-header a:hover {
+    color: #f29837;
+  }
+  .captum-header img {
+    display: block;
+    height: 32px;
+  }
+  .captum-header .captum-github {
+    margin-left: auto;
+  }
+  .captum-footer {
+    justify-content: center;
+    margin-top: 40px;
+    background: #303846;
+    color: #ebedf0;
+    font-size: 14px;
+  }
+  .captum-footer a {
+    color: #ebedf0;
+  }
+  /* Alabaster pads the body on narrow screens; keep both bars full width. */
+  @media screen and (max-width: 940px) {
+    .captum-header {
+      margin: -20px -30px 20px;
+    }
+    .captum-footer {
+      margin: 40px -30px -20px;
+    }
+  }
+</style>
+  </head><body>
+<nav class="captum-header" aria-label="Captum site">
+  <a href="../../../../../"><img src="../../../../../img/captum_logo.svg" alt="Captum"></a>
+  <a href="../../../../../docs/introduction">Docs</a>
+  <a href="../../../../../docs/tutorials">Tutorials</a>
+  <a href="../../../../index.html">API Reference</a>
+  <a class="captum-github" href="https://github.com/meta-pytorch/captum">GitHub</a>
+</nav>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <h1>Source code for captum.influence._core.similarity_influence</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 
 <span class="c1"># Copyright (c) Meta Platforms, Inc. and affiliates.</span>
@@ -52,17 +119,17 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="kn">import</span> <span class="n">Module</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataLoader</span><span class="p">,</span> <span class="n">Dataset</span>
 
-<span class="sa">r</span><span class="sd">"""</span>
+<span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">Additional helper functions to calculate similarity metrics.</span>
-<span class="sd">"""</span>
+<span class="sd">&quot;&quot;&quot;</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">euclidean_distance</span><span class="p">(</span><span class="n">test</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">train</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
-<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Calculates the pairwise euclidean distance for batches of feature vectors.</span>
 <span class="sd">    Tensors test and train have shape (batch_size_1, *), and (batch_size_2, *).</span>
 <span class="sd">    Returns pairwise euclidean distance Tensor of shape (batch_size_1, batch_size_2).</span>
-<span class="sd">    """</span>
+<span class="sd">    &quot;&quot;&quot;</span>
     <span class="n">similarity</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cdist</span><span class="p">(</span>
         <span class="n">test</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">test</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
         <span class="n">train</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">train</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
@@ -71,11 +138,11 @@ src="/_sphinx/documentation_options.js"></script>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">cosine_similarity</span><span class="p">(</span><span class="n">test</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">train</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">replace_nan</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
-<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Calculates the pairwise cosine similarity for batches of feature vectors.</span>
 <span class="sd">    Tensors test and train have shape (batch_size_1, *), and (batch_size_2, *).</span>
 <span class="sd">    Returns pairwise cosine similarity Tensor of shape (batch_size_1, batch_size_2).</span>
-<span class="sd">    """</span>
+<span class="sd">    &quot;&quot;&quot;</span>
     <span class="n">test</span> <span class="o">=</span> <span class="n">test</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">test</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">train</span> <span class="o">=</span> <span class="n">train</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">train</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
 
@@ -89,7 +156,7 @@ src="/_sphinx/documentation_options.js"></script>
     <span class="k">return</span> <span class="n">similarity</span>
 
 
-<span class="sa">r</span><span class="sd">"""</span>
+<span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">Implements abstract DataInfluence class and provides implementation details for</span>
 <span class="sd">similarity metric-based influence computation. Similarity metrics can be used to compare</span>
 <span class="sd">intermediate or final activation vectors of a model for different sets of input. Then,</span>
@@ -97,7 +164,7 @@ src="/_sphinx/documentation_options.js"></script>
 
 <span class="sd">Some standard similarity metrics such as dot product similarity or euclidean distance</span>
 <span class="sd">are provided, but the user can provide any custom similarity metric as well.</span>
-<span class="sd">"""</span>
+<span class="sd">&quot;&quot;&quot;</span>
 
 
 <div class="viewcode-block" id="SimilarityInfluence">
@@ -109,14 +176,14 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">layers</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]],</span>
         <span class="n">influence_src_dataset</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
         <span class="n">activation_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-        <span class="n">model_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+        <span class="n">model_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="p">,</span>
         <span class="c1"># pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.</span>
         <span class="n">similarity_metric</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">cosine_similarity</span><span class="p">,</span>
-        <span class="n">similarity_direction</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"max"</span><span class="p">,</span>
+        <span class="n">similarity_direction</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;max&quot;</span><span class="p">,</span>
         <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Args:</span>
 <span class="sd">            module (torch.nn.Module): An instance of pytorch model. This model should</span>
 <span class="sd">                    define all of its layers as attributes of the model.</span>
@@ -163,15 +230,15 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">                    tensor of shape (3, 16).</span>
 
 <span class="sd">            similarity_direction (str): Specifies the direction for selecting</span>
-<span class="sd">                    top-k similar examples. If set to "max", the examples with</span>
+<span class="sd">                    top-k similar examples. If set to &quot;max&quot;, the examples with</span>
 <span class="sd">                    highest similarity scores are selected (most similar). If</span>
-<span class="sd">                    set to "min", the examples with lowest similarity scores</span>
+<span class="sd">                    set to &quot;min&quot;, the examples with lowest similarity scores</span>
 <span class="sd">                    are selected (least similar / most distant).</span>
-<span class="sd">                    Default: "max"</span>
+<span class="sd">                    Default: &quot;max&quot;</span>
 <span class="sd">            batch_size (int): Batch size for iterating through `influence_src_dataset`.</span>
 <span class="sd">            **kwargs: Additional key-value arguments that are necessary for specific</span>
 <span class="sd">                    implementation of `DataInfluence` abstract class.</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">module</span> <span class="o">=</span> <span class="n">module</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">layers</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">layers</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">layers</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">influence_src_dataset</span> <span class="o">=</span> <span class="n">influence_src_dataset</span>
@@ -179,19 +246,19 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="bp">self</span><span class="o">.</span><span class="n">model_id</span> <span class="o">=</span> <span class="n">model_id</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span> <span class="o">=</span> <span class="n">batch_size</span>
 
-        <span class="k">if</span> <span class="n">similarity_direction</span> <span class="o">==</span> <span class="s2">"max"</span> <span class="ow">or</span> <span class="n">similarity_direction</span> <span class="o">==</span> <span class="s2">"min"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">similarity_direction</span> <span class="o">==</span> <span class="s2">&quot;max&quot;</span> <span class="ow">or</span> <span class="n">similarity_direction</span> <span class="o">==</span> <span class="s2">&quot;min&quot;</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">similarity_direction</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">similarity_direction</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">similarity_direction</span><span class="si">}</span><span class="s2"> is not a valid value. "</span>
-                <span class="s2">"Must be either 'max' or 'min'"</span>
+                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">similarity_direction</span><span class="si">}</span><span class="s2"> is not a valid value. &quot;</span>
+                <span class="s2">&quot;Must be either &#39;max&#39; or &#39;min&#39;&quot;</span>
             <span class="p">)</span>
 
         <span class="k">if</span> <span class="n">similarity_metric</span> <span class="ow">is</span> <span class="n">cosine_similarity</span><span class="p">:</span>
-            <span class="k">if</span> <span class="s2">"replace_nan"</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">replace_nan</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">kwargs</span><span class="p">[</span><span class="s2">"replace_nan"</span><span class="p">]</span>
+            <span class="k">if</span> <span class="s2">&quot;replace_nan&quot;</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">replace_nan</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;replace_nan&quot;</span><span class="p">]</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">replace_nan</span> <span class="o">=</span> <span class="o">-</span><span class="mi">2</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">similarity_direction</span> <span class="o">==</span> <span class="s2">"max"</span> <span class="k">else</span> <span class="mi">2</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">replace_nan</span> <span class="o">=</span> <span class="o">-</span><span class="mi">2</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">similarity_direction</span> <span class="o">==</span> <span class="s2">&quot;max&quot;</span> <span class="k">else</span> <span class="mi">2</span>
             <span class="n">similarity_metric</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">cosine_similarity</span><span class="p">,</span> <span class="n">replace_nan</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">replace_nan</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">similarity_metric</span> <span class="o">=</span> <span class="n">similarity_metric</span>
@@ -210,7 +277,7 @@ src="/_sphinx/documentation_options.js"></script>
         <span class="n">load_src_from_disk</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Args:</span>
 <span class="sd">            inputs (Tensor or tuple[Tensor, ...]): Batch of examples for which</span>
 <span class="sd">                    influential instances are computed. They are passed to the</span>
@@ -248,7 +315,7 @@ src="/_sphinx/documentation_options.js"></script>
 <span class="sd">                    The batch dimension corresponds to the batch dimension of `inputs`.</span>
 <span class="sd">                    If inputs.shape[0] == 5, then dict[`layer_name`][0].shape[0] == 5.</span>
 <span class="sd">                    These tensors will be of shape (inputs.shape[0], top_k).</span>
-<span class="sd">        """</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">inputs_batch_size</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">inputs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">inputs</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="k">else</span> <span class="n">inputs</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
         <span class="p">)</span>
@@ -261,7 +328,7 @@ src="/_sphinx/documentation_options.js"></script>
             <span class="bp">self</span><span class="o">.</span><span class="n">model_id</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">,</span>
             <span class="n">DataLoader</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">influence_src_dataset</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-            <span class="n">identifier</span><span class="o">=</span><span class="s2">"src"</span><span class="p">,</span>
+            <span class="n">identifier</span><span class="o">=</span><span class="s2">&quot;src&quot;</span><span class="p">,</span>
             <span class="n">load_from_disk</span><span class="o">=</span><span class="n">load_src_from_disk</span><span class="p">,</span>
             <span class="n">return_activations</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="p">)</span>
@@ -277,7 +344,7 @@ src="/_sphinx/documentation_options.js"></script>
             <span class="n">inputs</span><span class="p">,</span> <span class="n">additional_forward_args</span>
         <span class="p">)</span>
 
-        <span class="n">minmax</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">similarity_direction</span> <span class="o">==</span> <span class="s2">"max"</span>
+        <span class="n">minmax</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">similarity_direction</span> <span class="o">==</span> <span class="s2">&quot;max&quot;</span>
 
         <span class="c1"># av_inputs shape: (inputs_batch_size, *) e.g. (inputs_batch_size, N, C, H, W)</span>
         <span class="c1"># av_src shape: (self.batch_size, *) e.g. (self.batch_size, N, C, H, W)</span>
@@ -297,20 +364,20 @@ src="/_sphinx/documentation_options.js"></script>
 
                 <span class="n">similarity</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">similarity_metric</span><span class="p">(</span><span class="n">av_inputs</span><span class="p">,</span> <span class="n">av_src</span><span class="p">)</span>
                 <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="s2">"Output of custom similarity does not meet required dimensions. "</span>
-                    <span class="sa">f</span><span class="s2">"Your output has shape </span><span class="si">{</span><span class="n">similarity</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">.</span><span class="se">\n</span><span class="s2">Please ensure the "</span>
-                    <span class="s2">"output shape matches (inputs_batch_size, src_dataset_batch_size), "</span>
-                    <span class="sa">f</span><span class="s2">"which should be </span><span class="si">{</span><span class="p">(</span><span class="n">inputs_batch_size</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
+                    <span class="s2">&quot;Output of custom similarity does not meet required dimensions. &quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;Your output has shape </span><span class="si">{</span><span class="n">similarity</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">.</span><span class="se">\n</span><span class="s2">Please ensure the &quot;</span>
+                    <span class="s2">&quot;output shape matches (inputs_batch_size, src_dataset_batch_size), &quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;which should be </span><span class="si">{</span><span class="p">(</span><span class="n">inputs_batch_size</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span><span class="p">)</span><span class="si">}</span><span class="s2">.&quot;</span>
                 <span class="p">)</span>
                 <span class="k">assert</span> <span class="n">similarity</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="n">inputs_batch_size</span><span class="p">,</span> <span class="n">av_src</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">msg</span>
-                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"replace_nan"</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">&quot;replace_nan&quot;</span><span class="p">):</span>
                     <span class="n">idx</span> <span class="o">=</span> <span class="p">(</span><span class="n">similarity</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">replace_nan</span><span class="p">)</span><span class="o">.</span><span class="n">nonzero</span><span class="p">()</span>
                     <span class="n">zero_acts</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">((</span><span class="n">zero_acts</span><span class="p">,</span> <span class="n">idx</span><span class="p">))</span>
 
-<span class="w">                </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="w">                </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">                TODO: For models that can have tuples as activations, we should</span>
 <span class="sd">                allow similarity metrics to accept tuples, support topk selection.</span>
-<span class="sd">                """</span>
+<span class="sd">                &quot;&quot;&quot;</span>
 
                 <span class="n">topk_batch</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">top_k</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span><span class="p">)</span>
                 <span class="n">values</span><span class="p">,</span> <span class="n">indices</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">topk</span><span class="p">(</span>
@@ -330,38 +397,49 @@ src="/_sphinx/documentation_options.js"></script>
 
             <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">numel</span><span class="p">(</span><span class="n">zero_acts</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">):</span>
                 <span class="n">zero_warning</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"Layer </span><span class="si">{</span><span class="n">layer</span><span class="si">}</span><span class="s2"> has zero-vector activations for some inputs. This "</span>
-                    <span class="s2">"may cause undefined behavior for cosine similarity. The indices "</span>
-                    <span class="s2">"for the offending inputs will be included under the key "</span>
-                    <span class="sa">f</span><span class="s2">"'zero_acts-</span><span class="si">{</span><span class="n">layer</span><span class="si">}</span><span class="s2">' in the output dictionary. Indices are "</span>
-                    <span class="s2">"returned as a tensor with [inputs_idx, src_dataset_idx] pairs "</span>
-                    <span class="s2">"which may have corrupted similarity scores."</span>
+                    <span class="sa">f</span><span class="s2">&quot;Layer </span><span class="si">{</span><span class="n">layer</span><span class="si">}</span><span class="s2"> has zero-vector activations for some inputs. This &quot;</span>
+                    <span class="s2">&quot;may cause undefined behavior for cosine similarity. The indices &quot;</span>
+                    <span class="s2">&quot;for the offending inputs will be included under the key &quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;&#39;zero_acts-</span><span class="si">{</span><span class="n">layer</span><span class="si">}</span><span class="s2">&#39; in the output dictionary. Indices are &quot;</span>
+                    <span class="s2">&quot;returned as a tensor with [inputs_idx, src_dataset_idx] pairs &quot;</span>
+                    <span class="s2">&quot;which may have corrupted similarity scores.&quot;</span>
                 <span class="p">)</span>
                 <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
                     <span class="n">zero_warning</span><span class="p">,</span>
                     <span class="ne">RuntimeWarning</span><span class="p">,</span>
                     <span class="n">stacklevel</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
                 <span class="p">)</span>
-                <span class="n">key</span> <span class="o">=</span> <span class="s2">"-"</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="s2">"zero_acts"</span><span class="p">,</span> <span class="n">layer</span><span class="p">])</span>
+                <span class="n">key</span> <span class="o">=</span> <span class="s2">&quot;-&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="s2">&quot;zero_acts&quot;</span><span class="p">,</span> <span class="n">layer</span><span class="p">])</span>
                 <span class="n">influences</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">zero_acts</span>
 
         <span class="k">return</span> <span class="n">influences</span></div>
 </div>
 
 </pre></div>
-</div>
-</div>
-</div>
-<div aria-label="Main" class="sphinxsidebar" role="navigation">
-<div class="sphinxsidebarwrapper">
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
 <h1 class="logo"><a href="../../../../index.html">Captum</a></h1>
-<search id="searchbox" role="search" style="display: none">
-<div class="searchformwrapper">
-<form action="../../../../search.html" class="search" method="get">
-<input aria-labelledby="searchlabel" autocapitalize="off" autocomplete="off" autocorrect="off" name="q" placeholder="Search" spellcheck="false" type="text"/>
-<input type="submit" value="Go"/>
-</form>
-</div>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
 </search>
 <script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
@@ -379,45 +457,33 @@ src="/_sphinx/documentation_options.js"></script>
 <li class="toctree-l1"><a class="reference internal" href="../../../../utilities.html">Utilities</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../base_classes.html">Base Classes</a></li>
 </ul>
+
 <div class="relations">
 <h3>Related Topics</h3>
 <ul>
-<li><a href="../../../../index.html">Documentation overview</a><ul>
-<li><a href="../../../index.html">Module code</a><ul>
-</ul></li>
-</ul></li>
+  <li><a href="../../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../../index.html">Module code</a><ul>
+  </ul></li>
+  </ul></li>
 </ul>
 </div>
-</div>
-</div>
-<div class="clearer"></div>
-</div></div></div><footer class="nav-footer" id="footer"><section class="sitemap"><div class="footerSection"><h5>Docs</h5><a href="/docs/introduction">Introduction</a><a href="/docs/getting_started">Getting Started</a><a href="/tutorials/">Tutorials</a><a href="/api/">API Reference</a></div><div class="footerSection"><h5>Legal</h5><a href="https://opensource.facebook.com/legal/privacy/" target="_blank" rel="noreferrer noopener">Privacy</a><a href="https://opensource.facebook.com/legal/terms/" target="_blank" rel="noreferrer noopener">Terms</a></div><div class="footerSection"><h5>Social</h5><div class="social"><a class="github-button" href="https://github.com/pytorch/captum" data-count-href="https://github.com/pytorch/captum/stargazers" data-show-count="true" data-count-aria-label="# stargazers on GitHub" aria-label="Star Captum on GitHub">captum</a></div></div></section><a href="https://opensource.facebook.com/" target="_blank" rel="noreferrer noopener" class="fbOpenSource"><img src="/img/oss_logo.png" alt="Facebook Open Source" width="170" height="45"/></a><section class="copyright"> Copyright © 2026 Meta Platforms, Inc.</section><script>
-            (function() {
-              var BAD_BASE = '/captum/';
-              if (window.location.origin !== 'https://captum.ai') {
-                var pathname = window.location.pathname;
-                var newPathname = pathname.slice(pathname.indexOf(BAD_BASE) === 0 ? BAD_BASE.length : 1);
-                var newLocation = 'https://captum.ai/' + newPathname;
-                console.log('redirecting to ' + newLocation);
-                window.location.href = newLocation;
-              }
-            })();
-          </script></footer></div><script type="text/javascript" src="https://cdn.jsdelivr.net/docsearch.js/1/docsearch.min.js"></script><script>
-                document.addEventListener('keyup', function(e) {
-                  if (e.target !== document.body) {
-                    return;
-                  }
-                  // keyCode for '/' (slash)
-                  if (e.keyCode === 191) {
-                    const search = document.getElementById('search_input_react');
-                    search && search.focus();
-                  }
-                });
-              </script><script>
-              var search = docsearch({
-                
-                apiKey: '207c27d819f967749142d8611de7cb19',
-                indexName: 'captum',
-                inputSelector: '#search_input_react'
-              });
-            </script></body></html>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+<footer class="captum-footer">
+  <a href="https://opensource.facebook.com/legal/privacy/">Privacy</a>
+  <a href="https://opensource.facebook.com/legal/terms/">Terms</a>
+  <a href="https://github.com/meta-pytorch/captum">GitHub</a>
+  <span>Copyright &#169; 2026 Meta Platforms, Inc.</span>
+</footer>
+  </body>
+</html>
