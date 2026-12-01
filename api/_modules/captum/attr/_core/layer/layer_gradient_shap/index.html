@@ -354,7 +354,7 @@ src="/_sphinx/documentation_options.js"></script>
 
         <span class="n">nt</span> <span class="o">=</span> <span class="n">NoiseTunnel</span><span class="p">(</span><span class="n">input_min_baseline_x_grad</span><span class="p">)</span>
 
-        <span class="n">attributions</span> <span class="o">=</span> <span class="n">nt</span><span class="o">.</span><span class="n">attribute</span><span class="o">.</span><span class="n">__wrapped__</span><span class="p">(</span>
+        <span class="n">attributions</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">Any</span><span class="p">,</span> <span class="n">nt</span><span class="o">.</span><span class="n">attribute</span><span class="p">)</span><span class="o">.</span><span class="n">__wrapped__</span><span class="p">(</span>
             <span class="n">nt</span><span class="p">,</span>  <span class="c1"># self</span>
             <span class="n">inputs</span><span class="p">,</span>
             <span class="n">nt_type</span><span class="o">=</span><span class="s2">"smoothgrad"</span><span class="p">,</span>
