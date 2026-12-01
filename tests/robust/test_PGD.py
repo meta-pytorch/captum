@@ -122,6 +122,24 @@ class Test(BaseTest):
         norm = torch.norm((perturbed_input - input).squeeze()).numpy()
         self.assertLessEqual(norm, 0.25)
 
+    def test_attack_l2_random_start_batched(self) -> None:
+        # Regression test for #1962: PGD with norm="L2" and random_start=True
+        # raised a shape error for batched inputs (batch size != last dim) because
+        # the per-example radii broadcast along the feature dimension instead of
+        # the batch dimension.
+        model = BasicModel()
+        adv = PGD(model)
+        for shape in [(4, 3), (3, 3), (1, 5), (2, 3, 4)]:
+            input = torch.randn(*shape)
+            perturbed_input = adv.perturb(
+                input, 0.25, 0.1, 0, 4, norm="L2", random_start=True
+            )
+            self.assertEqual(perturbed_input.shape, input.shape)
+            flat_in = input.reshape(input.size(0), -1)
+            flat_out = perturbed_input.reshape(perturbed_input.size(0), -1)
+            norms = torch.norm(flat_out - flat_in, dim=1)
+            self.assertLessEqual(norms.max().item(), 0.25 + 1e-5)
+
     def test_attack_masked_nontargeted(self) -> None:
         model = BasicModel()
         input = torch.tensor([[2.0, -9.0, 9.0, 1.0, -3.0]])
