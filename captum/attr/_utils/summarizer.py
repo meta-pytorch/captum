@@ -7,7 +7,7 @@
 
 # pyre-strict
 
-from typing import Dict, List, Optional, Tuple, Type, Union
+from typing import Any, Dict, List, Optional, Tuple, Type, Union
 
 import torch
 from captum.attr._utils.stat import (
@@ -102,11 +102,7 @@ class Summarizer:
             self._summarizers[i].update(inp)
 
     @property
-    def summary(
-        self,
-    ) -> Optional[
-        Union[Dict[str, Optional[StatValue]], List[Dict[str, Optional[StatValue]]]]
-    ]:
+    def summary(self) -> Any:
         r"""
         Effectively calls `get` on each `Stat` object within this object for each input
 
