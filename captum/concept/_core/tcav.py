@@ -264,7 +264,7 @@ class TCAV(ConceptInterpreter):
         layers: Union[str, List[str]],
         model_id: str = "default_model_id",
         classifier: Optional[Classifier] = None,
-        layer_attr_method: Optional[LayerAttribution] = None,
+        layer_attr_method: LayerAttribution | None = None,
         attribute_to_layer_input: bool = False,
         save_path: str = "./cav/",
         **classifier_kwargs: Any,
@@ -326,7 +326,7 @@ class TCAV(ConceptInterpreter):
         self.layers: List[str] = [layers] if isinstance(layers, str) else layers
         self.model_id = model_id
         self.concepts: Set[Concept] = set()
-        self.classifier = classifier
+        self.classifier: Classifier | None = classifier
         self.classifier_kwargs: Any = classifier_kwargs
         # pyre-fixme[8]: Attribute has type `Dict[str, Dict[str, CAV]]`; used as
         #  `DefaultDict[Variable[_KT], DefaultDict[Variable[_KT], Variable[_VT]]]`.

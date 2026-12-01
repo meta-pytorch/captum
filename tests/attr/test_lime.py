@@ -85,7 +85,7 @@ def alt_to_interp_rep(
     feature_mask = kwargs["feature_mask"]
     for i in range(kwargs["num_interp_features"]):
         curr_total = 1
-        if isinstance(curr_sample, Tensor):
+        if isinstance(curr_sample, Tensor) and isinstance(original_input, Tensor):
             if (
                 torch.sum(
                     torch.abs(

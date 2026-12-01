@@ -174,11 +174,11 @@ class VisualizeSign(Enum):
     all = 4
 
 
-def _prepare_image(attr_visual: npt.NDArray) -> npt.NDArray:
+def _prepare_image(attr_visual: npt.NDArray[Any]) -> npt.NDArray[Any]:
     return np.clip(attr_visual.astype(int), 0, 255)
 
 
-def _prepare_image_for_display(original_image: npt.NDArray) -> npt.NDArray:
+def _prepare_image_for_display(original_image: npt.NDArray[Any]) -> npt.NDArray[Any]:
     if np.issubdtype(original_image.dtype, np.floating):
         min_value = np.min(original_image)
         max_value = np.max(original_image)
@@ -191,7 +191,7 @@ def _prepare_image_for_display(original_image: npt.NDArray) -> npt.NDArray:
     return _prepare_image(original_image)
 
 
-def _normalize_scale(attr: npt.NDArray, scale_factor: float) -> npt.NDArray:
+def _normalize_scale(attr: npt.NDArray[Any], scale_factor: float) -> npt.NDArray[Any]:
     if scale_factor == 0:
         warnings.warn(
             "No non-zero attribution values found for the selected sign; "
@@ -211,7 +211,7 @@ def _normalize_scale(attr: npt.NDArray, scale_factor: float) -> npt.NDArray:
 
 
 def _cumulative_sum_threshold(
-    values: npt.NDArray, percentile: Union[int, float]
+    values: npt.NDArray[Any], percentile: Union[int, float]
 ) -> float:
     # given values should be non-negative
     assert percentile >= 0 and percentile <= 100, (
@@ -224,10 +224,10 @@ def _cumulative_sum_threshold(
 
 
 def _normalize_attr(
-    attr: npt.NDArray,  # 2D (H, W)
+    attr: npt.NDArray[Any],  # 2D (H, W)
     sign: str,
     outlier_perc: Union[int, float] = 2,
-) -> npt.NDArray:
+) -> npt.NDArray[Any]:
     sign_type = VisualizeSign[sign]
 
     # Apply sign-specific transformation to filter/transform attribution values
@@ -295,7 +295,7 @@ def _initialize_cmap_and_vmin_vmax(
 
 def _visualize_original_image(
     plt_axis: Axes,
-    original_image: Optional[npt.NDArray],
+    original_image: Optional[npt.NDArray[Any]],
     **kwargs: Any,
 ) -> None:
     assert (
@@ -309,7 +309,7 @@ def _visualize_original_image(
 
 def _visualize_heat_map(
     plt_axis: Axes,
-    norm_attr: npt.NDArray,
+    norm_attr: npt.NDArray[Any],
     cmap: Union[str, Colormap],
     vmin: float,
     vmax: float,
@@ -322,8 +322,8 @@ def _visualize_heat_map(
 
 def _visualize_blended_heat_map(
     plt_axis: Axes,
-    original_image: npt.NDArray,
-    norm_attr: npt.NDArray,
+    original_image: npt.NDArray[Any],
+    norm_attr: npt.NDArray[Any],
     cmap: Union[str, Colormap],
     vmin: float,
     vmax: float,
@@ -348,8 +348,8 @@ def _visualize_blended_heat_map(
 def _visualize_masked_image(
     plt_axis: Axes,
     sign: str,
-    original_image: npt.NDArray,
-    norm_attr: npt.NDArray,
+    original_image: npt.NDArray[Any],
+    norm_attr: npt.NDArray[Any],
     **kwargs: Any,
 ) -> None:
     assert VisualizeSign[sign].value != VisualizeSign.all.value, (
@@ -363,8 +363,8 @@ def _visualize_masked_image(
 def _visualize_alpha_scaling(
     plt_axis: Axes,
     sign: str,
-    original_image: npt.NDArray,
-    norm_attr: npt.NDArray,
+    original_image: npt.NDArray[Any],
+    norm_attr: npt.NDArray[Any],
     **kwargs: Any,
 ) -> None:
     assert VisualizeSign[sign].value != VisualizeSign.all.value, (
@@ -382,7 +382,7 @@ def _visualize_alpha_scaling(
     )
 
 
-def _get_image_attr_visualization_array(image: AxesImage) -> npt.NDArray:
+def _get_image_attr_visualization_array(image: AxesImage) -> npt.NDArray[Any]:
     image_array = np.asarray(image.get_array())
 
     if image_array.ndim == 2:
@@ -395,8 +395,8 @@ def _get_image_attr_visualization_array(image: AxesImage) -> npt.NDArray:
 
 @overload
 def visualize_image_attr(
-    attr: npt.NDArray,
-    original_image: Optional[npt.NDArray] = None,
+    attr: npt.NDArray[Any],
+    original_image: Optional[npt.NDArray[Any]] = None,
     method: str = "heat_map",
     sign: str = "absolute_value",
     plt_fig_axis: Optional[Tuple[Figure, Axes]] = None,
@@ -413,8 +413,8 @@ def visualize_image_attr(
 
 @overload
 def visualize_image_attr(
-    attr: npt.NDArray,
-    original_image: Optional[npt.NDArray] = None,
+    attr: npt.NDArray[Any],
+    original_image: Optional[npt.NDArray[Any]] = None,
     method: str = "heat_map",
     sign: str = "absolute_value",
     plt_fig_axis: Optional[Tuple[Figure, Axes]] = None,
@@ -426,12 +426,12 @@ def visualize_image_attr(
     fig_size: Tuple[int, int] = (6, 6),
     use_pyplot: bool = True,
     return_numpy: Literal[True] = True,
-) -> npt.NDArray: ...
+) -> npt.NDArray[Any]: ...
 
 
 def visualize_image_attr(
-    attr: npt.NDArray,
-    original_image: Optional[npt.NDArray] = None,
+    attr: npt.NDArray[Any],
+    original_image: Optional[npt.NDArray[Any]] = None,
     method: str = "heat_map",
     sign: str = "absolute_value",
     plt_fig_axis: Optional[Tuple[Figure, Axes]] = None,
@@ -443,7 +443,7 @@ def visualize_image_attr(
     fig_size: Tuple[int, int] = (6, 6),
     use_pyplot: bool = True,
     return_numpy: bool = False,
-) -> Union[Tuple[Figure, Axes], npt.NDArray]:
+) -> Union[Tuple[Figure, Axes], npt.NDArray[Any]]:
     r"""
     Visualizes attribution for a given image by normalizing attribution values
     of the desired sign (positive, negative, absolute value, or all) and displaying
@@ -640,7 +640,7 @@ def visualize_image_attr(
     if title:
         plt_axis.set_title(title)
 
-    visualization_array: Optional[npt.NDArray] = None
+    visualization_array: Optional[npt.NDArray[Any]] = None
     if return_numpy:
         image = heat_map if heat_map is not None else plt_axis.images[-1]
         visualization_array = _get_image_attr_visualization_array(image)
@@ -649,14 +649,14 @@ def visualize_image_attr(
         plt.show()
 
     if return_numpy:
-        return cast(npt.NDArray, visualization_array)
+        return cast(npt.NDArray[Any], visualization_array)
 
     return plt_fig, plt_axis
 
 
 def visualize_image_attr_multiple(
-    attr: npt.NDArray,
-    original_image: Union[None, npt.NDArray],
+    attr: npt.NDArray[Any],
+    original_image: Union[None, npt.NDArray[Any]],
     methods: List[str],
     signs: List[str],
     titles: Optional[List[str]] = None,
@@ -746,7 +746,7 @@ def visualize_image_attr_multiple(
         # Figure.subplots returns Axes or array of Axes
     else:
         # https://github.com/numpy/numpy/issues/24738
-        plt_axis = cast(List[Axes], cast(npt.NDArray, plt_axis_np).tolist())
+        plt_axis = cast(List[Axes], cast(npt.NDArray[Any], plt_axis_np).tolist())
         plt_axis_list = plt_axis
         # Figure.subplots returns Axes or array of Axes
 
@@ -768,10 +768,10 @@ def visualize_image_attr_multiple(
 
 
 def _plot_attrs_as_axvspan(
-    attr_vals: npt.NDArray,
-    x_vals: npt.NDArray,
+    attr_vals: npt.NDArray[Any],
+    x_vals: npt.NDArray[Any],
     ax: Axes,
-    x_values: npt.NDArray,
+    x_values: npt.NDArray[Any],
     cmap: LinearSegmentedColormap,
     cm_norm: Normalize,
     alpha_overlay: float,
@@ -791,11 +791,11 @@ def _plot_attrs_as_axvspan(
 
 def _visualize_overlay_individual(
     num_channels: int,
-    plt_axis_list: npt.NDArray,
-    x_values: npt.NDArray,
-    data: npt.NDArray,
+    plt_axis_list: npt.NDArray[Any],
+    x_values: npt.NDArray[Any],
+    data: npt.NDArray[Any],
     channel_labels: List[str],
-    norm_attr: npt.NDArray,
+    norm_attr: npt.NDArray[Any],
     cmap: LinearSegmentedColormap,
     cm_norm: Normalize,
     alpha_overlay: float,
@@ -825,11 +825,11 @@ def _visualize_overlay_individual(
 
 def _visualize_overlay_combined(
     num_channels: int,
-    plt_axis_list: npt.NDArray,
-    x_values: npt.NDArray,
-    data: npt.NDArray,
+    plt_axis_list: npt.NDArray[Any],
+    x_values: npt.NDArray[Any],
+    data: npt.NDArray[Any],
     channel_labels: List[str],
-    norm_attr: npt.NDArray,
+    norm_attr: npt.NDArray[Any],
     cmap: LinearSegmentedColormap,
     cm_norm: Normalize,
     alpha_overlay: float,
@@ -859,11 +859,11 @@ def _visualize_overlay_combined(
 
 def _visualize_colored_graph(
     num_channels: int,
-    plt_axis_list: npt.NDArray,
-    x_values: npt.NDArray,
-    data: npt.NDArray,
+    plt_axis_list: npt.NDArray[Any],
+    x_values: npt.NDArray[Any],
+    data: npt.NDArray[Any],
     channel_labels: List[str],
-    norm_attr: npt.NDArray,
+    norm_attr: npt.NDArray[Any],
     cmap: LinearSegmentedColormap,
     cm_norm: Normalize,
     alpha_overlay: float,
@@ -893,9 +893,9 @@ def _visualize_colored_graph(
 
 
 def visualize_timeseries_attr(
-    attr: npt.NDArray,
-    data: npt.NDArray,
-    x_values: Optional[npt.NDArray] = None,
+    attr: npt.NDArray[Any],
+    data: npt.NDArray[Any],
+    x_values: Optional[npt.NDArray[Any]] = None,
     method: str = "overlay_individual",
     sign: str = "absolute_value",
     channel_labels: Optional[List[str]] = None,
@@ -1153,30 +1153,30 @@ class VisualizationDataRecord:
     def __init__(
         self,
         word_attributions: Tensor,
-        pred_prob: float,
-        pred_class: int,
-        true_class: int,
-        attr_class: int,
-        attr_score: float,
+        pred_prob: float | Tensor,
+        pred_class: int | str | Tensor,
+        true_class: int | str | Tensor,
+        attr_class: int | str | Tensor,
+        attr_score: float | Tensor,
         raw_input_ids: List[str],
-        convergence_score: float,
+        convergence_score: float | Tensor,
     ) -> None:
 
         self.word_attributions: Tensor = word_attributions
 
-        self.pred_prob: float = pred_prob
+        self.pred_prob: float | Tensor = pred_prob
 
-        self.pred_class: int = pred_class
+        self.pred_class: int | str | Tensor = pred_class
 
-        self.true_class: int = true_class
+        self.true_class: int | str | Tensor = true_class
 
-        self.attr_class: int = attr_class
+        self.attr_class: int | str | Tensor = attr_class
 
-        self.attr_score: float = attr_score
+        self.attr_score: float | Tensor = attr_score
 
         self.raw_input_ids: List[str] = raw_input_ids
 
-        self.convergence_score: float = convergence_score
+        self.convergence_score: float | Tensor = convergence_score
 
 
 def _get_color(attr: float) -> str:
@@ -1193,7 +1193,7 @@ def _get_color(attr: float) -> str:
     return "hsl({}, {}%, {}%)".format(hue, sat, lig)
 
 
-def format_classname(classname: Union[str, int]) -> str:
+def format_classname(classname: str | int | Tensor) -> str:
     return '<td><text style="padding-right:2em"><b>{}</b></text></td>'.format(classname)
 
 

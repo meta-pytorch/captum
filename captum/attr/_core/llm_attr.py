@@ -707,7 +707,7 @@ class LLMAttribution(BaseLLMAttribution):
     and returns LLMAttributionResult
     """
 
-    SUPPORTED_METHODS = (
+    SUPPORTED_METHODS: tuple[type[Attribution], ...] = (
         FeatureAblation,
         ShapleyValueSampling,
         ShapleyValues,
@@ -719,7 +719,11 @@ class LLMAttribution(BaseLLMAttribution):
         ShapleyValueSampling,
         ShapleyValues,
     )
-    SUPPORTED_INPUTS = (TextTemplateInput, TextTokenInput, ImageMaskInput)
+    SUPPORTED_INPUTS: tuple[type[InterpretableInput], ...] = (
+        TextTemplateInput,
+        TextTokenInput,
+        ImageMaskInput,
+    )
 
     def __init__(
         self,
@@ -1080,12 +1084,12 @@ class LLMGradientAttribution(BaseLLMAttribution):
     and returns LLMAttributionResult
     """
 
-    SUPPORTED_METHODS = (
+    SUPPORTED_METHODS: tuple[type[Attribution], ...] = (
         LayerGradientShap,
         LayerGradientXActivation,
         LayerIntegratedGradients,
     )
-    SUPPORTED_INPUTS = (TextTokenInput,)
+    SUPPORTED_INPUTS: tuple[type[InterpretableInput], ...] = (TextTokenInput,)
 
     def __init__(
         self,
@@ -1264,7 +1268,7 @@ class RemoteLLMAttribution(LLMAttribution):
     that are hosted remotely and offer logprob APIs.
     """
 
-    placeholder_model = _PlaceholderModel()
+    placeholder_model: _PlaceholderModel = _PlaceholderModel()
 
     def __init__(
         self,

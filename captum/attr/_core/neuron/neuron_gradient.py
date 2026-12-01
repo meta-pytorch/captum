@@ -68,7 +68,7 @@ class NeuronGradient(NeuronAttribution, GradientAttribution):
         neuron_selector: Union[
             int,
             Tuple[Union[int, SliceIntType], ...],
-            Callable[[Union[Tensor, Tuple[Tensor, ...]]], Tensor],
+            Callable[..., Tensor],
         ],
         additional_forward_args: Optional[object] = None,
         attribute_to_neuron_input: bool = False,
