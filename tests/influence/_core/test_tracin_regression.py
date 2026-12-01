@@ -1,8 +1,13 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 import os
 import tempfile
-from typing import Any, Callable, cast, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import torch
 import torch.nn as nn
@@ -13,10 +18,9 @@ from captum.influence._core.tracincp_fast_rand_proj import (
     TracInCPFast,
     TracInCPFastRandProj,
 )
-from parameterized import parameterized
-from tests.helpers import BaseTest
-from tests.helpers.basic import assertTensorAlmostEqual
-from tests.helpers.influence.common import (
+from captum.testing.helpers import BaseTest
+from captum.testing.helpers.basic import assertTensorAlmostEqual
+from captum.testing.helpers.influence.common import (
     _isSorted,
     _wrap_model_in_dataparallel,
     build_test_name_func,
@@ -25,9 +29,11 @@ from tests.helpers.influence.common import (
     IdentityDataset,
     RangeDataset,
 )
+from parameterized import parameterized
 from torch import Tensor
 
 
+# pyrefly: ignore [invalid-inheritance]
 class TestTracInRegression(BaseTest):
     def _test_tracin_regression_setup(
         self, tmpdir: str, features: int, use_gpu: bool = False
@@ -142,7 +148,7 @@ class TestTracInRegression(BaseTest):
                     param_list.append((reduction, constructor, mode, dim, use_gpu))
 
     # pyre-fixme[56]: Pyre was not able to infer the type of argument
-    # `tests.helpers.influence.common.build_test_name_func
+    # `captum.testing.helpers.influence.common.build_test_name_func
     # ($parameter$args_to_skip = ["reduction"])` to decorator factory
     # `parameterized.parameterized.expand`.
     @parameterized.expand(
@@ -186,9 +192,8 @@ class TestTracInRegression(BaseTest):
 
             if mode == "check_idx":
 
-                self.assertTrue(isinstance(reduction, str))
-                # pyre-fixme[22]: The cast is redundant.
-                criterion = nn.MSELoss(reduction=cast(str, reduction))
+                assert isinstance(reduction, str)
+                criterion = nn.MSELoss(reduction=reduction)
 
                 tracin = tracin_constructor(
                     net,
@@ -259,7 +264,7 @@ class TestTracInRegression(BaseTest):
                 )
 
     # pyre-fixme[56]: Pyre was not able to infer the type of argument
-    # `tests.helpers.influence.common.build_test_name_func()`
+    # `captum.testing.helpers.influence.common.build_test_name_func()`
     # to decorator factory `parameterized.parameterized.expand`.
     @parameterized.expand(
         [
@@ -286,9 +291,7 @@ class TestTracInRegression(BaseTest):
         features = 1
         dataset = RangeDataset(low, high, features)
         net = CoefficientNet()
-        self.assertTrue(isinstance(reduction, str))
-        # pyre-fixme[22]: The cast is redundant.
-        criterion = nn.MSELoss(reduction=cast(str, reduction))
+        criterion = nn.MSELoss(reduction=reduction)
         batch_size = 4
         weights = [0.4379, 0.1653, 0.5132, 0.3651, 0.9992]
 
@@ -353,7 +356,7 @@ class TestTracInRegression(BaseTest):
         return dataset, net
 
     # pyre-fixme[56]: Pyre was not able to infer the type of argument
-    # `tests.helpers.influence.common.build_test_name_func()`
+    # `captum.testing.helpers.influence.common.build_test_name_func()`
     # to decorator factory `parameterized.parameterized.expand`
     @parameterized.expand(
         [
@@ -376,6 +379,7 @@ class TestTracInRegression(BaseTest):
                 DataInfluenceConstructor(
                     ArnoldiInfluenceFunction,
                     arnoldi_tol=1e-8,  # needs to be small to avoid empty arnoldi basis
+                    hessian_reg=2e-3,
                 ),
             ),
         ],
@@ -411,9 +415,8 @@ class TestTracInRegression(BaseTest):
 
             if mode == "check_idx":
 
-                self.assertTrue(isinstance(reduction, str))
-                # pyre-fixme[22]: The cast is redundant.
-                criterion = nn.MSELoss(reduction=cast(str, reduction))
+                assert isinstance(reduction, str)
+                criterion = nn.MSELoss(reduction=reduction)
 
                 tracin = tracin_constructor(
                     net,
@@ -468,7 +471,7 @@ class TestTracInRegression(BaseTest):
                 )
 
     # pyre-fixme[56]: Pyre was not able to infer the type of argument
-    # `tests.helpers.influence.common.build_test_name_func()`
+    # `captum.testing.helpers.influence.common.build_test_name_func()`
     # to decorator factory `parameterized.parameterized.expand`.
     @parameterized.expand(
         [
@@ -527,9 +530,8 @@ class TestTracInRegression(BaseTest):
 
             self.assertTrue(callable(tracin_constructor))
 
-            self.assertTrue(isinstance(reduction, str))
-            # pyre-fixme[22]: The cast is redundant.
-            criterion = nn.MSELoss(reduction=cast(str, reduction))
+            assert isinstance(reduction, str)
+            criterion = nn.MSELoss(reduction=reduction)
 
             # the output of `net`, i.e. `input` for the loss functions below, is a
             # batch_size x 1 2D tensor

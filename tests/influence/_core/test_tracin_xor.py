@@ -1,3 +1,8 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 import os
@@ -9,18 +14,19 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from captum.influence._core.tracincp import TracInCP
-from parameterized import parameterized
-from tests.helpers import BaseTest
-from tests.helpers.basic import assertTensorAlmostEqual
-from tests.helpers.influence.common import (
+from captum.testing.helpers import BaseTest
+from captum.testing.helpers.basic import assertTensorAlmostEqual
+from captum.testing.helpers.influence.common import (
     _wrap_model_in_dataparallel,
     BasicLinearNet,
     BinaryDataset,
     build_test_name_func,
     DataInfluenceConstructor,
 )
+from parameterized import parameterized
 
 
+# pyrefly: ignore [invalid-inheritance]
 class TestTracInXOR(BaseTest):
 
     # TODO: Move test setup to use setUp and tearDown method overrides.
@@ -225,7 +231,7 @@ class TestTracInXOR(BaseTest):
         )
 
     # pyre-fixme[56]: Pyre was not able to infer the type of argument
-    # `tests.helpers.influence.common.build_test_name_func($parameter$args_to_skip
+    # `captum.testing.helpers.influence.common.build_test_name_func($parameter$args_to_skip
     # = ["reduction"])` to decorator factory `parameterized.parameterized.expand`.
     @parameterized.expand(
         parametrized_list,

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 from typing import Any, Tuple
@@ -8,10 +13,12 @@ import torch
 import torch.nn as nn
 from captum.attr import LayerLRP
 from captum.attr._utils.lrp_rules import Alpha1_Beta0_Rule, EpsilonRule, GammaRule
-
-from tests.helpers import BaseTest
-from tests.helpers.basic import assertTensorAlmostEqual
-from tests.helpers.basic_models import BasicModel_ConvNet_One_Conv, SimpleLRPModel
+from captum.testing.helpers import BaseTest
+from captum.testing.helpers.basic import assertTensorAlmostEqual
+from captum.testing.helpers.basic_models import (
+    BasicModel_ConvNet_One_Conv,
+    SimpleLRPModel,
+)
 from torch import Tensor
 
 
@@ -27,7 +34,6 @@ def _get_simple_model(inplace: bool = False) -> Tuple[SimpleLRPModel, Tensor]:
     return model, inputs
 
 
-# pyre-fixme[3]: Return type must be specified as type that does not contain `Any`.
 def _get_simple_model2(inplace: bool = False) -> Tuple[Any, Tensor]:
     class MyModel(nn.Module):
         def __init__(self, inplace) -> None:
@@ -45,6 +51,7 @@ def _get_simple_model2(inplace: bool = False) -> Tuple[Any, Tensor]:
     return model, input
 
 
+# pyrefly: ignore [invalid-inheritance]
 class Test(BaseTest):
     def test_lrp_creator(self) -> None:
         model, _ = _get_basic_config()
@@ -65,7 +72,6 @@ class Test(BaseTest):
         relevance, delta = lrp.attribute(  # type: ignore
             inputs,
             classIndex.item(),
-            # pyre-fixme[6]: For 3rd argument expected `Literal[]` but got `bool`.
             return_convergence_delta=True,
         )
         assertTensorAlmostEqual(
@@ -82,7 +88,6 @@ class Test(BaseTest):
         relevance_upper, delta = lrp_upper.attribute(
             inputs,
             attribute_to_layer_input=True,
-            # pyre-fixme[6]: For 3rd argument expected `Literal[]` but got `bool`.
             return_convergence_delta=True,
         )
         lrp_lower = LayerLRP(model, model.linear)
@@ -185,7 +190,6 @@ class Test(BaseTest):
         relevance, delta = lrp.attribute(
             inputs,
             attribute_to_layer_input=True,
-            # pyre-fixme[6]: For 3rd argument expected `Literal[]` but got `bool`.
             return_convergence_delta=True,
         )
         self.assertEqual(len(relevance), len(delta))

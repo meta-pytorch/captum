@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 import unittest
@@ -9,13 +14,13 @@ import torch
 from captum._utils.typing import ModuleOrModuleList
 from captum.attr._core.layer.layer_activation import LayerActivation
 from captum.attr._core.layer.layer_gradient_x_activation import LayerGradientXActivation
-from packaging import version
-from tests.helpers.basic import assertTensorTuplesAlmostEqual, BaseTest
-from tests.helpers.basic_models import (
+from captum.testing.helpers.basic import assertTensorTuplesAlmostEqual, BaseTest
+from captum.testing.helpers.basic_models import (
     BasicEmbeddingModel,
     BasicModel_MultiLayer,
     BasicModel_MultiLayer_MultiInput,
 )
+from packaging import version
 from torch import Tensor
 from torch.nn import Module
 
@@ -160,8 +165,6 @@ class Test(BaseTest):
         # pyre-fixme[24]: Generic type `list` expects 1 type parameter, use
         # `typing.List[<element type>]` to avoid runtime subscripting errors.
         expected_activation: Union[List, Tuple[List[List[float]], ...]],
-        # pyre-fixme[2]: Parameter `additional_input` has type `None`
-        # but type `Any` is specified.
         additional_input: Any = None,
     ) -> None:
         layer_act = LayerGradientXActivation(model, target_layer)
@@ -174,6 +177,8 @@ class Test(BaseTest):
                 self, attributions, expected_activation, delta=0.01
             )
         else:
+            # pyre-fixme[6]: For 1st argument expected
+            #  `pyre_extensions.PyreReadOnly[Sized]` but got `ModuleOrModuleList`.
             for i in range(len(target_layer)):
                 assertTensorTuplesAlmostEqual(
                     self, attributions[i], expected_activation[i], delta=0.01
@@ -196,6 +201,8 @@ class Test(BaseTest):
                 delta=0.01,
             )
         else:
+            # pyre-fixme[6]: For 1st argument expected
+            #  `pyre_extensions.PyreReadOnly[Sized]` but got `ModuleOrModuleList`.
             for i in range(len(target_layer)):
                 assertTensorTuplesAlmostEqual(
                     self,

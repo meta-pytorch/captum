@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 import math
 from enum import Enum
@@ -151,26 +156,22 @@ class MinParamPerturbation:
         self.num_attempts = num_attempts
         self.preproc_fn = preproc_fn
         self.apply_before_preproc = apply_before_preproc
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.correct_fn = cast(
-            # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
-            Callable,
+        self.correct_fn: Callable[..., Any] = cast(
+            Callable[..., Any],
             correct_fn if correct_fn is not None else default_correct_fn,
         )
 
         assert (
             mode.upper() in MinParamPerturbationMode.__members__
         ), f"Provided perturb mode {mode} is not valid - must be linear or binary"
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.mode = MinParamPerturbationMode[mode.upper()]
+        self.mode: MinParamPerturbationMode = MinParamPerturbationMode[mode.upper()]
 
     def _evaluate_batch(
         self,
         # pyre-fixme[24]: Generic type `list` expects 1 type parameter, use
         #  `typing.List[<element type>]` to avoid runtime subscripting errors.
         input_list: List,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
-        additional_forward_args: Any,
+        additional_forward_args: Optional[Tuple[object, ...]],
         correct_fn_kwargs: Optional[Dict[str, Any]],
         target: TargetType,
     ) -> Optional[int]:
@@ -205,12 +206,9 @@ class MinParamPerturbation:
                 current_count += batch_size
             return None
 
-    # pyre-fixme[3]: Return annotation cannot contain `Any`.
     def _apply_attack(
         self,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
         inputs: Any,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
         preproc_input: Any,
         attack_kwargs: Optional[Dict[str, Any]],
         param: Union[int, float],
@@ -231,17 +229,12 @@ class MinParamPerturbation:
             preproc_attacked_inp = attacked_inp
         return preproc_attacked_inp, attacked_inp
 
-    # pyre-fixme[3]: Return annotation cannot contain `Any`.
     def _linear_search(
         self,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
         inputs: Any,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
         preproc_input: Any,
         attack_kwargs: Optional[Dict[str, Any]],
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
-        additional_forward_args: Any,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
+        additional_forward_args: Optional[Tuple[object, ...]],
         expanded_additional_args: Any,
         correct_fn_kwargs: Optional[Dict[str, Any]],
         target: TargetType,
@@ -293,17 +286,12 @@ class MinParamPerturbation:
                 )
         return None, None
 
-    # pyre-fixme[3]: Return annotation cannot contain `Any`.
     def _binary_search(
         self,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
         inputs: Any,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
         preproc_input: Any,
         attack_kwargs: Optional[Dict[str, Any]],
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
-        additional_forward_args: Any,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
+        additional_forward_args: Optional[Tuple[object, ...]],
         expanded_additional_args: Any,
         correct_fn_kwargs: Optional[Dict[str, Any]],
         target: TargetType,
@@ -381,14 +369,11 @@ class MinParamPerturbation:
 
         return min_input, min_so_far
 
-    @log_usage()
-    # pyre-fixme[3]: Return annotation cannot contain `Any`.
+    @log_usage(part_of_slo=False)
     def evaluate(
         self,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
         inputs: Any,
-        # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-        additional_forward_args: Optional[Tuple] = None,
+        additional_forward_args: tuple[Any, ...] | None = None,
         target: TargetType = None,
         perturbations_per_eval: int = 1,
         attack_kwargs: Optional[Dict[str, Any]] = None,

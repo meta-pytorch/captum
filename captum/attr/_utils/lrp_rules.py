@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 from abc import ABC, abstractmethod
+from typing import Any, cast, Dict, List, Union
 
 import torch
-
 from captum._utils.common import _format_tensor_into_tuples
+from torch import Tensor
+from torch.nn import Module
 
 
 class PropagationRule(ABC):
@@ -15,11 +22,12 @@ class PropagationRule(ABC):
     STABILITY_FACTOR is used to assure that no zero divison occurs.
     """
 
+    relevance_input: Dict[torch.device, Union[torch.Tensor, List[torch.Tensor]]] = {}
+    relevance_output: Dict[torch.device, torch.Tensor] = {}
+
     STABILITY_FACTOR = 1e-9
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def forward_hook(self, module, inputs, outputs):
+    def forward_hook(self, module: Module, inputs: Any, outputs: Tensor) -> Tensor:
         """Register backward hooks on input and output
         tensors of linear layers in the model."""
         inputs = _format_tensor_into_tuples(inputs)
@@ -41,9 +49,9 @@ class PropagationRule(ABC):
         return outputs.clone()
 
     @staticmethod
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def backward_hook_activation(module, grad_input, grad_output):
+    def backward_hook_activation(
+        module: Module, grad_input: Any, grad_output: Any
+    ) -> Any:
         """Backward hook to propagate relevance over non-linear activations."""
         # replace_out is set in _backward_hook_input, this is necessary
         # due to 2 tensor hooks on the same tensor
@@ -64,10 +72,9 @@ class PropagationRule(ABC):
             device = grad.device
             # pyre-fixme[16]: `PropagationRule` has no attribute `_has_single_input`.
             if self._has_single_input:
-                # pyre-fixme[16]: `PropagationRule` has no attribute `relevance_input`.
                 self.relevance_input[device] = relevance.data
             else:
-                self.relevance_input[device].append(relevance.data)
+                cast(List[Tensor], self.relevance_input[device]).append(relevance.data)
 
             # replace_out is needed since two hooks are set on the same tensor
             # The output of this hook is needed in backward_hook_activation
@@ -78,14 +85,12 @@ class PropagationRule(ABC):
 
     # pyre-fixme[3]: Return type must be annotated.
     def _create_backward_hook_output(self, outputs: torch.Tensor):
-        # pyre-fixme[53]: Captured variable `outputs` is not annotated.
         # pyre-fixme[3]: Return type must be annotated.
         # pyre-fixme[2]: Parameter must be annotated.
         def _backward_hook_output(grad):
             sign = torch.sign(outputs)
             sign[sign == 0] = 1
             relevance = grad / (outputs + sign * self.STABILITY_FACTOR)
-            # pyre-fixme[16]: `PropagationRule` has no attribute `relevance_output`.
             self.relevance_output[grad.device] = grad.data
             return relevance
 
@@ -111,9 +116,7 @@ class PropagationRule(ABC):
     def _manipulate_weights(self, module, inputs, outputs):
         raise NotImplementedError
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def forward_pre_hook_activations(self, module, inputs):
+    def forward_pre_hook_activations(self, module: Any, inputs: Any) -> Any:
         """Pass initial activations to graph generation pass"""
         device = inputs[0].device if isinstance(inputs, tuple) else inputs.device
         for input, activation in zip(inputs, module.activations[device]):
@@ -134,7 +137,6 @@ class EpsilonRule(PropagationRule):
     """
 
     def __init__(self, epsilon: float = 1e-9) -> None:
-        # pyre-fixme[4]: Attribute must be annotated.
         self.STABILITY_FACTOR = epsilon
 
     # pyre-fixme[2]: Parameter must be annotated.
@@ -155,9 +157,7 @@ class GammaRule(PropagationRule):
     """
 
     def __init__(self, gamma: float = 0.25, set_bias_to_zero: bool = False) -> None:
-        # pyre-fixme[4]: Attribute must be annotated.
         self.gamma = gamma
-        # pyre-fixme[4]: Attribute must be annotated.
         self.set_bias_to_zero = set_bias_to_zero
 
     # pyre-fixme[2]: Parameter must be annotated.
@@ -184,7 +184,6 @@ class Alpha1_Beta0_Rule(PropagationRule):
     """
 
     def __init__(self, set_bias_to_zero: bool = False) -> None:
-        # pyre-fixme[4]: Attribute must be annotated.
         self.set_bias_to_zero = set_bias_to_zero
 
     # pyre-fixme[2]: Parameter must be annotated.
@@ -211,7 +210,6 @@ class IdentityRule(EpsilonRule):
         # pyre-fixme[3]: Return type must be annotated.
         # pyre-fixme[2]: Parameter must be annotated.
         def _backward_hook_input(grad):
-            # pyre-fixme[16]: `IdentityRule` has no attribute `relevance_output`.
             return self.relevance_output[grad.device]
 
         return _backward_hook_input

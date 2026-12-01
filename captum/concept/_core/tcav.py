@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 
-# pyre-strict
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 
 from collections import defaultdict
 from typing import Any, cast, Dict, List, Optional, Set, Tuple, Union
@@ -74,6 +78,7 @@ class LabelledDataset(Dataset):
                 right = mid
         return -1
 
+    # pyrefly: ignore [bad-override-param-name]
     def __getitem__(self, i: int) -> Tuple[Union[Tensor, Tuple[Tensor, ...]], Tensor]:
         """
         Returns a batch of activation vectors, as well as a batch of labels
@@ -259,7 +264,7 @@ class TCAV(ConceptInterpreter):
         layers: Union[str, List[str]],
         model_id: str = "default_model_id",
         classifier: Optional[Classifier] = None,
-        layer_attr_method: Optional[LayerAttribution] = None,
+        layer_attr_method: LayerAttribution | None = None,
         attribute_to_layer_input: bool = False,
         save_path: str = "./cav/",
         **classifier_kwargs: Any,
@@ -289,6 +294,13 @@ class TCAV(ConceptInterpreter):
                     If `layer_attr_method` is None, we default it to gradients
                     for the layers using `LayerGradientXActivation` layer
                     attribution algorithm.
+            attribute_to_layer_input (bool, optional): Indicates whether to
+                    compute the attributions with respect to the layer input
+                    or output. If `attribute_to_layer_input` is set to True
+                    then the attributions will be computed with respect to
+                    layer inputs, otherwise it will be computed with respect
+                    to layer outputs.
+                    Default: False
             save_path (str, optional): The path for storing CAVs and
                     Activation Vectors (AVs).
             classifier_kwargs (Any, optional): Additional arguments such as
@@ -314,9 +326,7 @@ class TCAV(ConceptInterpreter):
         self.layers: List[str] = [layers] if isinstance(layers, str) else layers
         self.model_id = model_id
         self.concepts: Set[Concept] = set()
-        self.classifier = classifier
-        # pyre-fixme[4]: Attribute `classifier_kwargs` of class `TCAV`
-        # must have a type other than `Any`.
+        self.classifier: Classifier | None = classifier
         self.classifier_kwargs: Any = classifier_kwargs
         # pyre-fixme[8]: Attribute has type `Dict[str, Dict[str, CAV]]`; used as
         #  `DefaultDict[Variable[_KT], DefaultDict[Variable[_KT], Variable[_VT]]]`.
@@ -583,14 +593,13 @@ class TCAV(ConceptInterpreter):
 
         return self.cavs
 
-    @log_usage()
+    @log_usage(part_of_slo=True)
     def interpret(
         self,
         inputs: TensorOrTupleOfTensorsGeneric,
         experimental_sets: List[List[Concept]],
         target: TargetType = None,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
-        additional_forward_args: Any = None,
+        additional_forward_args: Optional[object] = None,
         processes: Optional[int] = None,
         **kwargs: Any,
     ) -> Dict[str, Dict[str, Dict[str, Tensor]]]:
@@ -695,9 +704,9 @@ class TCAV(ConceptInterpreter):
         # Retrieves the lengths of the experimental sets so that we can sort
         # them by the length and compute TCAV scores in batches.
         exp_set_lens = np.array(
-            list(map(lambda exp_set: len(exp_set), experimental_sets)), dtype=object
+            [len(exp_set) for exp_set in experimental_sets], dtype=object
         )
-        exp_set_lens_arg_sort = np.argsort(exp_set_lens)
+        exp_set_lens_arg_sort = np.argsort(exp_set_lens, kind="stable")
 
         # compute offsets using sorted lengths using their indices
         exp_set_lens_sort = exp_set_lens[exp_set_lens_arg_sort]
@@ -741,7 +750,6 @@ class TCAV(ConceptInterpreter):
             classes = []
             for concepts in experimental_sets:
                 concepts_key = concepts_to_str(concepts)
-                # pyre-fixme[33]: Given annotation cannot contain `Any`.
                 cavs_stats = cast(Dict[str, Any], self.cavs[concepts_key][layer].stats)
                 cavs.append(cavs_stats["weights"].float().detach().tolist())
                 classes.append(cavs_stats["classes"])
@@ -780,7 +788,13 @@ class TCAV(ConceptInterpreter):
                 )
                 i += 1
 
-        return scores
+        # Preserve the caller-provided experimental set order in the returned
+        # mapping, even though computation batches sets by concept count.
+        ordered_scores: Dict[str, Dict[str, Dict[str, Tensor]]] = {
+            concepts_to_str(concepts): scores[concepts_to_str(concepts)]
+            for concepts in experimental_sets
+        }
+        return ordered_scores
 
     def _tcav_sub_computation(
         self,

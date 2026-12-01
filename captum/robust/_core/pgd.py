@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 from typing import Any, Callable, Optional, Tuple, Union
 
@@ -67,21 +72,20 @@ class PGD(Perturbation):
         """
         super().__init__()
         self.forward_func = forward_func
-        self.fgsm = FGSM(forward_func, loss_func)
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.bound = lambda x: torch.clamp(x, min=lower_bound, max=upper_bound)
+        self.fgsm: FGSM = FGSM(forward_func, loss_func)
+        self.bound: Callable[[Tensor], Tensor] = lambda x: torch.clamp(
+            x, min=lower_bound, max=upper_bound
+        )
 
-    @log_usage()
+    @log_usage(part_of_slo=False)
     def perturb(
         self,
         inputs: TensorOrTupleOfTensorsGeneric,
         radius: float,
         step_size: float,
         step_num: int,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
         target: Any,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
-        additional_forward_args: Any = None,
+        additional_forward_args: Optional[object] = None,
         targeted: bool = False,
         random_start: bool = False,
         norm: str = "Linf",
@@ -169,8 +173,6 @@ class PGD(Perturbation):
             else:
                 raise AssertionError("Norm constraint must be L2 or Linf.")
 
-        # pyre-fixme[6]: For 1st argument expected `Tensor` but got
-        #  `TensorOrTupleOfTensorsGeneric`.
         is_inputs_tuple = _is_tuple(inputs)
         formatted_inputs = _format_tensor_into_tuples(inputs)
         # pyre-fixme[9]: formatted_masks has type `Union[typing.Tuple[int, ...],
@@ -226,9 +228,11 @@ class PGD(Perturbation):
             # pyre-fixme[58]: `**` is not supported for operand types `Tensor` and
             #  `float`.
             r = (torch.rand(u.size(0)) ** (1.0 / d)) * radius
-            # pyre-fixme[16]: `float` has no attribute `__getitem__`.
-            # pyre-fixme[16]: `float` has no attribute `dim`.
-            r = r[(...,) + (None,) * (r.dim() - 1)]
+            # Reshape the per-example radii so they broadcast along the batch
+            # (leading) dimension rather than the last feature dimension. The
+            # radii must also live on the same device/dtype as ``center``.
+            r = r.to(device=center.device, dtype=center.dtype)
+            r = r[(...,) + (None,) * (center.dim() - 1)]
             x = r * unit_u
             return center + (x * mask)
         elif norm == "Linf":

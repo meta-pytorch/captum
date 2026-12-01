@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-unsafe
 
 from typing import Optional, Union
@@ -10,12 +15,13 @@ from captum._utils.models.linear_model.model import (
     SGDLinearRegression,
     SGDRidge,
 )
-from tests.helpers import BaseTest
-from tests.helpers.basic import assertTensorAlmostEqual
-from tests.helpers.evaluate_linear_model import evaluate
+from captum.testing.helpers import BaseTest
+from captum.testing.helpers.basic import assertTensorAlmostEqual
+from captum.testing.helpers.evaluate_linear_model import evaluate
 from torch import Tensor
 
 
+# pyrefly: ignore [invalid-inheritance]
 class TestLinearModel(BaseTest):
     MAX_POINTS: int = 3
 

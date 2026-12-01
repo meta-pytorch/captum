@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 import typing
@@ -15,9 +20,9 @@ from captum.attr import (
     Saliency,
 )
 from captum.metrics import infidelity, infidelity_perturb_func_decorator
-from tests.helpers import BaseTest
-from tests.helpers.basic import assertTensorAlmostEqual
-from tests.helpers.basic_models import (
+from captum.testing.helpers import BaseTest
+from captum.testing.helpers.basic import assertTensorAlmostEqual
+from captum.testing.helpers.basic_models import (
     BasicModel2,
     BasicModel4_MultiArgs,
     BasicModel_ConvNet_One_Conv,
@@ -38,17 +43,17 @@ def _local_perturb_func_default(
 
 
 @typing.overload
-# pyre-fixme[43]: The implementation of `_local_perturb_func` does not accept all
-#  possible arguments of overload defined on line `35`.
-def _local_perturb_func(inputs: Tensor) -> Tuple[Tensor, Tensor]: ...
+# pyre-ignore[43]: The implementation of `_local_perturb_func` does not accept all
+#  possible arguments of overload defined on line `43`.
+def _local_perturb_func(
+    inputs: Tuple[Tensor, ...],
+) -> Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...]]: ...
 
 
 @typing.overload
-# pyre-fixme[43]: The implementation of `_local_perturb_func` does not accept all
-#  possible arguments of overload defined on line `39`.
-def _local_perturb_func(
-    inputs: Tuple[Tensor, ...]
-) -> Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...]]: ...
+# pyre-ignore[43]: The implementation of `_local_perturb_func` does not accept all
+#  possible arguments of overload defined on line `51`.
+def _local_perturb_func(inputs: Tensor) -> Tuple[Tensor, Tensor]: ...
 
 
 def _local_perturb_func(
@@ -81,16 +86,16 @@ def _global_perturb_func1_default(
 
 @typing.overload
 # pyre-fixme[43]: The implementation of `_global_perturb_func1` does not accept all
-#  possible arguments of overload defined on line `70`.
-def _global_perturb_func1(inputs: Tensor) -> Tuple[Tensor, Tensor]: ...
+#  possible arguments of overload defined on line `74`.
+def _global_perturb_func1(
+    inputs: Tuple[Tensor, ...],
+) -> Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...]]: ...
 
 
 @typing.overload
 # pyre-fixme[43]: The implementation of `_global_perturb_func1` does not accept all
-#  possible arguments of overload defined on line `74`.
-def _global_perturb_func1(
-    inputs: Tuple[Tensor, ...]
-) -> Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...]]: ...
+#  possible arguments of overload defined on line `70`.
+def _global_perturb_func1(inputs: Tensor) -> Tuple[Tensor, Tensor]: ...
 
 
 # sensitivity-N, N = #input features
@@ -111,6 +116,7 @@ def _global_perturb_func1(
     return (pert1, pert2), (torch.zeros(input1.shape), torch.zeros(input2.shape))
 
 
+# pyrefly: ignore [invalid-inheritance]
 class Test(BaseTest):
     def test_basic_infidelity_single(self) -> None:
         input1 = torch.tensor([3.0])
@@ -209,7 +215,8 @@ class Test(BaseTest):
 
         self.infidelity_assert(
             model,
-            dl.attribute(input, target=torch.tensor([1] * 20)) / input,
+            dl.attribute(input, target=torch.tensor([1] * 20))  # type: ignore[has-type]
+            / input,
             input,
             torch.zeros(20),
             target=torch.tensor([1] * 20),
@@ -266,7 +273,7 @@ class Test(BaseTest):
         def perturbed_func3(inputs: Tensor, baselines: Tensor) -> Tensor:
             return baselines
 
-        attr, delta = ig.attribute(
+        attr, delta = ig.attribute(  # type: ignore[has-type]
             input,
             target=targets,
             additional_forward_args=additional_forward_args,
@@ -311,7 +318,7 @@ class Test(BaseTest):
 
         model = BasicModel2()
         ig = IntegratedGradients(model)
-        attrs = ig.attribute(inputs)
+        attrs = ig.attribute(inputs)  # type: ignore[has-type]
         scaled_attrs = tuple(attr * 100 for attr in attrs)
 
         infid = self.infidelity_assert(model, attrs, inputs, expected, normalize=True)
@@ -424,12 +431,16 @@ class Test(BaseTest):
             attrs = cast(
                 TensorOrTupleOfTensorsGeneric,
                 tuple(
-                    attr / input for input, attr in zip(inputs, ig.attribute(inputs))
+                    attr / input
+                    for input, attr in zip(
+                        inputs, ig.attribute(inputs)  # type: ignore[has-type]
+                    )
                 ),
             )
         else:
-            attrs = ig.attribute(inputs)
+            attrs = ig.attribute(inputs)  # type: ignore[has-type]
 
+        # pyrefly: ignore [bad-specialization]
         return self.infidelity_assert(
             model,
             attrs,
@@ -447,8 +458,6 @@ class Test(BaseTest):
         model: Module,
         inputs: TensorOrTupleOfTensorsGeneric,
         expected: Tensor,
-        # pyre-fixme[2]: Parameter `additional_args` has type `None`
-        # but type `Any` is specified.
         additional_args: Optional[Any] = None,
         target: Optional[TargetType] = None,
         n_perturb_samples: Optional[int] = 10,
@@ -480,8 +489,6 @@ class Test(BaseTest):
         attributions: TensorOrTupleOfTensorsGeneric,
         inputs: TensorOrTupleOfTensorsGeneric,
         expected: Tensor,
-        # pyre-fixme[2]: Parameter `additional_args` has type `None`
-        # but type `Any` is specified.
         additional_args: Optional[Any] = None,
         baselines: Optional[BaselineType] = None,
         n_perturb_samples: Optional[int] = 10,

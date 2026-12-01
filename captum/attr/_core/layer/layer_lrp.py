@@ -1,9 +1,26 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 import typing
-from typing import Any, cast, List, Tuple, Union
+from typing import (
+    Any,
+    cast,
+    Dict,
+    Generic,
+    List,
+    Literal,
+    Optional,
+    Tuple,
+    TypeVar,
+    Union,
+)
 
+import torch
 from captum._utils.common import (
     _format_tensor_into_tuples,
     _reduce_list,
@@ -15,18 +32,22 @@ from captum._utils.gradient import (
     undo_gradient_requirements,
 )
 from captum._utils.typing import (
-    Literal,
-    ModuleOrModuleList,
+    LayerAttributionOutput,
+    LayerOrLayers,
     TargetType,
     TensorOrTupleOfTensorsGeneric,
 )
 from captum.attr._core.lrp import LRP
 from captum.attr._utils.attribution import LayerAttribution
+from captum.attr._utils.lrp_rules import PropagationRule
 from torch import Tensor
 from torch.nn import Module
+from torch.utils.hooks import RemovableHandle
+
+T = TypeVar("T")
 
 
-class LayerLRP(LRP, LayerAttribution):
+class LayerLRP(LRP, LayerAttribution, Generic[LayerOrLayers]):
     r"""
     Layer-wise relevance propagation is based on a backward propagation
     mechanism applied sequentially to all layers of the model. Here, the
@@ -40,7 +61,28 @@ class LayerLRP(LRP, LayerAttribution):
     Ancona et al. [https://openreview.net/forum?id=Sy21R9JAW].
     """
 
-    def __init__(self, model: Module, layer: ModuleOrModuleList) -> None:
+    # pyrefly: ignore [bad-override-mutable-attribute]
+    device_ids: List[int]
+    verbose: bool
+    layers: List[Module]
+    attribute_to_layer_input: bool = False
+    backward_handles: List[RemovableHandle]
+    forward_handles: List[RemovableHandle]
+
+    @typing.overload
+    def __init__(
+        self: "LayerLRP[Module]", model: Module, layer: Module | Tensor
+    ) -> None: ...
+
+    @typing.overload
+    def __init__(
+        self: "LayerLRP[list[Module]]", model: Module, layer: list[Any]
+    ) -> None: ...
+
+    @typing.overload
+    def __init__(self: "LayerLRP[None]", model: Module, layer: None) -> None: ...
+
+    def __init__(self, model: Module, layer: Any) -> None:
         """
         Args:
 
@@ -60,50 +102,88 @@ class LayerLRP(LRP, LayerAttribution):
         LayerAttribution.__init__(self, model, layer)
         LRP.__init__(self, model)
         if hasattr(self.model, "device_ids"):
-            # pyre-fixme[4]: Attribute must be annotated.
             self.device_ids = cast(List[int], self.model.device_ids)
 
     @typing.overload  # type: ignore
-    # pyre-fixme[43]: The implementation of `attribute` does not accept all possible
-    #  arguments of overload defined on line `66`.
+    # pyrefly: ignore [inconsistent-overload]
     def attribute(
-        self,
+        self: "LayerLRP[Module]",
         inputs: TensorOrTupleOfTensorsGeneric,
         target: TargetType = None,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
-        additional_forward_args: Any = None,
-        # pyre-fixme[9]: return_convergence_delta has type `Literal[]`; used as `bool`.
-        # pyre-fixme[31]: Expression `Literal[False]` is not a valid type.
-        # pyre-fixme[24]: Non-generic type `typing.Literal` cannot take parameters.
-        return_convergence_delta: Literal[False] = False,
-        attribute_to_layer_input: bool = False,
-        verbose: bool = False,
-    ) -> Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]]: ...
-
-    @typing.overload
-    # pyre-fixme[43]: The implementation of `attribute` does not accept all possible
-    #  arguments of overload defined on line `77`.
-    def attribute(
-        self,
-        inputs: TensorOrTupleOfTensorsGeneric,
-        target: TargetType = None,
-        additional_forward_args: Any = None,
+        additional_forward_args: object | None = None,
         *,
-        # pyre-fixme[31]: Expression `Literal[True]` is not a valid type.
-        # pyre-fixme[24]: Non-generic type `typing.Literal` cannot take parameters.
         return_convergence_delta: Literal[True],
         attribute_to_layer_input: bool = False,
         verbose: bool = False,
-    ) -> Tuple[
-        Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]],
-        Union[Tensor, List[Tensor]],
-    ]: ...
+    ) -> tuple[LayerAttributionOutput, Tensor]: ...
+
+    @typing.overload
+    # pyrefly: ignore [inconsistent-overload]
+    def attribute(
+        self: "LayerLRP[Module]",
+        inputs: TensorOrTupleOfTensorsGeneric,
+        target: TargetType = None,
+        additional_forward_args: object | None = None,
+        return_convergence_delta: Literal[False] = False,
+        attribute_to_layer_input: bool = False,
+        verbose: bool = False,
+    ) -> LayerAttributionOutput: ...
+
+    @typing.overload
+    # pyrefly: ignore [inconsistent-overload]
+    def attribute(
+        self: "LayerLRP[list[Module]]",
+        inputs: TensorOrTupleOfTensorsGeneric,
+        target: TargetType = None,
+        additional_forward_args: object | None = None,
+        *,
+        return_convergence_delta: Literal[True],
+        attribute_to_layer_input: bool = False,
+        verbose: bool = False,
+    ) -> tuple[list[LayerAttributionOutput], list[Tensor]]: ...
+
+    @typing.overload
+    # pyrefly: ignore [inconsistent-overload]
+    def attribute(
+        self: "LayerLRP[list[Module]]",
+        inputs: TensorOrTupleOfTensorsGeneric,
+        target: TargetType = None,
+        additional_forward_args: object | None = None,
+        return_convergence_delta: Literal[False] = False,
+        attribute_to_layer_input: bool = False,
+        verbose: bool = False,
+    ) -> list[LayerAttributionOutput]: ...
+
+    @typing.overload
+    # pyrefly: ignore [inconsistent-overload]
+    def attribute(
+        self,
+        inputs: TensorOrTupleOfTensorsGeneric,
+        target: TargetType = None,
+        additional_forward_args: Optional[object] = None,
+        *,
+        return_convergence_delta: Literal[True],
+        attribute_to_layer_input: bool = False,
+        verbose: bool = False,
+    ) -> tuple[LayerAttributionOutput, Tensor | list[Tensor]]: ...
+
+    @typing.overload
+    # pyrefly: ignore [inconsistent-overload]
+    def attribute(
+        self,
+        inputs: TensorOrTupleOfTensorsGeneric,
+        target: TargetType = None,
+        additional_forward_args: Optional[object] = None,
+        return_convergence_delta: Literal[False] = False,
+        attribute_to_layer_input: bool = False,
+        verbose: bool = False,
+    ) -> LayerAttributionOutput: ...
 
     def attribute(
         self,
         inputs: TensorOrTupleOfTensorsGeneric,
         target: TargetType = None,
-        additional_forward_args: Any = None,
+        additional_forward_args: Optional[object] = None,
         return_convergence_delta: bool = False,
         attribute_to_layer_input: bool = False,
         verbose: bool = False,
@@ -219,48 +299,34 @@ class LayerLRP(LRP, LayerAttribution):
                 >>> attribution = layer_lrp.attribute(input, target=5)
 
         """
-        # pyre-fixme[16]: `LayerLRP` has no attribute `verbose`.
         self.verbose = verbose
-        # pyre-fixme[16]: `LayerLRP` has no attribute `_original_state_dict`.
         self._original_state_dict = self.model.state_dict()
-        # pyre-fixme[16]: `LayerLRP` has no attribute `layers`.
         self.layers = []
         self._get_layers(self.model)
         self._check_and_attach_rules()
-        # pyre-fixme[16]: `LayerLRP` has no attribute `attribute_to_layer_input`.
         self.attribute_to_layer_input = attribute_to_layer_input
-        # pyre-fixme[16]: `LayerLRP` has no attribute `backward_handles`.
         self.backward_handles = []
-        # pyre-fixme[16]: `LayerLRP` has no attribute `forward_handles`.
         self.forward_handles = []
 
-        # pyre-fixme[9]: inputs has type `TensorOrTupleOfTensorsGeneric`; used as
-        #  `Tuple[Tensor, ...]`.
-        inputs = _format_tensor_into_tuples(inputs)
-        # pyre-fixme[6]: For 1st argument expected `Tuple[Tensor, ...]` but got
-        #  `TensorOrTupleOfTensorsGeneric`.
-        gradient_mask = apply_gradient_requirements(inputs)
+        inputs_tuple = _format_tensor_into_tuples(inputs)
+        gradient_mask = apply_gradient_requirements(inputs_tuple)
 
         try:
             # 1. Forward pass
             output = self._compute_output_and_change_weights(
-                # pyre-fixme[6]: For 1st argument expected `Tuple[Tensor, ...]` but
-                #  got `TensorOrTupleOfTensorsGeneric`.
-                inputs,
+                inputs_tuple,
                 target,
                 additional_forward_args,
             )
             self._register_forward_hooks()
             # 2. Forward pass + backward pass
             _ = compute_gradients(
-                self._forward_fn_wrapper, inputs, target, additional_forward_args
+                self._forward_fn_wrapper, inputs_tuple, target, additional_forward_args
             )
             relevances = self._get_output_relevance(output)
         finally:
             self._restore_model()
-        # pyre-fixme[6]: For 1st argument expected `Tuple[Tensor, ...]` but got
-        #  `TensorOrTupleOfTensorsGeneric`.
-        undo_gradient_requirements(inputs, gradient_mask)
+        undo_gradient_requirements(inputs_tuple, gradient_mask)
 
         if return_convergence_delta:
             delta: Union[Tensor, List[Tensor]]
@@ -268,7 +334,10 @@ class LayerLRP(LRP, LayerAttribution):
                 delta = []
                 for relevance_layer in relevances:
                     delta.append(
-                        self.compute_convergence_delta(relevance_layer, output)
+                        self.compute_convergence_delta(
+                            cast(Union[Tensor, Tuple[Tensor, ...]], relevance_layer),
+                            output,
+                        )
                     )
             else:
                 delta = self.compute_convergence_delta(
@@ -278,33 +347,35 @@ class LayerLRP(LRP, LayerAttribution):
         else:
             return relevances  # type: ignore
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def _get_single_output_relevance(self, layer, output):
-        # pyre-fixme[16]: `LayerLRP` has no attribute `attribute_to_layer_input`.
+    def _get_single_output_relevance(
+        self, layer: Module, output: Tensor
+    ) -> Union[Tensor, Tuple[Tensor, ...]]:
         if self.attribute_to_layer_input:
-            normalized_relevances = layer.rule.relevance_input
+            normalized_relevances = cast(
+                Dict[torch.device, Tensor],
+                cast(PropagationRule, layer.rule).relevance_input,
+            )
         else:
-            normalized_relevances = layer.rule.relevance_output
+            normalized_relevances = cast(PropagationRule, layer.rule).relevance_output
         key_list = _sort_key_list(list(normalized_relevances.keys()), self.device_ids)
-        normalized_relevances = _reduce_list(
+        normalized_relevances_reduced = _reduce_list(
             [normalized_relevances[device_id] for device_id in key_list]
         )
 
-        if isinstance(normalized_relevances, tuple):
+        if isinstance(normalized_relevances_reduced, tuple):
             return tuple(
                 normalized_relevance
                 * output.reshape((-1,) + (1,) * (normalized_relevance.dim() - 1))
-                for normalized_relevance in normalized_relevances
+                for normalized_relevance in normalized_relevances_reduced
             )
         else:
-            return normalized_relevances * output.reshape(
-                (-1,) + (1,) * (normalized_relevances.dim() - 1)
+            return normalized_relevances_reduced * output.reshape(
+                (-1,) + (1,) * (normalized_relevances_reduced.dim() - 1)
             )
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def _get_output_relevance(self, output):
+    def _get_output_relevance(
+        self, output: Tensor
+    ) -> Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]]:
         if isinstance(self.layer, list):
             relevances = []
             for layer in self.layer:
@@ -314,11 +385,9 @@ class LayerLRP(LRP, LayerAttribution):
             return self._get_single_output_relevance(self.layer, output)
 
     @staticmethod
-    # pyre-fixme[3]: Return annotation cannot contain `Any`.
     def _convert_list_to_tuple(
-        # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
-        relevances: Union[List[Any], Tuple[Any, ...]]
-    ) -> Tuple[Any, ...]:
+        relevances: Union[List[T], Tuple[T, ...]],
+    ) -> Tuple[T, ...]:
         if isinstance(relevances, list):
             return tuple(relevances)
         else:

@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 import warnings
 from functools import partial
-from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Dict, List, Optional, Tuple, Union
 
 import captum._utils.common as common
 import torch
@@ -68,7 +73,7 @@ class SimilarityInfluence(DataInfluence):
         self,
         module: Module,
         layers: Union[str, List[str]],
-        influence_src_dataset: Dataset,
+        influence_src_dataset: Dataset[Any],
         activation_dir: str,
         model_id: str = "",
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
@@ -123,21 +128,25 @@ class SimilarityInfluence(DataInfluence):
                     For example, `similarity_metric(av_test, av_src)` should return a
                     tensor of shape (3, 16).
 
+            similarity_direction (str): Specifies the direction for selecting
+                    top-k similar examples. If set to "max", the examples with
+                    highest similarity scores are selected (most similar). If
+                    set to "min", the examples with lowest similarity scores
+                    are selected (least similar / most distant).
+                    Default: "max"
             batch_size (int): Batch size for iterating through `influence_src_dataset`.
             **kwargs: Additional key-value arguments that are necessary for specific
                     implementation of `DataInfluence` abstract class.
         """
         self.module = module
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.layers = [layers] if isinstance(layers, str) else layers
+        self.layers: List[str] = [layers] if isinstance(layers, str) else layers
         self.influence_src_dataset = influence_src_dataset
         self.activation_dir = activation_dir
         self.model_id = model_id
         self.batch_size = batch_size
 
         if similarity_direction == "max" or similarity_direction == "min":
-            # pyre-fixme[4]: Attribute must be annotated.
-            self.similarity_direction = similarity_direction
+            self.similarity_direction: str = similarity_direction
         else:
             raise ValueError(
                 f"{similarity_direction} is not a valid value. "
@@ -146,16 +155,14 @@ class SimilarityInfluence(DataInfluence):
 
         if similarity_metric is cosine_similarity:
             if "replace_nan" in kwargs:
-                # pyre-fixme[4]: Attribute must be annotated.
-                self.replace_nan = kwargs["replace_nan"]
+                self.replace_nan: int = kwargs["replace_nan"]
             else:
                 self.replace_nan = -2 if self.similarity_direction == "max" else 2
             similarity_metric = partial(cosine_similarity, replace_nan=self.replace_nan)
 
         self.similarity_metric = similarity_metric
 
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.influence_src_dataloader = DataLoader(
+        self.influence_src_dataloader: DataLoader[Any] = DataLoader(
             influence_src_dataset, batch_size, shuffle=False
         )
 
@@ -163,13 +170,10 @@ class SimilarityInfluence(DataInfluence):
         self,
         inputs: Union[Tensor, Tuple[Tensor, ...]],
         top_k: int = 1,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
         additional_forward_args: Optional[Any] = None,
         load_src_from_disk: bool = True,
         **kwargs: Any,
-        # pyre-fixme[24]: Generic type `dict` expects 2 type parameters, use
-        #  `typing.Dict[<key type>, <value type>]` to avoid runtime subscripting errors.
-    ) -> Dict:
+    ) -> dict[str, Any]:
         r"""
         Args:
             inputs (Tensor or tuple[Tensor, ...]): Batch of examples for which
@@ -250,7 +254,7 @@ class SimilarityInfluence(DataInfluence):
             topk_val, topk_idx = torch.Tensor(), torch.Tensor().long()
             zero_acts = torch.Tensor().long()
 
-            av_inputs = test_activations[i]
+            av_inputs = cast(Tensor, test_activations[i])
             src_loader = DataLoader(layer_AVDataset)
             for j, av_src in enumerate(src_loader):
                 av_src = av_src.squeeze(0)
@@ -297,7 +301,11 @@ class SimilarityInfluence(DataInfluence):
                     "returned as a tensor with [inputs_idx, src_dataset_idx] pairs "
                     "which may have corrupted similarity scores."
                 )
-                warnings.warn(zero_warning, RuntimeWarning)
+                warnings.warn(
+                    zero_warning,
+                    RuntimeWarning,
+                    stacklevel=1,
+                )
                 key = "-".join(["zero_acts", layer])
                 influences[key] = zero_acts
 

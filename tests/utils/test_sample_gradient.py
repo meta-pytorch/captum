@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 from typing import Callable, List, Tuple
@@ -11,9 +16,9 @@ from captum._utils.sample_gradient import (
     SampleGradientWrapper,
     SUPPORTED_MODULES,
 )
-from tests.helpers import BaseTest
-from tests.helpers.basic import assertTensorAlmostEqual
-from tests.helpers.basic_models import (
+from captum.testing.helpers import BaseTest
+from captum.testing.helpers.basic import assertTensorAlmostEqual
+from captum.testing.helpers.basic_models import (
     BasicModel_ConvNet_One_Conv,
     BasicModel_ConvNetWithPaddingDilation,
     BasicModel_MultiLayer,
@@ -22,6 +27,7 @@ from torch import Tensor
 from torch.nn import Module
 
 
+# pyrefly: ignore [invalid-inheritance]
 class Test(BaseTest):
     def test_sample_grads_linear_sum(self) -> None:
         model = BasicModel_MultiLayer(multi_input_module=True)
@@ -85,6 +91,7 @@ class Test(BaseTest):
                     )
                     assertTensorAlmostEqual(
                         self,
+                        # pyrefly: ignore [missing-attribute]
                         layer.bias.grad,
                         layer.bias.sample_grad[i],  # type: ignore
                         mode="max",
@@ -100,8 +107,6 @@ class Test(BaseTest):
 
         # possible candidates for `layer_modules`, which are the modules whose
         # parameters we want to compute sample grads for
-        # pyre-fixme[9]: layer_moduless has type `List[List[Module]]`; used as
-        #  `List[Union[List[Union[Conv2d, Linear]], List[Conv2d], List[Linear]]]`.
         layer_moduless: List[List[Module]] = [
             [model.conv1],
             [model.fc1],

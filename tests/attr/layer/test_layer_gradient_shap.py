@@ -1,30 +1,34 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 import unittest
 from typing import Any, Callable, List, Optional, Tuple, Union
 
 import torch
-
 from captum._utils.typing import TargetType, TensorOrTupleOfTensorsGeneric
 from captum.attr._core.gradient_shap import GradientShap
 from captum.attr._core.layer.layer_gradient_shap import (
     LayerGradientShap,
     LayerInputBaselineXGradient,
 )
-from packaging import version
-from tests.attr.helpers.attribution_delta_util import assert_attribution_delta
-from tests.helpers.basic import (
+from captum.testing.attr.helpers.attribution_delta_util import assert_attribution_delta
+from captum.testing.helpers.basic import (
     assertTensorAlmostEqual,
     assertTensorTuplesAlmostEqual,
     BaseTest,
 )
-from tests.helpers.basic_models import (
+from captum.testing.helpers.basic_models import (
     BasicModel_MultiLayer,
     BasicModel_MultiLayer_MultiInput,
 )
-from tests.helpers.classification_models import SoftmaxModel
+from captum.testing.helpers.classification_models import SoftmaxModel
+from packaging import version
 from torch import Tensor
 from torch.nn import Module
 
@@ -47,7 +51,7 @@ class Test(BaseTest):
         inputs = torch.tensor([[1.0, -20.0, 10.0]])
         baselines = torch.zeros(3, 3)
         lgs = LayerGradientShap(model, model.linear2, multiply_by_inputs=False)
-        attrs = lgs.attribute(
+        attrs = lgs.attribute(  # type: ignore[has-type]
             inputs,
             baselines,
             target=0,
@@ -182,12 +186,10 @@ class Test(BaseTest):
         expected_delta: Optional[Tensor] = None,
         n_samples: int = 5,
         attribute_to_layer_input: bool = False,
-        # pyre-fixme[2]: Parameter `add_args` has type `None`
-        # but type `Any` is specified.
         add_args: Any = None,
     ) -> None:
         lgs = LayerGradientShap(model, layer)
-        attrs, delta = lgs.attribute(
+        attrs, delta = lgs.attribute(  # type: ignore[has-type]
             inputs,
             baselines,
             target=target,

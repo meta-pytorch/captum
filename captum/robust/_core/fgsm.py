@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 from typing import Any, Callable, Optional, Tuple, Union
 
@@ -75,20 +80,18 @@ class FGSM(Perturbation):
         super().__init__()
         self.forward_func = forward_func
         self.loss_func = loss_func
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.bound = lambda x: torch.clamp(x, min=lower_bound, max=upper_bound)
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.zero_thresh = 10**-6
+        self.bound: Callable[[Tensor], Tensor] = lambda x: torch.clamp(
+            x, min=lower_bound, max=upper_bound
+        )
+        self.zero_thresh: float = 10**-6
 
-    @log_usage()
+    @log_usage(part_of_slo=False)
     def perturb(
         self,
         inputs: TensorOrTupleOfTensorsGeneric,
         epsilon: float,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
         target: Any,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
-        additional_forward_args: Any = None,
+        additional_forward_args: Optional[object] = None,
         targeted: bool = False,
         mask: Optional[TensorOrTupleOfTensorsGeneric] = None,
     ) -> TensorOrTupleOfTensorsGeneric:
@@ -157,8 +160,6 @@ class FGSM(Perturbation):
                         is returned. If a tuple is provided for inputs, a tuple of
                         corresponding sized tensors is returned.
         """
-        # pyre-fixme[6]: For 1st argument expected `Tensor` but got
-        #  `TensorOrTupleOfTensorsGeneric`.
         is_inputs_tuple = _is_tuple(inputs)
         # pyre-fixme[35]: Target cannot be annotated.
         inputs: Tuple[Tensor, ...] = _format_tensor_into_tuples(inputs)

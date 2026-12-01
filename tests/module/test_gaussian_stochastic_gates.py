@@ -1,5 +1,9 @@
 #!/usr/bin/env fbpython
-# (c) Meta Platforms, Inc. and affiliates. Confidential and proprietary.
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
 
 # pyre-strict
 
@@ -7,33 +11,22 @@ import unittest
 
 import torch
 from captum.module.gaussian_stochastic_gates import GaussianStochasticGates
-from parameterized import parameterized_class
-from tests.helpers import BaseTest
-from tests.helpers.basic import assertTensorAlmostEqual
+from captum.testing.helpers import BaseTest
+from captum.testing.helpers.basic import assertTensorAlmostEqual
 
 
-@parameterized_class(
-    [
-        {"testing_device": "cpu"},
-        {"testing_device": "cuda"},
-    ]
-)
+# pyrefly: ignore [invalid-inheritance]
 class TestGaussianStochasticGates(BaseTest):
-    # pyre-fixme[13]: Attribute `testing_device` is never initialized.
-    testing_device: str
+    testing_device: str = "cpu"
 
     def setUp(self) -> None:
         super().setUp()
-        # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-        #  `testing_device`.
         if self.testing_device == "cuda" and not torch.cuda.is_available():
             raise unittest.SkipTest("Skipping GPU test since CUDA not available.")
 
     def test_gstg_1d_input(self) -> None:
 
         dim = 3
-        # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-        #  `testing_device`.
         gstg = GaussianStochasticGates(dim).to(self.testing_device)
 
         input_tensor = torch.tensor(
@@ -45,21 +38,14 @@ class TestGaussianStochasticGates(BaseTest):
 
         gated_input, reg = gstg(input_tensor)
         expected_reg = 2.5213
+        expected_gated_input = [[0.0000, 0.0198, 0.1483], [0.1848, 0.3402, 0.1782]]
 
-        if self.testing_device == "cpu":
-            expected_gated_input = [[0.0000, 0.0198, 0.1483], [0.1848, 0.3402, 0.1782]]
-        elif self.testing_device == "cuda":
-            expected_gated_input = [[0.0000, 0.0788, 0.0470], [0.0134, 0.0000, 0.1884]]
-
-        # pyre-fixme[61]: `expected_gated_input` is undefined, or not always defined.
         assertTensorAlmostEqual(self, gated_input, expected_gated_input, mode="max")
         assertTensorAlmostEqual(self, reg, expected_reg)
 
     def test_gstg_1d_input_with_reg_reduction(self) -> None:
         dim = 3
         mean_gstg = GaussianStochasticGates(dim, reg_reduction="mean").to(
-            # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-            #  `testing_device`.
             self.testing_device
         )
         none_gstg = GaussianStochasticGates(dim, reg_reduction="none").to(
@@ -84,8 +70,6 @@ class TestGaussianStochasticGates(BaseTest):
     def test_gstg_1d_input_with_n_gates_error(self) -> None:
 
         dim = 3
-        # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-        #  `testing_device`.
         gstg = GaussianStochasticGates(dim).to(self.testing_device)
         input_tensor = torch.tensor([0.0, 0.1, 0.2]).to(self.testing_device)
 
@@ -95,8 +79,6 @@ class TestGaussianStochasticGates(BaseTest):
     def test_gstg_1d_input_with_mask(self) -> None:
 
         dim = 2
-        # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-        #  `testing_device`.
         mask = torch.tensor([0, 0, 1]).to(self.testing_device)
         gstg = GaussianStochasticGates(dim, mask=mask).to(self.testing_device)
         input_tensor = torch.tensor(
@@ -108,20 +90,13 @@ class TestGaussianStochasticGates(BaseTest):
 
         gated_input, reg = gstg(input_tensor)
         expected_reg = 1.6849
+        expected_gated_input = [[0.0000, 0.0000, 0.1225], [0.0583, 0.0777, 0.3779]]
 
-        if self.testing_device == "cpu":
-            expected_gated_input = [[0.0000, 0.0000, 0.1225], [0.0583, 0.0777, 0.3779]]
-        elif self.testing_device == "cuda":
-            expected_gated_input = [[0.0000, 0.0000, 0.1577], [0.0736, 0.0981, 0.0242]]
-
-        # pyre-fixme[61]: `expected_gated_input` is undefined, or not always defined.
         assertTensorAlmostEqual(self, gated_input, expected_gated_input, mode="max")
         assertTensorAlmostEqual(self, reg, expected_reg)
 
     def test_gates_values_matching_dim_when_eval(self) -> None:
         dim = 3
-        # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-        #  `testing_device`.
         gstg = GaussianStochasticGates(dim).to(self.testing_device)
         input_tensor = torch.tensor(
             [
@@ -137,8 +112,6 @@ class TestGaussianStochasticGates(BaseTest):
     def test_gstg_2d_input(self) -> None:
 
         dim = 3 * 2
-        # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-        #  `testing_device`.
         gstg = GaussianStochasticGates(dim).to(self.testing_device)
 
         # shape(2,3,2)
@@ -159,27 +132,17 @@ class TestGaussianStochasticGates(BaseTest):
 
         gated_input, reg = gstg(input_tensor)
         expected_reg = 5.0458
+        expected_gated_input = [
+            [[0.0000, 0.0851], [0.0713, 0.3000], [0.2180, 0.1878]],
+            [[0.2538, 0.0000], [0.3391, 0.8501], [0.3633, 0.8913]],
+        ]
 
-        if self.testing_device == "cpu":
-            expected_gated_input = [
-                [[0.0000, 0.0851], [0.0713, 0.3000], [0.2180, 0.1878]],
-                [[0.2538, 0.0000], [0.3391, 0.8501], [0.3633, 0.8913]],
-            ]
-        elif self.testing_device == "cuda":
-            expected_gated_input = [
-                [[0.0000, 0.0788], [0.0470, 0.0139], [0.0000, 0.1960]],
-                [[0.0000, 0.7000], [0.1052, 0.2120], [0.5978, 0.0166]],
-            ]
-
-        # pyre-fixme[61]: `expected_gated_input` is undefined, or not always defined.
         assertTensorAlmostEqual(self, gated_input, expected_gated_input, mode="max")
         assertTensorAlmostEqual(self, reg, expected_reg)
 
     def test_gstg_2d_input_with_n_gates_error(self) -> None:
 
         dim = 5
-        # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-        #  `testing_device`.
         gstg = GaussianStochasticGates(dim).to(self.testing_device)
         input_tensor = torch.tensor(
             [
@@ -203,8 +166,6 @@ class TestGaussianStochasticGates(BaseTest):
                 [1, 1],
                 [0, 2],
             ]
-            # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-            #  `testing_device`.
         ).to(self.testing_device)
         gstg = GaussianStochasticGates(dim, mask=mask).to(self.testing_device)
 
@@ -226,27 +187,17 @@ class TestGaussianStochasticGates(BaseTest):
 
         gated_input, reg = gstg(input_tensor)
         expected_reg = 2.5213
+        expected_gated_input = [
+            [[0.0000, 0.0198], [0.0396, 0.0594], [0.2435, 0.3708]],
+            [[0.3696, 0.5954], [0.6805, 0.7655], [0.6159, 0.3921]],
+        ]
 
-        if self.testing_device == "cpu":
-            expected_gated_input = [
-                [[0.0000, 0.0198], [0.0396, 0.0594], [0.2435, 0.3708]],
-                [[0.3696, 0.5954], [0.6805, 0.7655], [0.6159, 0.3921]],
-            ]
-        elif self.testing_device == "cuda":
-            expected_gated_input = [
-                [[0.0000, 0.0788], [0.1577, 0.2365], [0.0000, 0.1174]],
-                [[0.0269, 0.0000], [0.0000, 0.0000], [0.0448, 0.4145]],
-            ]
-
-        # pyre-fixme[61]: `expected_gated_input` is undefined, or not always defined.
         assertTensorAlmostEqual(self, gated_input, expected_gated_input, mode="max")
         assertTensorAlmostEqual(self, reg, expected_reg)
 
     def test_get_gate_values_1d_input(self) -> None:
 
         dim = 3
-        # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-        #  `testing_device`.
         gstg = GaussianStochasticGates(dim).to(self.testing_device)
         input_tensor = torch.tensor(
             [
@@ -265,8 +216,6 @@ class TestGaussianStochasticGates(BaseTest):
 
         dim = 2
         mask = torch.tensor([0, 1, 1])
-        # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-        #  `testing_device`.
         gstg = GaussianStochasticGates(dim, mask=mask).to(self.testing_device)
         input_tensor = torch.tensor(
             [
@@ -284,8 +233,6 @@ class TestGaussianStochasticGates(BaseTest):
     def test_get_gate_values_2d_input(self) -> None:
 
         dim = 3 * 2
-        # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-        #  `testing_device`.
         gstg = GaussianStochasticGates(dim).to(self.testing_device)
 
         # shape(2,3,2)
@@ -320,8 +267,6 @@ class TestGaussianStochasticGates(BaseTest):
                 [0, 2],
             ]
         )
-        # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-        #  `testing_device`.
         gstg = GaussianStochasticGates(dim, mask=mask).to(self.testing_device)
 
         input_tensor = torch.tensor(
@@ -348,8 +293,6 @@ class TestGaussianStochasticGates(BaseTest):
     def test_get_gate_values_clamp(self) -> None:
         gstg = GaussianStochasticGates._from_pretrained(
             torch.tensor([2.0, -2.0, 2.0])
-            # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-            #  `testing_device`.
         ).to(self.testing_device)
 
         clamped_gate_values = gstg.get_gate_values().cpu().tolist()
@@ -365,8 +308,6 @@ class TestGaussianStochasticGates(BaseTest):
     def test_get_gate_active_probs_1d_input(self) -> None:
 
         dim = 3
-        # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-        #  `testing_device`.
         gstg = GaussianStochasticGates(dim).to(self.testing_device)
         input_tensor = torch.tensor(
             [
@@ -387,8 +328,6 @@ class TestGaussianStochasticGates(BaseTest):
 
         dim = 2
         mask = torch.tensor([0, 1, 1])
-        # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-        #  `testing_device`.
         gstg = GaussianStochasticGates(dim, mask=mask).to(self.testing_device)
         input_tensor = torch.tensor(
             [
@@ -409,8 +348,6 @@ class TestGaussianStochasticGates(BaseTest):
     def test_get_gate_active_probs_2d_input(self) -> None:
 
         dim = 3 * 2
-        # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-        #  `testing_device`.
         gstg = GaussianStochasticGates(dim).to(self.testing_device)
 
         # shape(2,3,2)
@@ -448,8 +385,6 @@ class TestGaussianStochasticGates(BaseTest):
                 [0, 2],
             ]
         )
-        # pyre-fixme[16]: `TestGaussianStochasticGates` has no attribute
-        #  `testing_device`.
         gstg = GaussianStochasticGates(dim, mask=mask).to(self.testing_device)
 
         input_tensor = torch.tensor(

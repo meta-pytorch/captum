@@ -1,17 +1,32 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 import threading
 import warnings
 from collections import defaultdict
-from typing import Any, Callable, cast, Dict, Iterator, List, Optional, Tuple, Union
+from typing import (
+    Any,
+    Callable,
+    cast,
+    Dict,
+    Iterable,
+    Iterator,
+    List,
+    Optional,
+    Tuple,
+    Union,
+)
 
 import torch
 from captum._utils.common import _get_module_from_name, _sort_key_list
 from captum._utils.gradient import _gather_distributed_tensors
 from captum._utils.progress import NullProgress, progress
-
 from captum.influence._core.tracincp import (
     _influence_route_to_helpers,
     KMostInfluentialResults,
@@ -85,9 +100,9 @@ class TracInCPFast(TracInCPBase):
         self,
         model: Module,
         final_fc_layer: Union[Module, str],
-        train_dataset: Union[Dataset, DataLoader],
+        train_dataset: Union[Dataset[Any], DataLoader[Any]],
         # pyre-fixme[24]: Generic type `Iterator` expects 1 type parameter.
-        checkpoints: Union[str, List[str], Iterator],
+        checkpoints: Union[str, List[str], Iterator[str]],
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         checkpoints_load_func: Callable = _load_flexible_state_dict,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
@@ -189,18 +204,16 @@ class TracInCPFast(TracInCPBase):
         self.vectorize = vectorize
 
         # TODO: restore prior state
-        self.final_fc_layer = final_fc_layer  # type: ignore
+        self.final_fc_layer = cast(Module, final_fc_layer)
         for param in self.final_fc_layer.parameters():
             param.requires_grad = True
 
         assert loss_fn is not None, "loss function must not be none"
 
         # check `loss_fn`
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.reduction_type = _check_loss_fn(self, loss_fn, "loss_fn")
+        self.reduction_type: str = _check_loss_fn(self, loss_fn, "loss_fn")
         # check `test_loss_fn` if it was provided
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.test_reduction_type = (
+        self.test_reduction_type: str = (
             self.reduction_type
             if test_loss_fn is None
             else _check_loss_fn(self, test_loss_fn, "test_loss_fn")
@@ -212,8 +225,7 @@ class TracInCPFast(TracInCPBase):
         return self._final_fc_layer
 
     @final_fc_layer.setter
-    # pyre-fixme[3]: Return type must be annotated.
-    def final_fc_layer(self, layer: Union[Module, str]):
+    def final_fc_layer(self, layer: Union[Module, str]) -> None:
         if isinstance(layer, str):
             try:
                 self._final_fc_layer = _get_module_from_name(self.model, layer)
@@ -226,10 +238,9 @@ class TracInCPFast(TracInCPBase):
         else:
             self._final_fc_layer = layer
 
-    @log_usage()
+    @log_usage(part_of_slo=True)
     def influence(  # type: ignore[override]
         self,
-        # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
         inputs: Tuple[Any, ...],
         k: Optional[int] = None,
         proponents: bool = True,
@@ -320,9 +331,7 @@ class TracInCPFast(TracInCPBase):
     # pyre-fixme[3]: Return type must be annotated.
     def _influence_batch_tracincp_fast(
         self,
-        # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
         test_batch: Tuple[Any, ...],
-        # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
         train_batch: Tuple[Any, ...],
     ):
         """
@@ -378,7 +387,6 @@ class TracInCPFast(TracInCPBase):
 
     def _influence(  # type: ignore[override]
         self,
-        # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
         inputs: Tuple[Any, ...],
         show_progress: bool = False,
     ) -> Tensor:
@@ -419,10 +427,13 @@ class TracInCPFast(TracInCPBase):
         """
 
         train_dataloader = self.train_dataloader
+        train_dataloader_iterable: Union[
+            DataLoader[Any], Iterable[Tuple[object, ...]]
+        ] = train_dataloader
 
         if show_progress:
-            train_dataloader = progress(
-                train_dataloader,
+            train_dataloader_iterable = progress(
+                cast(Iterable[Tuple[object, ...]], train_dataloader),
                 desc=(
                     f"Using {self.get_name()} to compute "
                     "influence for training batches"
@@ -433,14 +444,13 @@ class TracInCPFast(TracInCPBase):
         return torch.cat(
             [
                 self._influence_batch_tracincp_fast(inputs, batch)
-                for batch in train_dataloader
+                for batch in train_dataloader_iterable
             ],
             dim=1,
         )
 
     def _get_k_most_influential(  # type: ignore[override]
         self,
-        # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
         inputs: Tuple[Any, ...],
         k: int = 5,
         proponents: bool = True,
@@ -512,8 +522,7 @@ class TracInCPFast(TracInCPBase):
 
     def _self_influence_by_checkpoints(
         self,
-        # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
-        inputs: Union[Tuple[Any, ...], DataLoader],
+        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
         show_progress: bool = False,
     ) -> Tensor:
         """
@@ -579,7 +588,8 @@ class TracInCPFast(TracInCPBase):
                     "Therefore, if showing the progress of the computation of self "
                     "influence scores, only the number of batches processed can be "
                     "displayed, and not the percentage completion of the computation, "
-                    "nor any time estimates."
+                    "nor any time estimates.",
+                    stacklevel=1,
                 )
 
         # pyre-fixme[53]: Captured variable `inputs_len` is not annotated.
@@ -663,11 +673,10 @@ class TracInCPFast(TracInCPBase):
                 checkpoints_progress.update()
             return batches_self_tracin_scores
 
-    @log_usage()
+    @log_usage(part_of_slo=True)
     def self_influence(
         self,
-        # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
-        inputs: Optional[Union[Tuple[Any, ...], DataLoader]] = None,
+        inputs: Optional[Union[Tuple[Any, ...], DataLoader[Any]]] = None,
         show_progress: bool = False,
         outer_loop_by_checkpoints: bool = False,
     ) -> Tensor:
@@ -743,7 +752,6 @@ class TracInCPFast(TracInCPBase):
 
 def _basic_computation_tracincp_fast(
     influence_instance: TracInCPFast,
-    # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
     inputs: Tuple[Any, ...],
     targets: Tensor,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
@@ -901,9 +909,9 @@ class TracInCPFastRandProj(TracInCPFast):
         self,
         model: Module,
         final_fc_layer: Module,
-        train_dataset: Union[Dataset, DataLoader],
+        train_dataset: Union[Dataset[Any], DataLoader[Any]],
         # pyre-fixme[24]: Generic type `Iterator` expects 1 type parameter.
-        checkpoints: Union[str, List[str], Iterator],
+        checkpoints: Union[str, List[str], Iterator[str]],
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         checkpoints_load_func: Callable = _load_flexible_state_dict,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
@@ -1040,24 +1048,24 @@ class TracInCPFastRandProj(TracInCPFast):
                 "each call to `influence` to compute influence scores or proponents "
                 "will be slower, but may avoid running out of memory."
             )
-            % "`TracInCPFast`"
+            % "`TracInCPFast`",
+            stacklevel=1,
         )
 
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.nearest_neighbors = (
+        self.nearest_neighbors: NearestNeighbors = (
             AnnoyNearestNeighbors() if nearest_neighbors is None else nearest_neighbors
         )
 
         self.projection_dim = projection_dim
 
         torch.manual_seed(seed)  # for reproducibility
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.projection_quantities = self._set_projections_tracincp_fast_rand_proj(
-            self.train_dataloader,
+        self.projection_quantities: Tuple[Tensor, Tensor] | None = (
+            self._set_projections_tracincp_fast_rand_proj(
+                self.train_dataloader,
+            )
         )
 
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.src_intermediate_quantities = (
+        self.src_intermediate_quantities: Tensor = (
             self._get_intermediate_quantities_tracincp_fast_rand_proj(
                 self.train_dataloader,
                 self.projection_quantities,
@@ -1070,7 +1078,6 @@ class TracInCPFastRandProj(TracInCPFast):
 
     def _influence(  # type: ignore[override]
         self,
-        # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
         inputs: Tuple[Any, ...],
     ) -> Tensor:
         r"""
@@ -1107,7 +1114,6 @@ class TracInCPFastRandProj(TracInCPFast):
 
     def _get_k_most_influential(  # type: ignore[override]
         self,
-        # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
         inputs: Tuple[Any, ...],
         k: int = 5,
         proponents: bool = True,
@@ -1161,11 +1167,10 @@ class TracInCPFastRandProj(TracInCPFast):
 
         return KMostInfluentialResults(indices, distances)
 
-    @log_usage()
+    @log_usage(part_of_slo=True)
     def self_influence(
         self,
-        # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
-        inputs: Optional[Union[Tuple[Any, ...], DataLoader]] = None,
+        inputs: Optional[Union[Tuple[Any, ...], DataLoader[Any]]] = None,
         show_progress: bool = False,
         outer_loop_by_checkpoints: bool = False,
     ) -> Tensor:
@@ -1230,14 +1235,14 @@ class TracInCPFastRandProj(TracInCPFast):
                 "random projections results only in approximate self influence "
                 "scores, there is no reason to use `TracInCPFastRandProj` when "
                 "calculating self influence scores."
-            )
+            ),
+            stacklevel=1,
         )
         raise NotImplementedError
 
-    @log_usage()
+    @log_usage(part_of_slo=True)
     def influence(  # type: ignore[override]
         self,
-        # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
         inputs: Optional[Tuple[Any, ...]] = None,
         k: int = 5,
         proponents: bool = True,
@@ -1315,7 +1320,7 @@ class TracInCPFastRandProj(TracInCPFast):
 
     def _set_projections_tracincp_fast_rand_proj(
         self,
-        dataloader: DataLoader,
+        dataloader: DataLoader[Any],
     ) -> Optional[Tuple[torch.Tensor, torch.Tensor]]:
         """
         returns the variables `jacobian_projection` and `layer_input_projection`
@@ -1431,8 +1436,7 @@ class TracInCPFastRandProj(TracInCPFast):
 
     def _get_intermediate_quantities_tracincp_fast_rand_proj(
         self,
-        # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
-        inputs: Union[Tuple[Any, ...], DataLoader],
+        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
         projection_quantities: Optional[Tuple[torch.Tensor, torch.Tensor]],
         test: bool = False,
     ) -> torch.Tensor:
@@ -1590,11 +1594,10 @@ class TracInCPFastRandProj(TracInCPFast):
         # each row in this result is the "embedding" vector for an example in `batch`
         return torch.cat(checkpoint_contributions, dim=1)  # type: ignore
 
-    @log_usage()
+    @log_usage(part_of_slo=True)
     def compute_intermediate_quantities(
         self,
-        # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
-        inputs: Union[Tuple[Any, ...], DataLoader],
+        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
     ) -> Tensor:
         """
         Computes "embedding" vectors for all examples in a single batch, or a

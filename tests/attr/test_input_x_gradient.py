@@ -1,23 +1,29 @@
 #!/usr/bin/env python3
 
-# pyre-unsafe
-from typing import Any, cast
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
+from typing import cast, Optional
 
 import torch
 from captum._utils.typing import TensorOrTupleOfTensorsGeneric
 from captum.attr._core.input_x_gradient import InputXGradient
 from captum.attr._core.noise_tunnel import NoiseTunnel
-from tests.attr.helpers.get_config_util import (
+from captum.testing.attr.helpers.get_config_util import (
     get_basic_config,
     get_multiargs_basic_config,
 )
-from tests.helpers import BaseTest
-from tests.helpers.basic import assertTensorAlmostEqual
-from tests.helpers.classification_models import SoftmaxModel
+from captum.testing.helpers import BaseTest
+from captum.testing.helpers.basic import assertTensorAlmostEqual
+from captum.testing.helpers.classification_models import SoftmaxModel
 from torch import Tensor
 from torch.nn import Module
 
 
+# pyrefly: ignore [invalid-inheritance]
 class Test(BaseTest):
     def test_input_x_gradient_test_basic_vanilla(self) -> None:
         self._input_x_gradient_base_assert(*get_basic_config())
@@ -55,7 +61,7 @@ class Test(BaseTest):
         input_x_grad = InputXGradient(model.forward)
         attributions = None
         with self.assertRaises(NotImplementedError):
-            attributions = input_x_grad.attribute_future()
+            attributions = input_x_grad.attribute_future()  # type: ignore
         self.assertEqual(attributions, None)
 
     def _input_x_gradient_base_assert(
@@ -63,7 +69,7 @@ class Test(BaseTest):
         model: Module,
         inputs: TensorOrTupleOfTensorsGeneric,
         expected_grads: TensorOrTupleOfTensorsGeneric,
-        additional_forward_args: Any = None,
+        additional_forward_args: Optional[object] = None,
         nt_type: str = "vanilla",
     ) -> None:
         input_x_grad = InputXGradient(model)
@@ -93,10 +99,14 @@ class Test(BaseTest):
                 self.assertEqual(input.shape, attribution.shape)
         elif isinstance(attributions, Tensor):
             if nt_type == "vanilla":
-                self._assert_attribution(expected_grads, inputs, attributions)
+                self._assert_attribution(
+                    cast(Tensor, expected_grads), cast(Tensor, inputs), attributions
+                )
             self.assertEqual(cast(Tensor, inputs).shape, attributions.shape)
 
-    def _assert_attribution(self, expected_grad, input, attribution: Tensor) -> None:
+    def _assert_attribution(
+        self, expected_grad: Tensor, input: Tensor, attribution: Tensor
+    ) -> None:
         assertTensorAlmostEqual(
             self,
             attribution,
@@ -117,7 +127,9 @@ class Test(BaseTest):
             attributions = input_x_grad.attribute(input, target)
             output = model(input)[:, target]
             output.backward()
-            expected = input.grad * input
+            input_grad = input.grad
+            assert input_grad is not None
+            expected = input_grad * input
             assertTensorAlmostEqual(self, attributions, expected, 0.00001, "max")
         else:
             nt = NoiseTunnel(input_x_grad)
