@@ -66,7 +66,7 @@ def default_perturb_func(
 
 @log_usage(part_of_slo=True)
 def sensitivity_max(
-    explanation_func: Callable[..., Tensor | tuple[Tensor, ...]],
+    explanation_func: Callable[..., TensorOrTupleOfTensorsGeneric],
     inputs: TensorOrTupleOfTensorsGeneric,
     perturb_func: Callable[
         ..., Union[Tensor, Tuple[Tensor, ...]]
@@ -320,7 +320,9 @@ def sensitivity_max(
     bsz: int = inputs[0].size(0)
 
     with torch.no_grad():
-        expl_inputs: Tensor | tuple[Tensor, ...] = explanation_func(inputs, **kwargs)
+        expl_inputs: Tuple[Tensor, ...] = _format_tensor_into_tuples(
+            explanation_func(inputs, **kwargs)
+        )
         metrics_max = _divide_and_aggregate_metrics(
             cast(Tuple[Tensor, ...], inputs),
             n_perturb_samples,
