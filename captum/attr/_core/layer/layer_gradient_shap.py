@@ -318,7 +318,7 @@ class LayerGradientShap(LayerAttribution, GradientAttribution):
 
         nt = NoiseTunnel(input_min_baseline_x_grad)
 
-        attributions = nt.attribute.__wrapped__(
+        attributions = cast(Any, nt.attribute).__wrapped__(
             nt,  # self
             inputs,
             nt_type="smoothgrad",
