@@ -33,6 +33,7 @@ dependencies = [
     "packaging",
     "torch>=2.3",
     "tqdm",
+    "typing_extensions>=4.4",
 ]
 
 [project.urls]

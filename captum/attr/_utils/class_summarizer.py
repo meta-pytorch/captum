@@ -7,16 +7,17 @@
 
 # pyre-strict
 from collections import defaultdict
-from typing import Any, cast, Dict, Generic, List, Optional, TypeVar, Union
+from typing import Any, cast, Dict, Generic, List, Union
 
 from captum._utils.common import _format_tensor_into_tuples
 from captum._utils.typing import TargetType, TensorOrTupleOfTensorsGeneric
-from captum.attr._utils.stat import Stat, StatValue
+from captum.attr._utils.stat import Stat
 from captum.attr._utils.summarizer import Summarizer
 from captum.log import log_usage
 from torch import Tensor
+from typing_extensions import TypeVar
 
-KeyType = TypeVar("KeyType")
+KeyType = TypeVar("KeyType", default=Any)
 
 
 class ClassSummarizer(Summarizer, Generic[KeyType]):
@@ -93,14 +94,7 @@ class ClassSummarizer(Summarizer, Generic[KeyType]):
             super().update(tensors_to_summarize_copy)
 
     @property
-    def class_summaries(
-        self,
-    ) -> Dict[
-        KeyType,
-        Union[
-            None, Dict[str, Optional[StatValue]], List[Dict[str, Optional[StatValue]]]
-        ],
-    ]:
+    def class_summaries(self) -> dict[KeyType, Any]:
         r"""
         Returns:
              The summaries for each class.
