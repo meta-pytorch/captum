@@ -226,9 +226,10 @@ class PGD(Perturbation):
             # pyre-fixme[58]: `**` is not supported for operand types `Tensor` and
             #  `float`.
             r = (torch.rand(u.size(0)) ** (1.0 / d)) * radius
-            # pyre-fixme[16]: `float` has no attribute `__getitem__`.
-            # pyre-fixme[16]: `float` has no attribute `dim`.
-            r = r[(...,) + (None,) * (r.dim() - 1)]
+            # Reshape the per-example radii to broadcast along the feature
+            # dimensions, i.e. shape [batch, 1, 1, ...] so that each example is
+            # scaled by its own radius regardless of the input dimensionality.
+            r = r.view(r.size(0), *([1] * (center.dim() - 1)))
             x = r * unit_u
             return center + (x * mask)
         elif norm == "Linf":
