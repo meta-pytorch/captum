@@ -112,6 +112,24 @@ class Test(BaseTest):
         norm = torch.norm((perturbed_input - input).squeeze()).numpy()
         self.assertLessEqual(norm, 0.25)
 
+    def test_attack_random_start_l2_batched(self) -> None:
+        # Regression test: for a batched (batch > 1) multi-dimensional input the
+        # per-example L2 radii must broadcast along the feature dimensions
+        # (shape [batch, 1, 1, ...]) so each example is scaled by its own radius.
+        model = BasicModel()
+        input = torch.tensor(
+            [[[4.0, 2.0], [-1.0, -2.0]], [[3.0, -4.0], [10.0, 5.0]]],
+            requires_grad=True,
+        )
+        adv = PGD(model)
+        perturbed_input = adv.perturb(
+            input, 0.25, 0.1, 0, (0, 1), norm="L2", random_start=True
+        )
+        # Each example's L2 perturbation must stay within the radius.
+        for i in range(input.shape[0]):
+            norm = torch.norm((perturbed_input[i] - input[i]).squeeze()).item()
+            self.assertLessEqual(norm, 0.25 + 1e-5)
+
     def test_attack_masked_nontargeted(self) -> None:
         model = BasicModel()
         input = torch.tensor([[2.0, -9.0, 9.0, 1.0, -3.0]])
