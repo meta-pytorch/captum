@@ -136,9 +136,11 @@ def compute_gradients(
             "Target not provided when necessary, cannot"
             " take gradient with respect to multiple outputs."
         )
-        # torch.unbind(forward_out) is a list of scalar tensor tuples and
-        # contains batch_size * #steps elements
-        grads = torch.autograd.grad(torch.unbind(outputs), inputs)
+        # Passing a materialized all-ones grad_outputs keeps a single autograd root
+        # while matching torch.unbind(outputs) behavior
+        grads = torch.autograd.grad(
+            outputs, inputs, grad_outputs=torch.ones_like(outputs)
+        )
     return grads
 
 
