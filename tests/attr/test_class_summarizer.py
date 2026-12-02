@@ -150,6 +150,7 @@ class Test(BaseTest):
         labels_to_test = [
             [0, 0, 1, 1],
             torch.tensor([0, 0, 1, 1]),
+            torch.tensor([[0], [0], [1], [1]]),
         ]
         for labels in labels_to_test:
             with self.subTest(labels=labels):
@@ -168,3 +169,9 @@ class Test(BaseTest):
         summarizer = ClassSummarizer(stats=CommonStats())
         summarizer.update(x, torch.tensor(7))
         self.assertEqual(set(summarizer.class_summaries.keys()), {7})
+
+    def test_multi_column_tensor_labels(self) -> None:
+        x = torch.randn(4, 3)
+        summarizer = ClassSummarizer(stats=CommonStats())
+        with self.assertRaisesRegex(ValueError, "one label per example"):
+            summarizer.update(x, torch.tensor([[0, 1], [0, 1], [1, 0], [1, 0]]))

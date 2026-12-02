@@ -66,6 +66,14 @@ class ClassSummarizer(Summarizer, Generic[KeyType]):
         # Tensor elements hash by identity, so equal labels would end up
         # under separate keys; convert them to Python values first.
         if isinstance(labels, Tensor):
+            if labels.dim() > 1:
+                if labels.numel() != labels.size(0):
+                    raise ValueError(
+                        "Tensor labels must have one label per example, i.e. "
+                        "shape (batch_size,) or (batch_size, 1), but got "
+                        f"shape {tuple(labels.shape)}"
+                    )
+                labels = labels.reshape(-1)
             labels = labels.tolist()
 
         num_labels = 1
