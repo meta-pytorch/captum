@@ -16,6 +16,11 @@ Docusaurus or Node upgrade, and drop pins the dependency tree has outgrown.
 - `uuid` `^11.1.1`: GHSA-w5hq-g745-h8pq, reached via
   `webpack-dev-server > sockjs` (dev server only). `sockjs` only calls
   `uuid.v4`, which 11.x keeps.
+- `websocket-driver` `^0.8.3`: GHSA-v36f-rjg3-3v46 (critical),
+  GHSA-9g4r-f5gq-qjrr, GHSA-c4gv-fww2-jp3r, GHSA-v674-7268-hvqh and
+  GHSA-7487-9gcw-9w8w, plus the buffering fixes in 0.8.2 and 0.8.3. Reached
+  via `webpack-dev-server > sockjs` (dev server only), which asks for
+  `^0.7.4`, a range no fixed release satisfies.
 
 ## Dropped v1 pins
 
