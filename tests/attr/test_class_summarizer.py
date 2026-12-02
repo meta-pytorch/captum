@@ -144,3 +144,34 @@ class Test(BaseTest):
             for key in summ1[0].keys():
                 # pyrefly: ignore [bad-index, missing-attribute, unsupported-operation]
                 self.assertTrue((summ1[0][key] == summ2[label][0][key]).all())
+
+    def test_tensor_labels(self) -> None:
+        x = torch.tensor([[1.0], [3.0], [10.0], [20.0]])
+        labels_to_test = [
+            [0, 0, 1, 1],
+            torch.tensor([0, 0, 1, 1]),
+            torch.tensor([[0], [0], [1], [1]]),
+        ]
+        for labels in labels_to_test:
+            with self.subTest(labels=labels):
+                summarizer = ClassSummarizer(stats=CommonStats())
+                summarizer.update(x, labels)
+                class_summaries = summarizer.class_summaries
+
+                self.assertEqual(set(class_summaries.keys()), {0, 1})
+                # pyrefly: ignore [bad-index, missing-attribute]
+                self.assertEqual(class_summaries[0][0]["mean"].tolist(), [2.0])
+                # pyrefly: ignore [bad-index, missing-attribute]
+                self.assertEqual(class_summaries[1][0]["mean"].tolist(), [15.0])
+
+    def test_single_tensor_label(self) -> None:
+        x = torch.randn(5, 3)
+        summarizer = ClassSummarizer(stats=CommonStats())
+        summarizer.update(x, torch.tensor(7))
+        self.assertEqual(set(summarizer.class_summaries.keys()), {7})
+
+    def test_multi_column_tensor_labels(self) -> None:
+        x = torch.randn(4, 3)
+        summarizer = ClassSummarizer(stats=CommonStats())
+        with self.assertRaisesRegex(ValueError, "one label per example"):
+            summarizer.update(x, torch.tensor([[0, 1], [0, 1], [1, 0], [1, 0]]))
