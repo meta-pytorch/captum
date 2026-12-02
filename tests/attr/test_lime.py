@@ -14,6 +14,7 @@ from functools import partial
 from typing import Any, Callable, cast, Generator, List, Optional, Tuple, Union
 
 import torch
+from captum._utils.common import _format_tensor_into_tuples
 from captum._utils.models.linear_model import SGDLasso, SkLearnLasso
 from captum._utils.models.model import Model
 from captum._utils.typing import BaselineType, TensorOrTupleOfTensorsGeneric
@@ -22,7 +23,6 @@ from captum.attr._utils.batching import _batch_example_iterator
 from captum.attr._utils.common import (
     _construct_default_feature_mask,
     _format_input_baseline,
-    _format_tensor_into_tuples,
 )
 from captum.testing.helpers.basic import (
     assertTensorAlmostEqual,

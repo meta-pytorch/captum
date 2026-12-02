@@ -10,12 +10,13 @@
 import unittest
 
 import torch
-from captum._utils.typing import BaselineType, Tensor
+from captum._utils.typing import BaselineType
 from captum.attr._core.integrated_gradients import IntegratedGradients
 from captum.attr._core.noise_tunnel import NoiseTunnel
 from captum.testing.helpers import BaseTest
 from captum.testing.helpers.basic import assertTensorAlmostEqual
 from captum.testing.helpers.classification_models import SigmoidModel, SoftmaxModel
+from torch import Tensor
 from torch.nn import Module
 
 
