@@ -27,6 +27,7 @@
     "webpack": "5.104.1",
     "serialize-javascript": ">=7.0.3",
     "tinypool": ">=2.1.2",
-    "uuid": "^11.1.1"
+    "uuid": "^11.1.1",
+    "websocket-driver": "^0.8.3"
   }
 }
