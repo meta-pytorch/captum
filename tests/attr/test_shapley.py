@@ -15,7 +15,7 @@ from collections.abc import Iterable, Sequence
 from typing import Any, Callable, List, Tuple, Union
 
 import torch
-from captum._utils.typing import BaselineType, Tensor, TensorOrTupleOfTensorsGeneric
+from captum._utils.typing import BaselineType, TensorOrTupleOfTensorsGeneric
 from captum.attr._core.shapley_value import ShapleyValues, ShapleyValueSampling
 from captum.testing.helpers.basic import (
     assertTensorAlmostEqual,
@@ -31,6 +31,7 @@ from captum.testing.helpers.basic_models import (
     BasicModelBoolInput_with_Future,
 )
 from parameterized import parameterized
+from torch import Tensor
 from torch.futures import Future
 
 
