@@ -9,6 +9,7 @@
 
 import logging
 import math
+import threading
 from typing import Any, Callable, cast, Dict, Iterable, List, Optional, Tuple, Union
 
 import torch
@@ -1022,6 +1023,11 @@ class FeatureAblation(PerturbationAttribution):
             baselines = tuple(reshaped_baselines) if reshaped else baselines
 
         all_modified_eval_futures: List[Future[Tuple[List[Tensor], List[Tensor]]]] = []
+        # Each ablated forward's callback runs in whichever thread completes its
+        # Future, and they all add into the same total_attrib and weights tensors.
+        # Serialize those updates so concurrent callbacks cannot lose each
+        # other's contributions.
+        accumulate_lock = threading.Lock()
         for i in range(0, len(all_feature_idxs), perturbations_per_eval):
             current_feature_idxs = all_feature_idxs[i : i + perturbations_per_eval]
             current_num_ablated_features = min(
@@ -1118,6 +1124,7 @@ class FeatureAblation(PerturbationAttribution):
                     current_mask=current_mask,
                     perturbations_per_eval=perturbations_per_eval,
                     num_examples=num_examples,
+                    accumulate_lock=accumulate_lock,
                 )
             )
 
@@ -1196,6 +1203,7 @@ class FeatureAblation(PerturbationAttribution):
         current_mask: Tuple[Optional[Tensor], ...],
         perturbations_per_eval: int,
         num_examples: int,
+        accumulate_lock: threading.Lock,
     ) -> Tuple[List[Tensor], List[Tensor]]:
         try:
             modified_eval = cast(Tensor, eval_futs.value()[1].value())
@@ -1231,27 +1239,28 @@ class FeatureAblation(PerturbationAttribution):
                 n_outputs,
                 attrib_type,
             ) = initial_eval_tuple
-            # Just do the check once.
-            if not self._is_output_shape_valid:
-                check_output_shape_valid(
-                    inputs=current_inputs,
-                    num_examples=num_examples,
-                    initial_eval=initial_eval,
-                    modified_eval=modified_eval,
-                    perturbations_per_eval=perturbations_per_eval,
-                )
-                self._is_output_shape_valid = True
+            with accumulate_lock:
+                # Just do the check once.
+                if not self._is_output_shape_valid:
+                    check_output_shape_valid(
+                        inputs=current_inputs,
+                        num_examples=num_examples,
+                        initial_eval=initial_eval,
+                        modified_eval=modified_eval,
+                        perturbations_per_eval=perturbations_per_eval,
+                    )
+                    self._is_output_shape_valid = True
 
-            total_attrib, weights = self._process_ablated_out_full(
-                modified_eval=modified_eval,
-                inputs=current_inputs,
-                current_mask=current_mask,
-                flattened_initial_eval=flattened_initial_eval,
-                n_outputs=n_outputs,
-                total_attrib=total_attrib,
-                weights=weights,
-                attrib_type=attrib_type,
-            )
+                total_attrib, weights = self._process_ablated_out_full(
+                    modified_eval=modified_eval,
+                    inputs=current_inputs,
+                    current_mask=current_mask,
+                    flattened_initial_eval=flattened_initial_eval,
+                    n_outputs=n_outputs,
+                    total_attrib=total_attrib,
+                    weights=weights,
+                    attrib_type=attrib_type,
+                )
         except FeatureAblationFutureError as e:
             raise FeatureAblationFutureError(
                 "_eval_fut_to_ablated_out_fut_cross_tensor func failed"
