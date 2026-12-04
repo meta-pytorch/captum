@@ -443,7 +443,7 @@ class ShapleyValueSampling(PerturbationAttribution):
             total_attrib = [
                 torch.zeros(
                     tuple(output_shape) + tuple(input.shape[1:]),
-                    dtype=torch.float,
+                    dtype=torch.promote_types(initial_eval.dtype, torch.float),
                     device=inputs_tuple[0].device,
                 )
                 for input in inputs_tuple
@@ -712,7 +712,9 @@ class ShapleyValueSampling(PerturbationAttribution):
             total_attrib: List[Tensor] = [
                 torch.zeros(
                     tuple(output_shape) + tuple(input.shape[1:]),
-                    dtype=torch.float,
+                    dtype=torch.promote_types(
+                        initial_eval_processed.dtype, torch.float
+                    ),
                     device=inputs_tuple[0].device,
                 )
                 for input in inputs_tuple
