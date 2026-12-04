@@ -1,8 +1,26 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 from enum import Enum
-from typing import Any, Callable, cast, Dict, List, Optional, Sequence, Tuple, Union
+from typing import (
+    Any,
+    cast,
+    Dict,
+    Generic,
+    List,
+    Literal,
+    Optional,
+    overload,
+    Sequence,
+    Tuple,
+    TypeVar,
+    Union,
+)
 
 import torch
 from captum._utils.common import (
@@ -14,11 +32,20 @@ from captum._utils.common import (
     _format_tensor_into_tuples,
     _is_tuple,
 )
-from captum._utils.typing import TensorOrTupleOfTensorsGeneric
-from captum.attr._utils.attribution import Attribution, GradientAttribution
+from captum._utils.typing import LayerAttributionOutput, TensorOrTupleOfTensorsGeneric
+from captum.attr._utils.attribution import (
+    Attribution,
+    GradientAttribution,
+    LayerAttribution,
+)
 from captum.attr._utils.common import _validate_noise_tunnel_type
 from captum.log import log_usage
 from torch import Tensor
+
+# The attribution method a `NoiseTunnel` wraps. `NoiseTunnel` returns what that
+# method returns, so its result types depend on it.
+_AttributionT = TypeVar("_AttributionT", bound=Attribution)
+_LayerAttributionT = TypeVar("_LayerAttributionT", bound=LayerAttribution)
 
 
 class NoiseTunnelType(Enum):
@@ -30,7 +57,7 @@ class NoiseTunnelType(Enum):
 SUPPORTED_NOISE_TUNNEL_TYPES: List[str] = list(NoiseTunnelType.__members__.keys())
 
 
-class NoiseTunnel(Attribution):
+class NoiseTunnel(Attribution, Generic[_AttributionT]):
     r"""
     Adds gaussian noise to each input in the batch `nt_samples` times
     and applies the given attribution algorithm to each of the samples.
@@ -61,7 +88,7 @@ class NoiseTunnel(Attribution):
     _multiply_by_inputs: bool
     is_gradient_method: bool
 
-    def __init__(self, attribution_method: Attribution) -> None:
+    def __init__(self, attribution_method: _AttributionT) -> None:
         r"""
         Args:
             attribution_method (Attribution): An instance of any attribution algorithm
@@ -80,6 +107,81 @@ class NoiseTunnel(Attribution):
     def multiplies_by_inputs(self) -> bool:
         return self._multiply_by_inputs
 
+    @overload
+    def attribute(
+        self: "NoiseTunnel[_LayerAttributionT]",
+        inputs: Tensor | tuple[Tensor, ...],
+        nt_type: str = "smoothgrad",
+        nt_samples: int = 5,
+        nt_samples_batch_size: int | None = None,
+        stdevs: float | tuple[float, ...] = 1.0,
+        draw_baseline_from_distrib: bool = False,
+        *,
+        return_convergence_delta: Literal[False] = False,
+        **kwargs: Any,
+    ) -> LayerAttributionOutput: ...
+
+    @overload
+    def attribute(
+        self: "NoiseTunnel[_LayerAttributionT]",
+        inputs: Tensor | tuple[Tensor, ...],
+        nt_type: str = "smoothgrad",
+        nt_samples: int = 5,
+        nt_samples_batch_size: int | None = None,
+        stdevs: float | tuple[float, ...] = 1.0,
+        draw_baseline_from_distrib: bool = False,
+        *,
+        return_convergence_delta: Literal[True],
+        **kwargs: Any,
+    ) -> tuple[LayerAttributionOutput, Tensor]: ...
+
+    @overload
+    def attribute(
+        self,
+        inputs: TensorOrTupleOfTensorsGeneric,
+        nt_type: str = "smoothgrad",
+        nt_samples: int = 5,
+        nt_samples_batch_size: int | None = None,
+        stdevs: float | tuple[float, ...] = 1.0,
+        draw_baseline_from_distrib: bool = False,
+        *,
+        return_convergence_delta: Literal[False] = False,
+        **kwargs: Any,
+    ) -> TensorOrTupleOfTensorsGeneric: ...
+
+    @overload
+    def attribute(
+        self,
+        inputs: TensorOrTupleOfTensorsGeneric,
+        nt_type: str = "smoothgrad",
+        nt_samples: int = 5,
+        nt_samples_batch_size: int | None = None,
+        stdevs: float | tuple[float, ...] = 1.0,
+        draw_baseline_from_distrib: bool = False,
+        *,
+        return_convergence_delta: Literal[True],
+        **kwargs: Any,
+    ) -> tuple[TensorOrTupleOfTensorsGeneric, Tensor]: ...
+
+    @overload
+    def attribute(
+        self,
+        inputs: Tensor | tuple[Tensor, ...],
+        nt_type: str = "smoothgrad",
+        nt_samples: int = 5,
+        nt_samples_batch_size: int | None = None,
+        stdevs: float | tuple[float, ...] = 1.0,
+        draw_baseline_from_distrib: bool = False,
+        *,
+        return_convergence_delta: bool = False,
+        **kwargs: Any,
+    ) -> (
+        Tensor
+        | tuple[Tensor, Tensor]
+        | tuple[Tensor, ...]
+        | tuple[tuple[Tensor, ...], Tensor]
+    ): ...
+
     @log_usage(part_of_slo=True)
     def attribute(
         self,
@@ -91,12 +193,10 @@ class NoiseTunnel(Attribution):
         draw_baseline_from_distrib: bool = False,
         **kwargs: Any,
     ) -> Union[
-        Union[
-            Tensor,
-            Tuple[Tensor, Tensor],
-            Tuple[Tensor, ...],
-            Tuple[Tuple[Tensor, ...], Tensor],
-        ]
+        Tensor,
+        Tuple[Tensor, Tensor],
+        Tuple[Tensor, ...],
+        Tuple[Tuple[Tensor, ...], Tensor],
     ]:
         r"""
         Args:
@@ -158,9 +258,9 @@ class NoiseTunnel(Attribution):
                         attribution algorithm. Not all attribution algorithms
                         return delta value. It is computed only for some
                         algorithms, e.g. integrated gradients.
-                        Delta is computed for each input in the batch
-                        and represents the arithmetic mean
-                        across all `nt_samples` perturbed tensors for that input.
+                        Delta is returned for each perturbed input, as a tensor
+                        of size `batch_size * nt_samples`, where the
+                        `nt_samples` deltas of each input are contiguous.
 
 
         Examples::
@@ -289,7 +389,12 @@ class NoiseTunnel(Attribution):
 
             delta = None
             if self.is_delta_supported and return_convergence_delta:
-                delta = torch.cat(delta_partial_list, dim=0)
+                # Each partial delta is ordered example-major within its
+                # partition, so regroup per example before flattening.
+                bsz = inputs[0].shape[0]
+                delta = torch.cat(
+                    [d.reshape(bsz, -1) for d in delta_partial_list], dim=1
+                ).reshape(-1)
 
         return self._apply_checks_and_return_attributions(
             attributions,
@@ -298,8 +403,7 @@ class NoiseTunnel(Attribution):
             delta,
         )
 
-    # pyre-fixme[24] Generic type `Callable` expects 2 type parameters.
-    def attribute_future(self) -> Callable:
+    def attribute_future(self) -> None:
         r"""
         This method is not implemented for NoiseTunnel.
         """
@@ -490,11 +594,11 @@ class NoiseTunnel(Attribution):
         is_attrib_tuple: bool,
         return_convergence_delta: bool,
         delta: Union[None, Tensor],
-        # pyre-fixme[34]: `Variable[TensorOrTupleOfTensorsGeneric <:
-        #  [torch._tensor.Tensor, typing.Tuple[torch._tensor.Tensor, ...]]]`
-        #  isn't present in the function's parameters.
     ) -> Union[
-        TensorOrTupleOfTensorsGeneric, Tuple[TensorOrTupleOfTensorsGeneric, Tensor]
+        Tensor,
+        Tuple[Tensor, Tensor],
+        Tuple[Tensor, ...],
+        Tuple[Tuple[Tensor, ...], Tensor],
     ]:
         attributions_tuple = _format_output(is_attrib_tuple, attributions)
 
@@ -503,17 +607,15 @@ class NoiseTunnel(Attribution):
             if self.is_delta_supported and return_convergence_delta
             else attributions_tuple
         )
-        ret = cast(
-            # pyre-fixme[34]: `Variable[TensorOrTupleOfTensorsGeneric <:
-            #  [torch._tensor.Tensor, typing.Tuple[torch._tensor.Tensor, ...]]]`
-            # isn't present in the function's parameters.
+        return cast(
             Union[
-                TensorOrTupleOfTensorsGeneric,
-                Tuple[TensorOrTupleOfTensorsGeneric, Tensor],
+                Tensor,
+                Tuple[Tensor, Tensor],
+                Tuple[Tensor, ...],
+                Tuple[Tuple[Tensor, ...], Tensor],
             ],
             ret,
         )
-        return ret
 
     def has_convergence_delta(self) -> bool:
         return self.is_delta_supported

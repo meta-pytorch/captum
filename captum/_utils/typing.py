@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 from collections import UserDict
 from typing import (
+    Any,
     List,
     Literal,
     Optional,
@@ -26,9 +32,20 @@ TupleOrTensorOrBoolGeneric = TypeVar(
 )
 PassThroughOutputType = TypeVar("PassThroughOutputType")
 ModuleOrModuleList = TypeVar("ModuleOrModuleList", Module, List[Module])
+# Layer argument of the layer attribution classes that accept one layer or a
+# list of layers. `None` means the layer is set later, as `TCAV` does. Their
+# constructors also accept `Tensor | Module`, the type `Module.__getattr__`
+# gives submodules reached through containers.
+LayerOrLayers = TypeVar("LayerOrLayers", Module, list[Module], None)
 TargetType = Union[None, int, Tuple[int, ...], Tensor, List[Tuple[int, ...]], List[int]]
 BaselineTupleType = Union[None, Tuple[Union[Tensor, int, float], ...]]
 BaselineType = Union[None, Tensor, int, float, BaselineTupleType]
+
+# Output of a layer attribution: a tensor, a tuple of tensors, or a list of
+# those for several layers, depending on what the layers return at runtime.
+# Type checkers cannot know which, so callers get `Tensor` completion without
+# having to narrow.
+LayerAttributionOutput = Tensor | Any
 
 TensorLikeList1D = List[float]
 TensorLikeList2D = List[TensorLikeList1D]
@@ -43,19 +60,17 @@ TensorLikeList = Union[
     TensorLikeList5D,
 ]
 
-try:
-    # Subscripted slice syntax is not supported in previous Python versions,
-    # falling back to slice type.
-    SliceIntType = slice[int, int, int]
-except TypeError:
-    # pyre-ignore[24]: Generic type `slice` expects 3 type parameters.
-    SliceIntType = slice  # type: ignore
-
-# Necessary for Python >=3.7 and <3.9!
 if TYPE_CHECKING:
-    BatchEncodingType = UserDict[Union[int, str], object]
+    SliceIntType = slice[int, int, int]
 else:
-    BatchEncodingType = UserDict
+    try:
+        # Subscripted slice syntax is not supported in previous Python versions,
+        # falling back to slice type.
+        SliceIntType = slice[int, int, int]
+    except TypeError:
+        SliceIntType = slice
+
+BatchEncodingType = UserDict[Union[int, str], object]
 
 
 class TokenizerLike(Protocol):

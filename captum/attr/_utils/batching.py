@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 import typing
 import warnings
@@ -136,7 +141,6 @@ def _tuple_splice_range(
     )
 
 
-# pyre-fixme[3]: Return annotation cannot contain `Any`.
 def _batched_generator(
     inputs: TensorOrTupleOfTensorsGeneric,
     additional_forward_args: Optional[object] = None,
@@ -171,6 +175,7 @@ def _batched_generator(
     else:
         for current_total in range(0, num_examples, internal_batch_size):
             with torch.autograd.set_grad_enabled(True):
+                # pyrefly: ignore [no-matching-overload]
                 inputs_splice = _tuple_splice_range(
                     # pyre-fixme[6]: For 1st argument expected `None` but got
                     #  `TensorOrTupleOfTensorsGeneric`.
@@ -221,8 +226,6 @@ def _batched_operator(
     return _reduce_list(all_outputs)
 
 
-# pyre-fixme[3]: Return annotation cannot be `Any`.
-# pyre-fixme[2]: Parameter annotation cannot be `Any`.
 def _select_example(curr_arg: Any, index: int, bsz: int) -> Any:
     if curr_arg is None:
         return None

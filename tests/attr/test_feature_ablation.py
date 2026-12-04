@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 import io
@@ -7,12 +12,18 @@ import threading
 import time
 import unittest
 import unittest.mock
-from typing import Any, cast, List, Tuple, Union
+from typing import Any, Callable, cast, List, Tuple, Union
 
 import torch
 from captum._utils.common import _construct_future_forward
 from captum._utils.typing import BaselineType, TargetType, TensorOrTupleOfTensorsGeneric
-from captum.attr._core.feature_ablation import FeatureAblation
+from captum.attr._core.feature_ablation import (
+    _parse_forward_out,
+    _should_skip_inputs_and_warn,
+    check_output_shape_valid,
+    FeatureAblation,
+    format_result,
+)
 from captum.attr._core.noise_tunnel import NoiseTunnel
 from captum.attr._utils.attribution import Attribution
 from captum.testing.helpers import BaseTest
@@ -28,6 +39,7 @@ from captum.testing.helpers.basic_models import (
 from torch import Tensor
 
 
+# pyrefly: ignore [invalid-inheritance]
 class Test(BaseTest):
     r"""
     The following conversion tests are underlying assumptions
@@ -64,6 +76,40 @@ class Test(BaseTest):
         self._ablation_test_assert(
             ablation_algo, inp, [[80.0, 200.0, 120.0]], perturbations_per_eval=(1, 2, 3)
         )
+
+    def test_forward_plan_matches_batched_sparse_mask_calls(self) -> None:
+        forward_calls = 0
+
+        def counted_forward(inputs: Tensor) -> Tensor:
+            nonlocal forward_calls
+            forward_calls += 1
+            return inputs.sum(dim=1)
+
+        algorithm = FeatureAblation(counted_forward)
+        inputs = torch.tensor([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
+        feature_mask = torch.tensor([[0, 2, 5]])
+        planned = algorithm.expected_forward_count(
+            inputs,
+            feature_mask=feature_mask,
+            perturbations_per_eval=2,
+        )
+
+        algorithm.attribute(
+            inputs,
+            feature_mask=feature_mask,
+            perturbations_per_eval=2,
+        )
+
+        self.assertEqual(planned, 3)
+        self.assertEqual(planned, forward_calls)
+
+    def test_subclass_without_exact_planner_is_rejected(self) -> None:
+        class UnsupportedAblation(FeatureAblation):
+            pass
+
+        algorithm = UnsupportedAblation(lambda inputs: inputs.sum(dim=1))
+        with self.assertRaisesRegex(NotImplementedError, "exact forward plan"):
+            algorithm.expected_forward_count(torch.tensor([[1.0, 2.0]]))
 
     def test_simple_ablation_int_to_int(self) -> None:
         ablation_algo = FeatureAblation(BasicModel())
@@ -220,6 +266,41 @@ class Test(BaseTest):
             perturbations_per_eval=(1, 2, 3),
         )
 
+    def test_multi_input_ablation_with_int_input_tensor_and_float_baseline(
+        self,
+    ) -> None:
+        def sum_forward(*inps: torch.Tensor) -> torch.Tensor:
+            flattened = [torch.flatten(inp, start_dim=1) for inp in inps]
+            return torch.cat(flattened, dim=1).sum(1)
+
+        ablation_algo = FeatureAblation(sum_forward)
+        inp1 = torch.tensor([[0, 1], [3, 4]])
+        inp2 = torch.tensor(
+            [
+                [[0.1, 0.2], [0.3, 0.2]],
+                [[0.4, 0.5], [0.3, 0.2]],
+            ]
+        )
+        inp3 = torch.tensor([[0], [1]])
+
+        expected = (
+            torch.tensor([[-0.2, 0.8], [2.8, 3.8]]),
+            torch.tensor(
+                [
+                    [[-3.0, -2.9], [-2.8, -2.9]],
+                    [[-2.7, -2.6], [-2.8, -2.9]],
+                ]
+            ),
+            torch.tensor([[-0.4], [0.6]]),
+        )
+        self._ablation_test_assert(
+            ablation_algo,
+            (inp1, inp2, inp3),
+            expected,
+            target=None,
+            baselines=(0.2, 3.1, 0.4),
+        )
+
     def test_multi_input_ablation_with_mask_weighted(self) -> None:
         ablation_algo = FeatureAblation(BasicModel_MultiLayer_MultiInput())
         ablation_algo.use_weights = True
@@ -272,57 +353,33 @@ class Test(BaseTest):
         mask1 = torch.tensor([[1, 1, 1], [0, 1, 0]])
         mask2 = torch.tensor([[0, 1, 2]])
         mask3 = torch.tensor([[0, 1, 2], [0, 0, 0]])
-        expected = (
-            [[492.0, 492.0, 492.0], [200.0, 200.0, 200.0]],
-            [[80.0, 200.0, 120.0], [0.0, 400.0, 0.0]],
-            [[0.0, 400.0, 40.0], [60.0, 60.0, 60.0]],
-        )
-        expected_cross_tensor = (
+        expected_out = (
             [[1092.0, 1092.0, 1092.0], [260.0, 600.0, 260.0]],
             [[80.0, 1092.0, 160.0], [260.0, 600.0, 0.0]],
             [[80.0, 1092.0, 160.0], [260.0, 260.0, 260.0]],
         )
-        for test_enable_cross_tensor_attribution, expected_out in [
-            (True, expected_cross_tensor),
-            (False, expected),
-        ]:
-            self._ablation_test_assert(
-                ablation_algo,
-                (inp1, inp2, inp3),
-                expected_out,
-                additional_input=(1,),
-                feature_mask=(mask1, mask2, mask3),
-                test_enable_cross_tensor_attribution=[
-                    test_enable_cross_tensor_attribution
-                ],
-            )
-
-        expected_with_baseline = (
-            [[468.0, 468.0, 468.0], [184.0, 192.0, 184.0]],
-            [[68.0, 188.0, 108.0], [-12.0, 388.0, -12.0]],
-            [[-16.0, 384.0, 24.0], [12.0, 12.0, 12.0]],
+        self._ablation_test_assert(
+            ablation_algo,
+            (inp1, inp2, inp3),
+            expected_out,
+            additional_input=(1,),
+            feature_mask=(mask1, mask2, mask3),
         )
+
         expected_cross_tensor_with_baseline = (
             [[1040.0, 1040.0, 1040.0], [184.0, 580.0, 184.0]],
             [[52.0, 1040.0, 132.0], [184.0, 580.0, -12.0]],
             [[52.0, 1040.0, 132.0], [184.0, 184.0, 184.0]],
         )
-        for test_enable_cross_tensor_attribution, expected_out in [
-            (True, expected_cross_tensor_with_baseline),
-            (False, expected_with_baseline),
-        ]:
-            self._ablation_test_assert(
-                ablation_algo,
-                (inp1, inp2, inp3),
-                expected_out,
-                additional_input=(1,),
-                feature_mask=(mask1, mask2, mask3),
-                baselines=(2, 3.0, 4),
-                perturbations_per_eval=(1, 2, 3),
-                test_enable_cross_tensor_attribution=[
-                    test_enable_cross_tensor_attribution
-                ],
-            )
+        self._ablation_test_assert(
+            ablation_algo,
+            (inp1, inp2, inp3),
+            expected_cross_tensor_with_baseline,
+            additional_input=(1,),
+            feature_mask=(mask1, mask2, mask3),
+            baselines=(2, 3.0, 4),
+            perturbations_per_eval=(1, 2, 3),
+        )
 
     def test_multi_input_ablation_with_mask_nt(self) -> None:
         ablation_algo = NoiseTunnel(FeatureAblation(BasicModel_MultiLayer_MultiInput()))
@@ -571,8 +628,6 @@ class Test(BaseTest):
             target=None,
             feature_mask=mask,
             perturbations_per_eval=(1,),
-            # pyre-fixme[58]: `+` is not supported for operand types `Tuple[int]`
-            #  and `Size`.
             expected_ablation=torch.zeros((5 * 3 * 2,) + inp[0].shape),
             test_future=True,
         )
@@ -586,7 +641,6 @@ class Test(BaseTest):
             fut.set_result(out)
 
         def forward_func(inp: Tensor) -> torch.futures.Future[Tensor]:
-            # pyre-fixme[29]: `typing.Type[torch.futures.Future]` is not a function.
             fut: torch.futures.Future[Tensor] = torch.futures.Future()
             t = threading.Thread(target=slow_set_future, args=(fut, inp))
             t.start()
@@ -646,6 +700,70 @@ class Test(BaseTest):
                     perturbations_per_eval=batch_size,
                 )
 
+    def test_run_forward_on_skip_keeps_forward_count_in_lockstep(self) -> None:
+        # Regression test for the distributed NCCL-desync fix: when a per-rank
+        # batch is uneven, a rank-local skip drops a model forward, offsetting the
+        # shard PG's collective count. run_forward_on_skip=True must keep the
+        # forward count identical to the no-skip case so every rank stays in
+        # lockstep, while the skipped group's attribution stays zero.
+        def make_counting_forward() -> Tuple[Callable[..., Tensor], List[int]]:
+            calls: list[int] = [0]
+
+            def forward_func(x1: Tensor, x2: Tensor) -> Tensor:
+                calls[0] += 1
+                return x2.sum(dim=-1)
+
+            return forward_func, calls
+
+        # Feature group 0 lives only in x1; groups 1 and 2 live only in x2.
+        mask = (
+            torch.tensor([[0, 0]]),
+            torch.tensor([[1, 2]]),
+        )
+
+        def build_ablator(forward_func: Callable[..., Tensor]) -> FeatureAblation:
+            ablator = FeatureAblation(forward_func)
+            ablator._min_examples_per_batch_grouped = 2
+            return ablator
+
+        # Baseline: every tensor has batch size >= 2, so no group is skipped.
+        # 1 initial eval + 3 group forwards = 4 forwards.
+        no_skip_forward, no_skip_calls = make_counting_forward()
+        build_ablator(no_skip_forward).attribute(
+            (
+                torch.tensor([[1.0, 2.0], [3.0, 4.0]]),
+                torch.tensor([[5.0, 6.0], [7.0, 8.0]]),
+            ),
+            feature_mask=mask,
+        )
+        self.assertEqual(no_skip_calls[0], 4)
+
+        # x1 now has batch size 1, so group 0 fires the min-examples skip.
+        uneven_inp = (
+            torch.tensor([[1.0, 2.0]]),
+            torch.tensor([[5.0, 6.0], [7.0, 8.0]]),
+        )
+
+        # With run_forward_on_skip=True, the skipped group still issues a forward,
+        # matching the no-skip count exactly (lockstep).
+        skip_on_forward, skip_on_calls = make_counting_forward()
+        attribs = build_ablator(skip_on_forward).attribute(
+            uneven_inp,
+            feature_mask=mask,
+            run_forward_on_skip=True,
+        )
+        self.assertEqual(skip_on_calls[0], no_skip_calls[0])
+        # The skipped group (feature 0, in x1) keeps its zero-initialized attribution.
+        assertTensorAlmostEqual(
+            self, attribs[0], torch.zeros_like(attribs[0]), delta=0.0
+        )
+
+        # Default behavior (run_forward_on_skip=False) drops the skipped group's
+        # forward, which is exactly the desync this flag fixes.
+        skip_off_forward, skip_off_calls = make_counting_forward()
+        build_ablator(skip_off_forward).attribute(uneven_inp, feature_mask=mask)
+        self.assertEqual(skip_off_calls[0], no_skip_calls[0] - 1)
+
     def test_unassociated_output_3d_tensor(self) -> None:
         def forward_func(inp: Tensor) -> Tensor:
             return torch.ones(1, 5, 3, 2)
@@ -659,8 +777,6 @@ class Test(BaseTest):
             target=None,
             feature_mask=mask,
             perturbations_per_eval=(1,),
-            # pyre-fixme[58]: `+` is not supported for operand types `Tuple[int]`
-            #  and `Size`.
             expected_ablation=torch.zeros((5 * 3 * 2,) + inp[0].shape),
         )
 
@@ -833,8 +949,6 @@ class Test(BaseTest):
         self,
         ablation_algo: Attribution,
         test_input: TensorOrTupleOfTensorsGeneric,
-        # pyre-fixme[2]: Parameter `expected_ablation` must have a type that does not
-        # contain `Any`.
         expected_ablation: Union[
             Tensor,
             Tuple[Tensor, ...],
@@ -848,56 +962,303 @@ class Test(BaseTest):
             Tuple[List[Any], ...],
         ],
         feature_mask: Union[None, TensorOrTupleOfTensorsGeneric] = None,
-        # pyre-fixme[2]: Parameter `additional_input` has type `None` but type `Any`
-        # is specified.
         additional_input: Any = None,
         perturbations_per_eval: Tuple[int, ...] = (1,),
         baselines: BaselineType = None,
         target: TargetType = 0,
-        test_enable_cross_tensor_attribution: List[bool] = [True, False],
         test_future: bool = False,
         **kwargs: Any,
     ) -> None:
-        for enable_cross_tensor_attribution in test_enable_cross_tensor_attribution:
-            for batch_size in perturbations_per_eval:
-                self.assertTrue(ablation_algo.multiplies_by_inputs)
-                if isinstance(ablation_algo, FeatureAblation) and test_future:
-                    attributions = ablation_algo.attribute_future(
-                        test_input,
-                        target=target,
-                        feature_mask=feature_mask,
-                        additional_forward_args=additional_input,
-                        baselines=baselines,
-                        perturbations_per_eval=batch_size,
-                        **kwargs,
-                    ).wait()
-                else:
-                    attributions = ablation_algo.attribute(
-                        test_input,
-                        target=target,
-                        feature_mask=feature_mask,
-                        additional_forward_args=additional_input,
-                        baselines=baselines,
-                        perturbations_per_eval=batch_size,
-                        enable_cross_tensor_attribution=enable_cross_tensor_attribution,
-                        **kwargs,
-                    )
-                if isinstance(expected_ablation, tuple):
-                    for i in range(len(expected_ablation)):
-                        expected = expected_ablation[i]
-                        if not isinstance(expected, torch.Tensor):
-                            expected = torch.tensor(expected)
+        for batch_size in perturbations_per_eval:
+            self.assertTrue(ablation_algo.multiplies_by_inputs)
+            if isinstance(ablation_algo, FeatureAblation) and test_future:
+                attributions = ablation_algo.attribute_future(
+                    test_input,
+                    target=target,
+                    feature_mask=feature_mask,
+                    additional_forward_args=additional_input,
+                    baselines=baselines,
+                    perturbations_per_eval=batch_size,
+                    **kwargs,
+                ).wait()
+            else:
+                attributions = ablation_algo.attribute(
+                    test_input,
+                    target=target,
+                    feature_mask=feature_mask,
+                    additional_forward_args=additional_input,
+                    baselines=baselines,
+                    perturbations_per_eval=batch_size,
+                    **kwargs,
+                )
+            if isinstance(expected_ablation, tuple):
+                for i in range(len(expected_ablation)):
+                    expected = expected_ablation[i]
+                    if not isinstance(expected, torch.Tensor):
+                        expected = torch.tensor(expected)
 
-                        self.assertEqual(attributions[i].shape, expected.shape)
-                        self.assertEqual(attributions[i].dtype, expected.dtype)
-                        assertTensorAlmostEqual(self, attributions[i], expected)
-                else:
-                    if not isinstance(expected_ablation, torch.Tensor):
-                        expected_ablation = torch.tensor(expected_ablation)
+                    self.assertEqual(attributions[i].shape, expected.shape)
+                    self.assertEqual(attributions[i].dtype, expected.dtype)
+                    assertTensorAlmostEqual(self, attributions[i], expected)
+            else:
+                if not isinstance(expected_ablation, torch.Tensor):
+                    expected_ablation = torch.tensor(expected_ablation)
 
-                    self.assertEqual(attributions.shape, expected_ablation.shape)
-                    self.assertEqual(attributions.dtype, expected_ablation.dtype)
-                    assertTensorAlmostEqual(self, attributions, expected_ablation)
+                self.assertEqual(attributions.shape, expected_ablation.shape)
+                self.assertEqual(attributions.dtype, expected_ablation.dtype)
+                assertTensorAlmostEqual(self, attributions, expected_ablation)
+
+
+# pyrefly: ignore [invalid-inheritance]
+class TestParseForwardOutput(BaseTest):
+
+    def test_parse_forward_out_tensor_passthrough(self) -> None:
+        input_tensor = torch.tensor([[1.0, 2.0], [3.0, 4.0]])
+        result = _parse_forward_out(input_tensor)
+
+        self.assertIs(result, input_tensor)
+        assertTensorAlmostEqual(self, result, input_tensor)
+
+    def test_parse_forward_out_python_int(self) -> None:
+        input_value = 42
+        result = _parse_forward_out(input_value)
+
+        self.assertIsInstance(result, Tensor)
+        self.assertEqual(result.dtype, torch.int64)
+        assertTensorAlmostEqual(self, result, torch.tensor(42))
+
+    def test_parse_forward_out_python_float(self) -> None:
+        input_value = 3.14
+        result = _parse_forward_out(input_value)
+
+        self.assertIsInstance(result, Tensor)
+        self.assertEqual(result.dtype, torch.float64)
+        assertTensorAlmostEqual(self, result, torch.tensor(3.14))
+
+    def test_parse_forward_out_invalid_none(self) -> None:
+        with self.assertRaises(AssertionError):
+            _parse_forward_out(None)
+
+
+# pyrefly: ignore [invalid-inheritance]
+class TestFormatResult(BaseTest):
+
+    def test_format_result_single_tensor_no_weights(self) -> None:
+        total_attrib: list[torch.Tensor] = [
+            torch.tensor([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
+        ]
+        weights: list[torch.Tensor] = []
+        is_inputs_tuple = False
+        use_weights = False
+
+        result = format_result(total_attrib, weights, is_inputs_tuple, use_weights)
+
+        self.assertIsInstance(result, Tensor)
+        assert isinstance(result, Tensor)  # Type narrowing for pyre
+        self.assertEqual(result.shape, (2, 3))
+        assertTensorAlmostEqual(
+            self, result, torch.tensor([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
+        )
+
+    def test_format_result_tuple_output_no_weights(self) -> None:
+        total_attrib: list[torch.Tensor] = [
+            torch.tensor([[1.0, 2.0], [3.0, 4.0]]),
+            torch.tensor([[5.0, 6.0], [7.0, 8.0]]),
+        ]
+        weights: list[torch.Tensor] = []
+        is_inputs_tuple = True
+        use_weights = False
+
+        result = format_result(total_attrib, weights, is_inputs_tuple, use_weights)
+
+        self.assertIsInstance(result, tuple)
+        self.assertEqual(len(result), 2)
+        assertTensorAlmostEqual(self, result[0], torch.tensor([[1.0, 2.0], [3.0, 4.0]]))
+        assertTensorAlmostEqual(self, result[1], torch.tensor([[5.0, 6.0], [7.0, 8.0]]))
+
+    def test_format_result_single_tensor_with_weights(self) -> None:
+        total_attrib: list[torch.Tensor] = [
+            torch.tensor([[10.0, 20.0, 30.0], [40.0, 50.0, 60.0]])
+        ]
+        weights: list[torch.Tensor] = [
+            torch.tensor([[2.0, 4.0, 5.0], [8.0, 10.0, 12.0]])
+        ]
+        is_inputs_tuple = False
+        use_weights = True
+
+        result = format_result(total_attrib, weights, is_inputs_tuple, use_weights)
+
+        self.assertIsInstance(result, Tensor)
+        expected = torch.tensor([[5.0, 5.0, 6.0], [5.0, 5.0, 5.0]])
+        assertTensorAlmostEqual(self, result, expected)
+
+    def test_format_result_tuple_output_with_weights(self) -> None:
+        total_attrib: list[torch.Tensor] = [
+            torch.tensor([[10.0, 20.0], [30.0, 40.0]]),
+            torch.tensor([[50.0, 60.0], [70.0, 80.0]]),
+        ]
+        weights: list[torch.Tensor] = [
+            torch.tensor([[2.0, 4.0], [5.0, 8.0]]),
+            torch.tensor([[10.0, 12.0], [14.0, 16.0]]),
+        ]
+        is_inputs_tuple = True
+        use_weights = True
+
+        result = format_result(total_attrib, weights, is_inputs_tuple, use_weights)
+
+        self.assertIsInstance(result, tuple)
+        self.assertEqual(len(result), 2)
+        assertTensorAlmostEqual(self, result[0], torch.tensor([[5.0, 5.0], [6.0, 5.0]]))
+        assertTensorAlmostEqual(self, result[1], torch.tensor([[5.0, 5.0], [5.0, 5.0]]))
+
+    def test_format_result_integer_dtype_no_weights(self) -> None:
+        total_attrib: list[torch.Tensor] = [
+            torch.tensor([[1, 2, 3], [4, 5, 6]], dtype=torch.int32)
+        ]
+        weights: list[torch.Tensor] = []
+        is_inputs_tuple = False
+        use_weights = False
+
+        result = format_result(total_attrib, weights, is_inputs_tuple, use_weights)
+
+        self.assertIsInstance(result, Tensor)
+        assert isinstance(result, Tensor)  # Type narrowing for pyre
+        self.assertEqual(result.dtype, torch.int32)
+        assertTensorAlmostEqual(
+            self, result, torch.tensor([[1, 2, 3], [4, 5, 6]], dtype=torch.int32)
+        )
+
+
+# pyrefly: ignore [invalid-inheritance]
+class TestCheckOutputShapeValid(BaseTest):
+    def test_valid_output_shape_scaling(self) -> None:
+        inputs = (torch.randn(4, 3),)
+        num_examples = 2
+        initial_eval = torch.randn(2, 5)
+        modified_eval = torch.randn(4, 5)
+        perturbations_per_eval = 2
+
+        check_output_shape_valid(
+            inputs=inputs,
+            num_examples=num_examples,
+            initial_eval=initial_eval,
+            modified_eval=modified_eval,
+            perturbations_per_eval=perturbations_per_eval,
+        )
+
+    def test_invalid_output_shape_scaling(self) -> None:
+        inputs = (torch.randn(4, 3),)
+        num_examples = 2
+        initial_eval = torch.randn(2, 5)
+        modified_eval = torch.randn(6, 5)
+        perturbations_per_eval = 2
+
+        with self.assertRaises(AssertionError):
+            check_output_shape_valid(
+                inputs=inputs,
+                num_examples=num_examples,
+                initial_eval=initial_eval,
+                modified_eval=modified_eval,
+                perturbations_per_eval=perturbations_per_eval,
+            )
+
+    def test_skip_validation_when_perturbations_per_eval_is_one(self) -> None:
+        inputs = (torch.randn(4, 3),)
+        num_examples = 2
+        initial_eval = torch.randn(2, 5)
+        modified_eval = torch.randn(3, 5)
+        perturbations_per_eval = 1
+
+        check_output_shape_valid(
+            inputs=inputs,
+            num_examples=num_examples,
+            initial_eval=initial_eval,
+            modified_eval=modified_eval,
+            perturbations_per_eval=perturbations_per_eval,
+        )
+
+    def test_invalid_batch_size_not_divisible_by_num_examples(self) -> None:
+        inputs = (torch.randn(5, 3),)
+        num_examples = 2
+        initial_eval = torch.randn(2, 5)
+        modified_eval = torch.randn(5, 5)
+        perturbations_per_eval = 2
+
+        with self.assertRaises(AssertionError):
+            check_output_shape_valid(
+                inputs=inputs,
+                num_examples=num_examples,
+                initial_eval=initial_eval,
+                modified_eval=modified_eval,
+                perturbations_per_eval=perturbations_per_eval,
+            )
+
+
+# pyrefly: ignore [invalid-inheritance]
+class TestShouldSkipInputsAndWarn(BaseTest):
+    def test_skip_when_batch_size_less_than_min_examples(self) -> None:
+        current_feature_idxs = [0, 1]
+        feature_idx_to_tensor_idx = {0: [0], 1: [0]}
+        formatted_inputs = (torch.tensor([[1.0, 2.0], [3.0, 4.0]]),)
+        min_examples_per_batch_grouped = 3
+
+        with unittest.mock.patch(
+            "captum.attr._core.feature_ablation.logger"
+        ) as mock_logger:
+            result = _should_skip_inputs_and_warn(
+                current_feature_idxs,
+                feature_idx_to_tensor_idx,
+                formatted_inputs,
+                min_examples_per_batch_grouped,
+            )
+
+        self.assertTrue(result)
+        mock_logger.warning.assert_called_once()
+
+    def test_no_skip_when_batch_size_equal_to_min_examples(self) -> None:
+        current_feature_idxs = [0, 1]
+        feature_idx_to_tensor_idx = {0: [0], 1: [0]}
+        formatted_inputs = (torch.tensor([[1.0, 2.0], [3.0, 4.0]]),)
+        min_examples_per_batch_grouped = 2
+
+        result = _should_skip_inputs_and_warn(
+            current_feature_idxs,
+            feature_idx_to_tensor_idx,
+            formatted_inputs,
+            min_examples_per_batch_grouped,
+        )
+
+        self.assertFalse(result)
+
+    def test_skip_when_all_tensors_empty(self) -> None:
+        current_feature_idxs = [0]
+        feature_idx_to_tensor_idx = {0: [0]}
+        formatted_inputs = (torch.tensor([]),)
+
+        with unittest.mock.patch(
+            "captum.attr._core.feature_ablation.logger"
+        ) as mock_logger:
+            result = _should_skip_inputs_and_warn(
+                current_feature_idxs,
+                feature_idx_to_tensor_idx,
+                formatted_inputs,
+            )
+
+        self.assertTrue(result)
+        mock_logger.info.assert_called_once()
+
+    def test_no_skip_when_tensors_not_empty(self) -> None:
+        current_feature_idxs = [0, 1]
+        feature_idx_to_tensor_idx = {0: [0], 1: [0]}
+        formatted_inputs = (torch.tensor([[1.0, 2.0], [3.0, 4.0]]),)
+
+        result = _should_skip_inputs_and_warn(
+            current_feature_idxs,
+            feature_idx_to_tensor_idx,
+            formatted_inputs,
+        )
+
+        self.assertFalse(result)
 
 
 if __name__ == "__main__":

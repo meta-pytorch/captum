@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 import unittest
 from typing import Any, Callable, List, Optional, Tuple, Union
 
 import torch
-
 from captum._utils.typing import TargetType, TensorOrTupleOfTensorsGeneric
 from captum.attr._core.gradient_shap import GradientShap
 from captum.attr._core.layer.layer_gradient_shap import (
@@ -182,8 +186,6 @@ class Test(BaseTest):
         expected_delta: Optional[Tensor] = None,
         n_samples: int = 5,
         attribute_to_layer_input: bool = False,
-        # pyre-fixme[2]: Parameter `add_args` has type `None`
-        # but type `Any` is specified.
         add_args: Any = None,
     ) -> None:
         lgs = LayerGradientShap(model, layer)

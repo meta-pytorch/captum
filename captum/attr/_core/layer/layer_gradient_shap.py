@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 import typing
@@ -8,7 +13,11 @@ from typing import Any, Callable, cast, Dict, List, Literal, Optional, Tuple, Un
 import numpy as np
 import torch
 from captum._utils.gradient import _forward_layer_eval, compute_layer_gradients_and_eval
-from captum._utils.typing import TargetType, TensorOrTupleOfTensorsGeneric
+from captum._utils.typing import (
+    LayerAttributionOutput,
+    TargetType,
+    TensorOrTupleOfTensorsGeneric,
+)
 from captum.attr._core.gradient_shap import _scale_input
 from captum.attr._core.noise_tunnel import NoiseTunnel
 from captum.attr._utils.attribution import GradientAttribution, LayerAttribution
@@ -117,7 +126,7 @@ class LayerGradientShap(LayerAttribution, GradientAttribution):
         *,
         return_convergence_delta: Literal[True],
         attribute_to_layer_input: bool = False,
-    ) -> Tuple[Union[Tensor, Tuple[Tensor, ...]], Tensor]: ...
+    ) -> Tuple[LayerAttributionOutput, Tensor]: ...
 
     @typing.overload
     @log_usage(part_of_slo=True)
@@ -133,7 +142,7 @@ class LayerGradientShap(LayerAttribution, GradientAttribution):
         additional_forward_args: Optional[object] = None,
         return_convergence_delta: Literal[False] = False,
         attribute_to_layer_input: bool = False,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]: ...
+    ) -> LayerAttributionOutput: ...
 
     @log_usage(part_of_slo=True)
     def attribute(
@@ -309,7 +318,7 @@ class LayerGradientShap(LayerAttribution, GradientAttribution):
 
         nt = NoiseTunnel(input_min_baseline_x_grad)
 
-        attributions = nt.attribute.__wrapped__(
+        attributions = cast(Any, nt.attribute).__wrapped__(
             nt,  # self
             inputs,
             nt_type="smoothgrad",
@@ -388,7 +397,7 @@ class LayerInputBaselineXGradient(LayerAttribution, GradientAttribution):
         return_convergence_delta: Literal[True],
         attribute_to_layer_input: bool = False,
         grad_kwargs: Optional[Dict[str, Any]] = None,
-    ) -> Tuple[Union[Tensor, Tuple[Tensor, ...]], Tensor]: ...
+    ) -> Tuple[LayerAttributionOutput, Tensor]: ...
 
     @typing.overload
     def attribute(
@@ -400,7 +409,7 @@ class LayerInputBaselineXGradient(LayerAttribution, GradientAttribution):
         return_convergence_delta: Literal[False] = False,
         attribute_to_layer_input: bool = False,
         grad_kwargs: Optional[Dict[str, Any]] = None,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]: ...
+    ) -> LayerAttributionOutput: ...
 
     @log_usage(part_of_slo=True)
     def attribute(  # type: ignore

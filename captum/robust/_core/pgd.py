@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 from typing import Any, Callable, Optional, Tuple, Union
 
@@ -67,9 +72,10 @@ class PGD(Perturbation):
         """
         super().__init__()
         self.forward_func = forward_func
-        self.fgsm = FGSM(forward_func, loss_func)
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.bound = lambda x: torch.clamp(x, min=lower_bound, max=upper_bound)
+        self.fgsm: FGSM = FGSM(forward_func, loss_func)
+        self.bound: Callable[[Tensor], Tensor] = lambda x: torch.clamp(
+            x, min=lower_bound, max=upper_bound
+        )
 
     @log_usage(part_of_slo=False)
     def perturb(
@@ -78,7 +84,6 @@ class PGD(Perturbation):
         radius: float,
         step_size: float,
         step_num: int,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
         target: Any,
         additional_forward_args: Optional[object] = None,
         targeted: bool = False,

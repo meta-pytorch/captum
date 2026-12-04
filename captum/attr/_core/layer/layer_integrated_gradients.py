@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 import functools
 import warnings
@@ -8,6 +13,7 @@ from typing import (
     Callable,
     cast,
     Dict,
+    Generic,
     List,
     Literal,
     Optional,
@@ -23,7 +29,12 @@ from captum._utils.common import (
     _format_outputs,
 )
 from captum._utils.gradient import _forward_layer_eval, _run_forward
-from captum._utils.typing import BaselineType, ModuleOrModuleList, TargetType
+from captum._utils.typing import (
+    BaselineType,
+    LayerAttributionOutput,
+    LayerOrLayers,
+    TargetType,
+)
 from captum.attr._core.integrated_gradients import IntegratedGradients
 from captum.attr._utils.attribution import GradientAttribution, LayerAttribution
 from captum.attr._utils.common import (
@@ -37,7 +48,9 @@ from torch.nn import Module
 from torch.nn.parallel.scatter_gather import scatter
 
 
-class LayerIntegratedGradients(LayerAttribution, GradientAttribution):
+class LayerIntegratedGradients(
+    LayerAttribution, GradientAttribution, Generic[LayerOrLayers]
+):
     r"""
     Layer Integrated Gradients is a variant of Integrated Gradients that assigns
     an importance score to layer inputs or outputs, depending on whether we
@@ -57,10 +70,37 @@ class LayerIntegratedGradients(LayerAttribution, GradientAttribution):
     https://arxiv.org/abs/1703.01365
     """
 
+    @overload
+    def __init__(
+        self: "LayerIntegratedGradients[Module]",
+        forward_func: Callable[..., Tensor],
+        layer: Module | Tensor,
+        device_ids: list[int] | None = None,
+        multiply_by_inputs: bool = True,
+    ) -> None: ...
+
+    @overload
+    def __init__(
+        self: "LayerIntegratedGradients[list[Module]]",
+        forward_func: Callable[..., Tensor],
+        layer: list[Any],
+        device_ids: list[int] | None = None,
+        multiply_by_inputs: bool = True,
+    ) -> None: ...
+
+    @overload
+    def __init__(
+        self: "LayerIntegratedGradients[None]",
+        forward_func: Callable[..., Tensor],
+        layer: None,
+        device_ids: list[int] | None = None,
+        multiply_by_inputs: bool = True,
+    ) -> None: ...
+
     def __init__(
         self,
         forward_func: Callable[..., Tensor],
-        layer: ModuleOrModuleList,
+        layer: Any,
         device_ids: Union[None, List[int]] = None,
         multiply_by_inputs: bool = True,
     ) -> None:
@@ -109,7 +149,9 @@ class LayerIntegratedGradients(LayerAttribution, GradientAttribution):
         """
         LayerAttribution.__init__(self, forward_func, layer, device_ids=device_ids)
         GradientAttribution.__init__(self, forward_func)
-        self.ig = IntegratedGradients(forward_func, multiply_by_inputs)
+        self.ig: IntegratedGradients = IntegratedGradients(
+            forward_func, multiply_by_inputs
+        )
 
         if isinstance(layer, list) and len(layer) > 1:
             warnings.warn(
@@ -138,7 +180,7 @@ class LayerIntegratedGradients(LayerAttribution, GradientAttribution):
             else:
                 # scatter method does not have a precise enough return type in its
                 # stub, so suppress the type warning.
-                scattered_inputs = scatter(  # type:ignore
+                scattered_inputs = scatter(  # type: ignore
                     # pyre-fixme[6]: For 1st argument expected `Tensor` but got
                     #  `Union[Tensor, typing.Tuple[Tensor, ...]]`.
                     inputs,
@@ -169,13 +211,34 @@ class LayerIntegratedGradients(LayerAttribution, GradientAttribution):
                     )
 
                     if is_layer_tuple:
+                        replacement_outputs = scattered_inputs_dict[device][
+                            num_outputs_cumsum[layer_idx] : num_outputs_cumsum[
+                                layer_idx + 1
+                            ]
+                        ]
+                        if hook_outputs is not None and isinstance(
+                            hook_outputs, (tuple, list)
+                        ):
+                            replacement_output_iter = iter(replacement_outputs)
+                            replaced_outputs = [
+                                (
+                                    next(replacement_output_iter)
+                                    if isinstance(hook_output, Tensor)
+                                    else hook_output
+                                )
+                                for hook_output in hook_outputs
+                            ]
+                            return cast(
+                                Union[Tensor, Tuple[Tensor, ...]],
+                                (
+                                    tuple(replaced_outputs)
+                                    if isinstance(hook_outputs, tuple)
+                                    else replaced_outputs
+                                ),
+                            )
                         return cast(
                             Union[Tensor, Tuple[Tensor, ...]],
-                            scattered_inputs_dict[device][
-                                num_outputs_cumsum[layer_idx] : num_outputs_cumsum[
-                                    layer_idx + 1
-                                ]
-                            ],
+                            replacement_outputs,
                         )
 
                     return scattered_inputs_dict[device][num_outputs_cumsum[layer_idx]]
@@ -235,61 +298,81 @@ class LayerIntegratedGradients(LayerAttribution, GradientAttribution):
         return _gradient_func
 
     @overload
-    @log_usage(part_of_slo=True)
     def attribute(
-        self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
-        baselines: BaselineType,
-        target: TargetType,
-        additional_forward_args: Optional[object],
-        n_steps: int,
-        method: str,
-        internal_batch_size: Union[None, int],
-        return_convergence_delta: Literal[False],
-        attribute_to_layer_input: bool,
-        grad_kwargs: Optional[Dict[str, Any]],
-    ) -> Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]]: ...
-
-    @overload
-    @log_usage(part_of_slo=True)
-    def attribute(  # type: ignore
-        self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
-        baselines: BaselineType,
-        target: TargetType,
-        additional_forward_args: Optional[object],
-        n_steps: int,
-        method: str,
-        internal_batch_size: Union[None, int],
-        return_convergence_delta: Literal[True],
-        attribute_to_layer_input: bool,
-        grad_kwargs: Optional[Dict[str, Any]],
-    ) -> Tuple[
-        Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]],
-        Tensor,
-    ]: ...
-
-    @overload
-    @log_usage(part_of_slo=True)
-    def attribute(
-        self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        self: "LayerIntegratedGradients[Module]",
+        inputs: Tensor | tuple[Tensor, ...],
         baselines: BaselineType = None,
         target: TargetType = None,
-        additional_forward_args: Optional[object] = None,
+        additional_forward_args: object | None = None,
         n_steps: int = 50,
         method: str = "gausslegendre",
-        internal_batch_size: Union[None, int] = None,
+        internal_batch_size: int | None = None,
+        return_convergence_delta: Literal[False] = False,
+        attribute_to_layer_input: bool = False,
+        grad_kwargs: dict[str, Any] | None = None,
+    ) -> LayerAttributionOutput: ...
+
+    @overload
+    def attribute(
+        self: "LayerIntegratedGradients[Module]",
+        inputs: Tensor | tuple[Tensor, ...],
+        baselines: BaselineType = None,
+        target: TargetType = None,
+        additional_forward_args: object | None = None,
+        n_steps: int = 50,
+        method: str = "gausslegendre",
+        internal_batch_size: int | None = None,
+        *,
+        return_convergence_delta: Literal[True],
+        attribute_to_layer_input: bool = False,
+        grad_kwargs: dict[str, Any] | None = None,
+    ) -> tuple[LayerAttributionOutput, Tensor]: ...
+
+    @overload
+    def attribute(
+        self: "LayerIntegratedGradients[list[Module]]",
+        inputs: Tensor | tuple[Tensor, ...],
+        baselines: BaselineType = None,
+        target: TargetType = None,
+        additional_forward_args: object | None = None,
+        n_steps: int = 50,
+        method: str = "gausslegendre",
+        internal_batch_size: int | None = None,
+        return_convergence_delta: Literal[False] = False,
+        attribute_to_layer_input: bool = False,
+        grad_kwargs: dict[str, Any] | None = None,
+    ) -> list[LayerAttributionOutput]: ...
+
+    @overload
+    def attribute(
+        self: "LayerIntegratedGradients[list[Module]]",
+        inputs: Tensor | tuple[Tensor, ...],
+        baselines: BaselineType = None,
+        target: TargetType = None,
+        additional_forward_args: object | None = None,
+        n_steps: int = 50,
+        method: str = "gausslegendre",
+        internal_batch_size: int | None = None,
+        *,
+        return_convergence_delta: Literal[True],
+        attribute_to_layer_input: bool = False,
+        grad_kwargs: dict[str, Any] | None = None,
+    ) -> tuple[list[LayerAttributionOutput], Tensor]: ...
+
+    @overload
+    def attribute(
+        self,
+        inputs: Tensor | tuple[Tensor, ...],
+        baselines: BaselineType = None,
+        target: TargetType = None,
+        additional_forward_args: object | None = None,
+        n_steps: int = 50,
+        method: str = "gausslegendre",
+        internal_batch_size: int | None = None,
         return_convergence_delta: bool = False,
         attribute_to_layer_input: bool = False,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
-    ) -> Union[
-        Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]],
-        Tuple[
-            Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]],
-            Tensor,
-        ],
-    ]: ...
+        grad_kwargs: dict[str, Any] | None = None,
+    ) -> LayerAttributionOutput | tuple[LayerAttributionOutput, Tensor]: ...
 
     @log_usage(part_of_slo=True)
     def attribute(
@@ -515,7 +598,9 @@ class LayerIntegratedGradients(LayerAttribution, GradientAttribution):
             )
 
         if self.device_ids is None:
-            self.device_ids = getattr(self.forward_func, "device_ids", None)
+            self.device_ids: list[int] | None = getattr(
+                self.forward_func, "device_ids", None
+            )
 
         inputs_layer = _forward_layer_eval(
             self.forward_func,

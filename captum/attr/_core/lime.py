@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 import inspect
 import math
@@ -68,7 +73,7 @@ class LimeBase(PerturbationAttribution):
 
     def __init__(
         self,
-        forward_func: Callable[..., Tensor],
+        forward_func: Callable[..., Union[int, float, Tensor]],
         interpretable_model: Model,
         similarity_func: Callable[
             ...,
@@ -428,6 +433,11 @@ class LimeBase(PerturbationAttribution):
         expanded_additional_args = None
         expanded_target = None
         gen_perturb_func = self._get_perturb_generator_func(inputs, **kwargs)
+        model_input_multiplier = self._get_model_input_multiplier(**kwargs)
+        assert model_input_multiplier >= 1, (
+            "Model input multiplier must be a positive integer, "
+            f"received {model_input_multiplier}."
+        )
 
         if show_progress:
             attr_progress = progress(
@@ -460,21 +470,26 @@ class LimeBase(PerturbationAttribution):
             )
 
             if len(curr_model_inputs) == perturbations_per_eval:
+                num_model_inputs = len(curr_model_inputs) * model_input_multiplier
                 if expanded_additional_args is None:
                     expanded_additional_args = _expand_additional_forward_args(
-                        additional_forward_args, len(curr_model_inputs)
+                        additional_forward_args, num_model_inputs
                     )
                 if expanded_target is None:
-                    expanded_target = _expand_target(target, len(curr_model_inputs))
+                    expanded_target = _expand_target(target, num_model_inputs)
 
                 model_out = self._evaluate_batch(
                     curr_model_inputs,
                     expanded_target,
                     expanded_additional_args,
                     device,
+                    len(curr_model_inputs),
+                    model_input_multiplier,
+                    **kwargs,
                 )
 
                 if show_progress:
+                    # pyrefly: ignore [unbound-name]
                     attr_progress.update()
 
                 outputs.append(model_out)
@@ -482,21 +497,27 @@ class LimeBase(PerturbationAttribution):
                 curr_model_inputs = []
 
         if len(curr_model_inputs) > 0:
+            num_model_inputs = len(curr_model_inputs) * model_input_multiplier
             expanded_additional_args = _expand_additional_forward_args(
-                additional_forward_args, len(curr_model_inputs)
+                additional_forward_args, num_model_inputs
             )
-            expanded_target = _expand_target(target, len(curr_model_inputs))
+            expanded_target = _expand_target(target, num_model_inputs)
             model_out = self._evaluate_batch(
                 curr_model_inputs,
                 expanded_target,
                 expanded_additional_args,
                 device,
+                len(curr_model_inputs),
+                model_input_multiplier,
+                **kwargs,
             )
             if show_progress:
+                # pyrefly: ignore [unbound-name]
                 attr_progress.update()
             outputs.append(model_out)
 
         if show_progress:
+            # pyrefly: ignore [unbound-name]
             attr_progress.close()
 
         # Argument 1 to "cat" has incompatible type
@@ -548,8 +569,7 @@ class LimeBase(PerturbationAttribution):
 
         return generate_perturbation
 
-    # pyre-fixme[24] Generic type `Callable` expects 2 type parameters.
-    def attribute_future(self) -> Callable:
+    def attribute_future(self) -> None:
         r"""
         This method is not implemented for LimeBase.
         """
@@ -563,6 +583,9 @@ class LimeBase(PerturbationAttribution):
         expanded_target: TargetType,
         expanded_additional_args: object,
         device: torch.device,
+        num_interp_inputs: int,
+        model_input_multiplier: int,
+        **kwargs: Any,
     ) -> Tensor:
         model_out = _run_forward(
             self.forward_func,
@@ -570,14 +593,36 @@ class LimeBase(PerturbationAttribution):
             expanded_target,
             expanded_additional_args,
         )
+        expected_num_outputs = num_interp_inputs * model_input_multiplier
         if isinstance(model_out, Tensor):
-            assert model_out.numel() == len(curr_model_inputs), (
+            assert model_out.numel() == expected_num_outputs, (
                 "Number of outputs is not appropriate, must return "
                 "one output per perturbed input"
             )
         if isinstance(model_out, Tensor):
-            return model_out.flatten()
+            return self._aggregate_model_outputs(
+                model_out.flatten(),
+                num_interp_inputs,
+                model_input_multiplier,
+                **kwargs,
+            )
+        assert expected_num_outputs == 1, (
+            "Forward function must return a Tensor when each interpretable "
+            "sample expands to multiple model inputs."
+        )
         return torch.tensor([model_out], device=device)
+
+    def _get_model_input_multiplier(self, **kwargs: Any) -> int:
+        return 1
+
+    def _aggregate_model_outputs(
+        self,
+        model_out: Tensor,
+        num_interp_inputs: int,
+        model_input_multiplier: int,
+        **kwargs: Any,
+    ) -> Tensor:
+        return model_out
 
     def has_convergence_delta(self) -> bool:
         return False
@@ -591,30 +636,42 @@ class LimeBase(PerturbationAttribution):
 # for Lime child implementation.
 
 
-# pyre-fixme[3]: Return type must be annotated.
-# pyre-fixme[2]: Parameter must be annotated.
-def default_from_interp_rep_transform(curr_sample, original_inputs, **kwargs):
+def default_from_interp_rep_transform(
+    curr_sample: Tensor,
+    original_inputs: TensorOrTupleOfTensorsGeneric,
+    **kwargs: Any,
+) -> TensorOrTupleOfTensorsGeneric:
+
     assert (
         "feature_mask" in kwargs
     ), "Must provide feature_mask to use default interpretable representation transform"
     assert (
         "baselines" in kwargs
     ), "Must provide baselines to use default interpretable representation transform"
-    feature_mask = kwargs["feature_mask"]
+    feature_mask: TensorOrTupleOfTensorsGeneric = kwargs["feature_mask"]
     if isinstance(feature_mask, Tensor):
         binary_mask = curr_sample[0][feature_mask].bool()
         return (
+            # pyrefly: ignore [missing-attribute]
             binary_mask.to(original_inputs.dtype) * original_inputs
-            + (~binary_mask).to(original_inputs.dtype) * kwargs["baselines"]
+            + (~binary_mask).to(
+                original_inputs.dtype  # pyrefly: ignore [missing-attribute]
+            )  # pyrefly: ignore [missing-attribute]
+            * kwargs["baselines"]  # pyrefly: ignore [missing-attribute]
         )
     else:
         binary_mask = tuple(
             curr_sample[0][feature_mask[j]].bool() for j in range(len(feature_mask))
         )
-        return tuple(
-            binary_mask[j].to(original_inputs[j].dtype) * original_inputs[j]
-            + (~binary_mask[j]).to(original_inputs[j].dtype) * kwargs["baselines"][j]
-            for j in range(len(feature_mask))
+
+        return cast(
+            TensorOrTupleOfTensorsGeneric,
+            tuple(
+                binary_mask[j].to(original_inputs[j].dtype) * original_inputs[j]
+                + (~binary_mask[j]).to(original_inputs[j].dtype)
+                * kwargs["baselines"][j]
+                for j in range(len(feature_mask))
+            ),
         )
 
 
@@ -653,9 +710,12 @@ def get_exp_kernel_similarity_function(
             similarity_fn for Lime or LimeBase.
     """
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def default_exp_kernel(original_inp, perturbed_inp, __, **kwargs):
+    def default_exp_kernel(
+        original_inp: TensorOrTupleOfTensorsGeneric,
+        perturbed_inp: TensorOrTupleOfTensorsGeneric,
+        __: Any,
+        **kwargs: Any,
+    ) -> float:
         flattened_original_inp = _flatten_tensor_or_tuple(original_inp).float()
         flattened_perturbed_inp = _flatten_tensor_or_tuple(perturbed_inp).float()
         if distance_mode == "cosine":
@@ -755,7 +815,7 @@ class Lime(LimeBase):
 
     def __init__(
         self,
-        forward_func: Callable[..., Tensor],
+        forward_func: Callable[..., Union[int, float, Tensor]],
         interpretable_model: Optional[Model] = None,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         similarity_func: Optional[Callable] = None,
@@ -870,6 +930,7 @@ class Lime(LimeBase):
         )
 
     @log_usage(part_of_slo=True)
+    @torch.no_grad()
     def attribute(  # type: ignore
         self,
         inputs: TensorOrTupleOfTensorsGeneric,
@@ -1116,8 +1177,7 @@ class Lime(LimeBase):
             show_progress=show_progress,
         )
 
-    # pyre-fixme[24] Generic type `Callable` expects 2 type parameters.
-    def attribute_future(self) -> Callable:
+    def attribute_future(self) -> None:
         return super().attribute_future()
 
     def _attribute_kwargs(  # type: ignore
@@ -1205,13 +1265,13 @@ class Lime(LimeBase):
                                     curr_inps,
                                     curr_feature_mask,
                                     coefs,
-                                    num_interp_features,
                                     is_inputs_tuple,
                                 )
                             )
                         else:
                             output_list.append(coefs.reshape(1, -1))  # type: ignore
 
+                    # pyrefly: ignore [bad-return, bad-specialization]
                     return _reduce_list(output_list)
                 else:
                     raise AssertionError(
@@ -1244,12 +1304,11 @@ class Lime(LimeBase):
                 formatted_inputs,
                 feature_mask,
                 coefs,
-                num_interp_features,
                 is_inputs_tuple,
                 leading_dim_one=(bsz > 1),
             )
         else:
-            return coefs
+            return cast(TensorOrTupleOfTensorsGeneric, coefs)
 
     @typing.overload
     def _convert_output_shape(
@@ -1257,7 +1316,6 @@ class Lime(LimeBase):
         formatted_inp: Tuple[Tensor, ...],
         feature_mask: Tuple[Tensor, ...],
         coefs: Tensor,
-        num_interp_features: int,
         is_inputs_tuple: Literal[True],
         leading_dim_one: bool = False,
     ) -> Tuple[Tensor, ...]: ...
@@ -1268,7 +1326,6 @@ class Lime(LimeBase):
         formatted_inp: Tuple[Tensor, ...],
         feature_mask: Tuple[Tensor, ...],
         coefs: Tensor,
-        num_interp_features: int,
         is_inputs_tuple: Literal[False],
         leading_dim_one: bool = False,
     ) -> Tensor: ...
@@ -1279,7 +1336,6 @@ class Lime(LimeBase):
         formatted_inp: Tuple[Tensor, ...],
         feature_mask: Tuple[Tensor, ...],
         coefs: Tensor,
-        num_interp_features: int,
         is_inputs_tuple: bool,
         leading_dim_one: bool = False,
     ) -> Union[Tensor, Tuple[Tensor, ...]]: ...
@@ -1289,21 +1345,17 @@ class Lime(LimeBase):
         formatted_inp: Tuple[Tensor, ...],
         feature_mask: Tuple[Tensor, ...],
         coefs: Tensor,
-        num_interp_features: int,
         is_inputs_tuple: bool,
         leading_dim_one: bool = False,
     ) -> Union[Tensor, Tuple[Tensor, ...]]:
-        coefs = coefs.flatten()
+        coefs = coefs.flatten().to(dtype=torch.float)
         attr = [
             torch.zeros_like(single_inp, dtype=torch.float)
             for single_inp in formatted_inp
         ]
-        for tensor_ind in range(len(formatted_inp)):
-            for single_feature in range(num_interp_features):
-                attr[tensor_ind] += (
-                    coefs[single_feature].item()
-                    * (feature_mask[tensor_ind] == single_feature).float()
-                )
+        for single_attr, single_mask in zip(attr, feature_mask, strict=True):
+            coefs = coefs.to(device=single_attr.device)
+            single_attr += coefs[single_mask]
         if leading_dim_one:
             for i in range(len(attr)):
                 attr[i] = attr[i][0:1]

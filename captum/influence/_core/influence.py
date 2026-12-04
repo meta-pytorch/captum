@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 from abc import ABC, abstractmethod
@@ -14,7 +19,9 @@ class DataInfluence(ABC):
     An abstract class to define model data influence skeleton.
     """
 
-    def __init_(self, model: Module, train_dataset: Dataset, **kwargs: Any) -> None:
+    def __init_(
+        self, model: Module, train_dataset: Dataset[Any], **kwargs: Any
+    ) -> None:
         r"""
         Args:
             model (torch.nn.Module): An instance of pytorch model.
@@ -31,8 +38,6 @@ class DataInfluence(ABC):
         self.train_dataset = train_dataset
 
     @abstractmethod
-    # pyre-fixme[3]: Return annotation cannot be `Any`.
-    # pyre-fixme[2]: Parameter annotation cannot be `Any`.
     def influence(self, inputs: Any = None, **kwargs: Any) -> Any:
         r"""
         Args:

@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
-from typing import Callable, List, Optional, Tuple, Union
+from typing import Callable, cast, List, Optional, Tuple, Union
 
 from captum._utils.common import (
     _format_additional_forward_args,
@@ -63,7 +68,7 @@ class NeuronGradient(NeuronAttribution, GradientAttribution):
         neuron_selector: Union[
             int,
             Tuple[Union[int, SliceIntType], ...],
-            Callable[[Union[Tensor, Tuple[Tensor, ...]]], Tensor],
+            Callable[..., Tensor],
         ],
         additional_forward_args: Optional[object] = None,
         attribute_to_neuron_input: bool = False,
@@ -184,7 +189,6 @@ class NeuronGradient(NeuronAttribution, GradientAttribution):
 
         undo_gradient_requirements(inputs_tuple, gradient_mask)
 
-        # pyre-fixme[7]: Expected `Variable[TensorOrTupleOfTensorsGeneric <:
-        # [Tensor, typing.Tuple[Tensor, ...]]]` but got `Union[Tensor,
-        # typing.Tuple[Tensor, ...]]`.
-        return _format_output(is_inputs_tuple, input_grads)
+        return cast(
+            TensorOrTupleOfTensorsGeneric, _format_output(is_inputs_tuple, input_grads)
+        )

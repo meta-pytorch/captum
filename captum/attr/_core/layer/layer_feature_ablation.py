@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 from typing import Any, Callable, cast, Dict, List, Optional, Tuple, Type, Union
 
@@ -12,7 +17,7 @@ from captum._utils.common import (
     _run_forward,
 )
 from captum._utils.gradient import _forward_layer_eval
-from captum._utils.typing import BaselineType, TargetType
+from captum._utils.typing import BaselineType, LayerAttributionOutput, TargetType
 from captum.attr._core.feature_ablation import FeatureAblation
 from captum.attr._utils.attribution import LayerAttribution, PerturbationAttribution
 from captum.log import log_usage
@@ -64,6 +69,7 @@ class LayerFeatureAblation(LayerAttribution, PerturbationAttribution):
         PerturbationAttribution.__init__(self, forward_func)
 
     @log_usage(part_of_slo=True)
+    @torch.no_grad()
     def attribute(
         self,
         inputs: Union[Tensor, Tuple[Tensor, ...]],
@@ -73,7 +79,7 @@ class LayerFeatureAblation(LayerAttribution, PerturbationAttribution):
         layer_mask: Union[None, Tensor, Tuple[Tensor, ...]] = None,
         attribute_to_layer_input: bool = False,
         perturbations_per_eval: int = 1,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]:
+    ) -> LayerAttributionOutput:
         r"""
         Args:
 

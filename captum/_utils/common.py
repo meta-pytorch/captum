@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
-import typing
 from enum import Enum
 from functools import reduce
 from inspect import signature
@@ -27,9 +31,7 @@ from captum._utils.typing import (
     TensorOrTupleOfTensorsGeneric,
     TupleOrTensorOrBoolGeneric,
 )
-
 from torch import device, Tensor
-
 from torch.futures import Future
 from torch.nn import Module
 
@@ -65,7 +67,7 @@ def safe_div(
     denom: Union[Tensor, int, float],
     default_denom: Union[Tensor, int, float] = 1.0,
 ) -> Tensor:
-    r"""
+    """
     A simple utility function to perform `numerator / denom`
     if the statement is undefined => result will be `numerator / default_denorm`
     """
@@ -81,17 +83,17 @@ def safe_div(
     return numerator / torch.where(denom != 0, denom, default_denom)
 
 
-@typing.overload
+@overload
 def _is_tuple(inputs: Tuple[Tensor, ...]) -> Literal[True]: ...
 
 
-@typing.overload
+@overload
 def _is_tuple(inputs: Tensor) -> Literal[False]: ...
 
 
-@typing.overload
+@overload
 def _is_tuple(
-    inputs: TensorOrTupleOfTensorsGeneric,  # type: ignore
+    inputs: Union[Tensor, Tuple[Tensor, ...]],
 ) -> bool: ...
 
 
@@ -150,7 +152,7 @@ def _validate_input(
 
 
 def _zeros(inputs: Tuple[Tensor, ...]) -> Tuple[int, ...]:
-    r"""
+    """
     Takes a tuple of tensors as input and returns a tuple that has the same
     length as `inputs` with each element as the integer 0.
     """
@@ -160,6 +162,10 @@ def _zeros(inputs: Tuple[Tensor, ...]) -> Tuple[int, ...]:
 def _format_baseline(
     baselines: BaselineType, inputs: Tuple[Tensor, ...]
 ) -> Tuple[Union[Tensor, int, float], ...]:
+    """
+    Converts baselines to tuple format, returning zeros if None,
+    or wrapping single values in a tuple.
+    """
     if baselines is None:
         return _zeros(inputs)
 
@@ -197,11 +203,8 @@ def _format_feature_mask(
     start_idx: int = 0,
 ) -> Tuple[Tensor, ...]:
     """
-    Format a feature mask into a tuple of tensors.
-    The `inputs` should be correctly formatted first
-    If `feature_mask` is None, assign each non-batch dimension with a consecutive
-    integer from `start_idx`.
-    If `feature_mask` is a tensor, wrap it in a tuple.
+    Converts feature mask to tuple format, auto-generating default mask
+    from start_idx if None.
     """
     if feature_mask is None:
         formatted_mask = []
@@ -240,6 +243,9 @@ def _format_tensor_into_tuples(
 def _format_tensor_into_tuples(
     inputs: Union[None, Tensor, Tuple[Tensor, ...]],
 ) -> Union[None, Tuple[Tensor, ...]]:
+    """
+    Converts tensor inputs to tuple format, returning None unchanged if None.
+    """
     if inputs is None:
         return None
     if not isinstance(inputs, tuple):
@@ -251,9 +257,11 @@ def _format_tensor_into_tuples(
     return inputs
 
 
-# pyre-fixme[3]: Return annotation cannot be `Any`.
-# pyre-fixme[2]: Parameter annotation cannot be `Any`.
 def _format_inputs(inputs: Any, unpack_inputs: bool = True) -> Any:
+    """
+    Returns inputs unchanged if already tuple/list
+    and unpack_inputs=True, otherwise wraps in tuple.
+    """
     return (
         inputs
         if (isinstance(inputs, tuple) or isinstance(inputs, list)) and unpack_inputs
@@ -264,6 +272,9 @@ def _format_inputs(inputs: Any, unpack_inputs: bool = True) -> Any:
 def _format_float_or_tensor_into_tuples(
     inputs: Union[float, Tensor, Tuple[Union[float, Tensor], ...]],
 ) -> Tuple[Union[float, Tensor], ...]:
+    """
+    Converts float or tensor inputs to tuple format, wrapping single values in a tuple.
+    """
     if not isinstance(inputs, tuple):
         assert isinstance(
             inputs, (torch.Tensor, float)
@@ -276,23 +287,28 @@ def _format_float_or_tensor_into_tuples(
 
 @overload
 def _format_additional_forward_args(
-    # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-    additional_forward_args: Union[Tensor, Tuple],
-    # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-) -> Tuple: ...
+    additional_forward_args: Union[Tensor, Tuple[Any, ...]],
+) -> Tuple[Any, ...]: ...
 
 
 @overload
-def _format_additional_forward_args(  # type: ignore
+def _format_additional_forward_args(
+    additional_forward_args: None,
+) -> None: ...
+
+
+@overload
+def _format_additional_forward_args(
     additional_forward_args: Optional[object],
-    # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-) -> Union[None, Tuple]: ...
+) -> Optional[Tuple[Any, ...]]: ...
 
 
 def _format_additional_forward_args(
     additional_forward_args: Optional[object],
-    # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-) -> Union[None, Tuple]:
+) -> Optional[Tuple[Any, ...]]:
+    """
+    Converts additional forward args to tuple format, returning None unchanged if None.
+    """
     if additional_forward_args is not None and not isinstance(
         additional_forward_args, tuple
     ):
@@ -373,8 +389,6 @@ def _expand_target(
 def _expand_feature_mask(
     feature_mask: Union[Tensor, Tuple[Tensor, ...]], n_samples: int
 ) -> Tuple[Tensor, ...]:
-    # pyre-fixme[6]: For 1st argument expected `Tensor` but got `Union[Tensor,
-    #  typing.Tuple[Tensor, ...]]`.
     is_feature_mask_tuple = _is_tuple(feature_mask)
     feature_mask = _format_tensor_into_tuples(feature_mask)
     feature_mask_new = tuple(
@@ -482,21 +496,21 @@ def _expand_and_update_feature_mask(n_samples: int, kwargs: dict) -> None:
     kwargs["feature_mask"] = feature_mask
 
 
-@typing.overload
+@overload
 def _format_output(
     is_inputs_tuple: Literal[True],
     output: Tuple[Tensor, ...],
 ) -> Tuple[Tensor, ...]: ...
 
 
-@typing.overload
+@overload
 def _format_output(
     is_inputs_tuple: Literal[False],
     output: Tuple[Tensor, ...],
 ) -> Tensor: ...
 
 
-@typing.overload
+@overload
 def _format_output(
     is_inputs_tuple: bool, output: Tuple[Tensor, ...]
 ) -> Union[Tensor, Tuple[Tensor, ...]]: ...
@@ -505,7 +519,7 @@ def _format_output(
 def _format_output(
     is_inputs_tuple: bool, output: Tuple[Tensor, ...]
 ) -> Union[Tensor, Tuple[Tensor, ...]]:
-    r"""
+    """
     In case input is a tensor and the output is returned in form of a
     tuple we take the first element of the output's tuple to match the
     same shape signatues of the inputs
@@ -520,21 +534,21 @@ def _format_output(
     return output if is_inputs_tuple else output[0]
 
 
-@typing.overload
+@overload
 def _format_outputs(
     is_multiple_inputs: Literal[False],
     outputs: List[Tuple[Tensor, ...]],
 ) -> Union[Tensor, Tuple[Tensor, ...]]: ...
 
 
-@typing.overload
+@overload
 def _format_outputs(
     is_multiple_inputs: Literal[True],
     outputs: List[Tuple[Tensor, ...]],
 ) -> List[Union[Tensor, Tuple[Tensor, ...]]]: ...
 
 
-@typing.overload
+@overload
 def _format_outputs(
     is_multiple_inputs: bool, outputs: List[Tuple[Tensor, ...]]
 ) -> Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]]: ...
@@ -543,6 +557,10 @@ def _format_outputs(
 def _format_outputs(
     is_multiple_inputs: bool, outputs: List[Tuple[Tensor, ...]]
 ) -> Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]]:
+    """
+    Formats list of output tuples: returns list if is_multiple_inputs is True,
+    otherwise single formatted output.
+    """
     assert isinstance(outputs, list), "Outputs must be a list"
     assert is_multiple_inputs or len(outputs) == 1, (
         "outputs should contain multiple inputs or have a single output"
@@ -558,9 +576,7 @@ def _format_outputs(
 
 # pyre-fixme[24] Callable requires 2 arguments
 def _construct_future_forward(original_forward: Callable) -> Callable:
-    # pyre-fixme[3] return type not specified
-    def future_forward(*args: Any, **kwargs: Any):
-        # pyre-fixme[29]: `typing.Type[torch.futures.Future]` is not a function.
+    def future_forward(*args: Any, **kwargs: Any) -> torch.futures.Future[Tensor]:
         fut: torch.futures.Future[Tensor] = torch.futures.Future()
         fut.set_result(original_forward(*args, **kwargs))
         return fut
@@ -571,7 +587,6 @@ def _construct_future_forward(original_forward: Callable) -> Callable:
 def _run_forward(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     forward_func: Callable,
-    # pyre-fixme[2]: Parameter annotation cannot be `Any`.
     inputs: Any,
     target: TargetType = None,
     additional_forward_args: Optional[object] = None,
@@ -734,18 +749,15 @@ def _extract_device(
         and (hook_outputs is None or len(hook_outputs) == 0)
         and len(params) == 0
     ):
-        raise RuntimeError(
-            """Unable to extract device information for the module
-            {}. Both inputs and outputs to the forward hook and
+        message = f"""Unable to extract device information for the module
+            {module}. Both inputs and outputs to the forward hook and
             `module.parameters()` are empty.
             The reason that the inputs to the forward hook are empty
             could be due to the fact that the arguments to that
-            module {} are all named and are passed as named
+            module {module} are all named and are passed as named
             variables to its forward function.
-            """.format(
-                module, module
-            )
-        )
+            """
+        raise RuntimeError(message)
     if hook_inputs is not None and len(hook_inputs) > 0:
         return hook_inputs[0].device
     if hook_outputs is not None and len(hook_outputs) > 0:
@@ -756,7 +768,6 @@ def _extract_device(
 
 def _reduce_list(
     val_list: Sequence[TupleOrTensorOrBoolGeneric],
-    # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
     # pyre-fixme[24]: Generic type `list` expects 1 type parameter, use
     #  `typing.List[<element type>]` to avoid runtime subscripting errors.
     red_func: Callable[[List], Any] = torch.cat,
@@ -765,10 +776,10 @@ def _reduce_list(
     Applies reduction function to given list. If each element in the list is
     a Tensor, applies reduction function to all elements of the list, and returns
     the output Tensor / value. If each element is a boolean, apply any method (or).
-    If each element is a tuple, applies reduction
-    function to corresponding elements of each tuple in the list, and returns
+    If each element is a tuple/list, applies reduction
+    function to corresponding elements of each tuple/list in the list, and returns
     tuple of reduction function outputs with length matching the length of tuple
-    val_list[0]. It is assumed that all tuples in the list have the same length
+    val_list[0]. It is assumed that all tuples/lists in the list have the same length
     and red_func can be applied to all elements in each corresponding position.
     """
     assert len(val_list) > 0, "Cannot reduce empty list!"
@@ -780,7 +791,7 @@ def _reduce_list(
     elif isinstance(val_list[0], bool):
         # pyre-fixme[7]: Expected `TupleOrTensorOrBoolGeneric` but got `bool`.
         return any(val_list)
-    elif isinstance(val_list[0], tuple):
+    elif isinstance(val_list[0], (tuple, list)):
         final_out = []
         # pyre-fixme[6]: For 1st argument expected `pyre_extensions.ReadOnly[Sized]`
         #  but got `TupleOrTensorOrBoolGeneric`.
@@ -792,7 +803,7 @@ def _reduce_list(
     else:
         raise AssertionError(
             "Elements to be reduced can only be"
-            "either Tensors or tuples containing Tensors."
+            "either Tensors or tuples/lists containing Tensors."
         )
     # pyre-fixme[7]: Expected `TupleOrTensorOrBoolGeneric` but got `Tuple[Any, ...]`.
     return tuple(final_out)
@@ -834,9 +845,8 @@ def _flatten_tensor_or_tuple(inp: TensorOrTupleOfTensorsGeneric) -> Tensor:
     return torch.cat([single_inp.flatten() for single_inp in inp])
 
 
-# pyre-fixme[3]: Return annotation cannot be `Any`.
 def _get_module_from_name(model: Module, layer_name: str) -> Any:
-    r"""
+    """
     Returns the module (layer) object, given its (string) name
     in the model.
 
@@ -857,6 +867,18 @@ def _register_backward_hook(
     attr_obj: Union[object, None],
 ) -> List[torch.utils.hooks.RemovableHandle]:
     grad_out: Dict[device, Tensor] = {}
+
+    def backward_pre_hook(
+        module: Module,
+        grad_output: Union[Tensor, Tuple[Tensor, ...]],
+    ) -> None:
+        if isinstance(grad_output, tuple):
+            assert (
+                len(grad_output) == 1
+            ), "Backward hooks not supported for module with >1 output"
+            grad_out[grad_output[0].device] = grad_output[0]
+        else:
+            grad_out[grad_output.device] = grad_output
 
     def forward_hook(
         module: Module,
@@ -897,10 +919,13 @@ def _register_backward_hook(
             inp.register_hook(input_tensor_hook)
             return inp.clone()
 
-    return [
+    hooks = [
         module.register_forward_pre_hook(pre_hook),
         module.register_forward_hook(forward_hook),
     ]
+    if not getattr(module, "inplace", False):
+        hooks.append(module.register_full_backward_pre_hook(backward_pre_hook))
+    return hooks
 
 
 def _get_max_feature_index(feature_mask: Tuple[Tensor, ...]) -> int:
@@ -919,8 +944,8 @@ def _get_feature_idx_to_tensor_idx(
     formatted_feature_mask: Tuple[Tensor, ...],
 ) -> Dict[int, List[int]]:
     """
-    For a given tuple of tensors, return dict of tensor values to list of tensor indices
-    they appear in.
+    For a given tuple of tensors, return dict of tensor values to list of tensor
+    indices they appear in.
     """
     feature_idx_to_tensor_idx: Dict[int, List[int]] = {}
     for i, mask in enumerate(formatted_feature_mask):

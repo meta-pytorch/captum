@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
-from typing import Callable, cast, Generic, List, Optional, Tuple, Type, Union
+from typing import Any, Callable, cast, Generic, List, Optional, Tuple, Type, Union
 
 import torch
 import torch.nn.functional as F
@@ -12,7 +17,7 @@ from captum._utils.common import (
     _validate_target,
 )
 from captum._utils.gradient import compute_gradients
-from captum._utils.typing import ModuleOrModuleList, TargetType
+from captum._utils.typing import LayerOrLayers, TargetType
 from captum.attr._utils.common import (
     _format_input_baseline,
     _sum_rows,
@@ -348,6 +353,10 @@ class PerturbationAttribution(Attribution):
     that we want to interpret or the model itself.
     """
 
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        cls._raise_if_runs_with_grad()
+
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     def __init__(self, forward_func: Callable) -> None:
         r"""
@@ -363,22 +372,51 @@ class PerturbationAttribution(Attribution):
     def multiplies_by_inputs(self) -> bool:
         return True
 
+    @staticmethod
+    def _is_decorated_with_no_grad(method: object) -> bool:
+        # torch.no_grad()(fn) closes over the context manager itself, so the
+        # decorator is identified by the object rather than by any name torch
+        # may change.
+        while method is not None:
+            for cell in getattr(method, "__closure__", None) or ():
+                try:
+                    closed_over = cell.cell_contents
+                except ValueError:
+                    continue
+                if isinstance(
+                    getattr(closed_over, "__self__", closed_over), torch.no_grad
+                ):
+                    return True
+            method = getattr(method, "__wrapped__", None)
+        return False
+
+    @classmethod
+    def _raise_if_runs_with_grad(cls) -> None:
+        method = cls.__dict__.get("attribute")
+        if method is None or cls._is_decorated_with_no_grad(method):
+            return
+        raise TypeError(
+            f"{cls.__module__}.{cls.__qualname__}.attribute should be decorated "
+            "with @torch.no_grad() to avoid wasting memory on an autograd graph "
+            "that perturbation attribution never differentiates."
+        )
+
 
 # mypy false positive "Free type variable expected in Generic[...]" but
-# ModuleOrModuleList is a TypeVar
-class InternalAttribution(Attribution, Generic[ModuleOrModuleList]):  # type: ignore
+# LayerOrLayers is a TypeVar
+class InternalAttribution(Attribution, Generic[LayerOrLayers]):  # type: ignore
     r"""
     Shared base class for LayerAttrubution and NeuronAttribution,
     attribution types that require a model and a particular layer.
     """
 
-    layer: ModuleOrModuleList
+    layer: LayerOrLayers
 
     def __init__(
         self,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         forward_func: Callable,
-        layer: ModuleOrModuleList,
+        layer: LayerOrLayers,
         device_ids: Union[None, List[int]] = None,
     ) -> None:
         r"""
@@ -397,11 +435,10 @@ class InternalAttribution(Attribution, Generic[ModuleOrModuleList]):  # type: ig
         """
         Attribution.__init__(self, forward_func)
         self.layer = layer
-        self.device_ids = device_ids
+        self.device_ids: list[int] | None = device_ids
 
 
-# pyre-fixme[24]: Generic type `InternalAttribution` expects 1 type parameter.
-class LayerAttribution(InternalAttribution):
+class LayerAttribution(InternalAttribution[Any]):
     r"""
     Layer attribution provides attribution values for the given layer, quantifying
     the importance of each neuron within the given layer's output. The output
@@ -413,7 +450,7 @@ class LayerAttribution(InternalAttribution):
         self,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         forward_func: Callable,
-        layer: ModuleOrModuleList,
+        layer: LayerOrLayers,
         device_ids: Union[None, List[int]] = None,
     ) -> None:
         r"""
@@ -469,8 +506,7 @@ class LayerAttribution(InternalAttribution):
         return F.interpolate(layer_attribution, interpolate_dims, mode=interpolate_mode)
 
 
-# pyre-fixme[24]: Generic type `InternalAttribution` expects 1 type parameter.
-class NeuronAttribution(InternalAttribution):
+class NeuronAttribution(InternalAttribution[Module]):
     r"""
     Neuron attribution provides input attribution for a given neuron, quantifying
     the importance of each input feature in the activation of a particular neuron.

@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 import copy
-
 from collections import UserDict
+from dataclasses import dataclass
 from typing import (
     Any,
     cast,
     Dict,
     List,
     Literal,
-    NamedTuple,
     Optional,
     overload,
     Tuple,
@@ -47,6 +51,8 @@ from torch import nn, Tensor
 class DummyTokenizer:
     vocab_size: int = 256
     sos: int = 0
+    pad_token_id: int = sos
+    eos_token_id: int = sos
     unk: int = 1
     sos_str: str = "<sos>"
     special_tokens: Dict[int, str] = {sos: sos_str, unk: "<unk>"}
@@ -116,8 +122,7 @@ class DummyTokenizer:
 
     def decode(self, token_ids: Tensor) -> str:
         tokens = self.convert_ids_to_tokens(token_ids.tolist())
-        # pyre-fixme[7]: Expected `str` but got `Union[List[str], str]`.
-        return tokens if isinstance(tokens, str) else " ".join(tokens)
+        return cast(str, tokens) if isinstance(tokens, str) else " ".join(tokens)
 
     def __call__(
         self,
@@ -144,7 +149,10 @@ class DummyTokenizer:
         return result
 
 
-class Result(NamedTuple):
+# use dataclass for simplicity, the actual hf model output is an OrderedDict
+# https://github.com/huggingface/transformers/blob/main/src/transformers/utils/generic.py#L283
+@dataclass
+class Result:
     logits: Tensor
     past_key_values: Tensor
 
@@ -183,7 +191,12 @@ class DummyLLM(nn.Module):
         emb = self.emb(input_ids)
         if "past_key_values" in kwargs:
             emb = torch.cat((kwargs["past_key_values"], emb), dim=1)
-        encoding = self.trans(emb)
+        # Generate causal mask for the sequence length
+        seq_len = emb.size(1)
+        mask = nn.Transformer.generate_square_subsequent_mask(
+            seq_len, device=emb.device
+        )
+        encoding = self.trans(emb, src_mask=mask, is_causal=True)
         logits = self.linear(encoding)
         return Result(logits=logits, past_key_values=emb)
 
@@ -210,21 +223,24 @@ class DummyLLM(nn.Module):
         return new_kwargs
 
     def prepare_inputs_for_generation(
-        self, model_inp: Tensor, **model_kwargs: Any
+        self, input_ids: Tensor, **model_kwargs: Any
     ) -> Dict[str, Tensor]:
-        model_inp = model_inp.to(self.device)
+        # mock the api as hf
+        # https://github.com/huggingface/transformers/blob/main/src/transformers/generation/utils.py#L592
+
+        input_ids = input_ids.to(self.device)
         if "past_key_values" in model_kwargs:
             emb_len = model_kwargs["past_key_values"].shape[1]
             return {
-                "input_ids": model_inp[:, emb_len:],
+                "input_ids": input_ids[:, emb_len:],
                 "past_key_values": model_kwargs["past_key_values"],
             }
         if "attention_mask" in model_kwargs:
             return {
-                "input_ids": model_inp,
+                "input_ids": input_ids,
                 "attention_mask": model_kwargs["attention_mask"],
             }
-        return {"input_ids": model_inp}
+        return {"input_ids": input_ids}
 
     @property
     def device(self) -> torch.device:
@@ -232,62 +248,72 @@ class DummyLLM(nn.Module):
 
 
 @parameterized_class(
-    ("device", "use_cached_outputs"),
-    (
-        [("cpu", True), ("cpu", False), ("cuda", True), ("cuda", False)]
-        if torch.cuda.is_available()
-        else [("cpu", True), ("cpu", False)]
-    ),
+    ("device", "use_cached_outputs", "forward_in_tokens"),
+    [
+        (device, use_cached_outputs, forward_in_tokens)
+        for device in (["cpu", "cuda"] if torch.cuda.is_available() else ["cpu"])
+        for use_cached_outputs in [True, False]
+        for forward_in_tokens in [True, False]
+    ],
 )
+# pyrefly: ignore [invalid-inheritance]
 class TestLLMAttr(BaseTest):
-    # pyre-fixme[13]: Attribute `device` is never initialized.
-    device: str
-    # pyre-fixme[13]: Attribute `use_cached_outputs` is never initialized.
-    use_cached_outputs: bool
+    device: str = "cpu"
+    use_cached_outputs: bool = False
+    forward_in_tokens: bool = True
 
-    # pyre-fixme[56]: Pyre was not able to infer the type of argument `comprehension
     @parameterized.expand(
         [
+            # FeatureAblation
+            # With causal masking, both forward_in_tokens=True and False produce
+            # identical results since the model can only attend to previous tokens.
             (
-                AttrClass,
-                delta,
-                n_samples,
-                torch.tensor(true_seq_attr),
-                torch.tensor(true_tok_attr),
-            )
-            for AttrClass, delta, n_samples, true_seq_attr, true_tok_attr in zip(
-                (FeatureAblation, ShapleyValueSampling, ShapleyValues),  # AttrClass
-                (0.001, 0.001, 0.001),  # delta
-                (None, 1000, None),  # n_samples
-                (  # true_seq_attr
-                    [-0.0007, -0.0031, -0.0126, 0.0102],  # FeatureAblation
-                    [0.0021, -0.0047, -0.0193, 0.0302],  # ShapleyValueSampling
-                    [0.0021, -0.0047, -0.0193, 0.0302],  # ShapleyValues
-                ),
-                (  # true_tok_attr
-                    [  # FeatureAblation
-                        [0.0075, 0.0007, -0.0006, 0.0010],
+                FeatureAblation,
+                0.001,
+                None,
+                torch.tensor([-0.0006, -0.0031, -0.0126, 0.0102]),
+                torch.tensor(
+                    [
+                        [0.0075, 0.0007, -0.0006, 0.001],
                         [-0.0062, -0.0073, -0.0079, -0.0003],
-                        [-0.0020, -0.0050, -0.0056, -0.0011],
-                        [0.0113, 0.0034, 0.0006, 0.0047],
-                        [-0.0112, 0.0050, 0.0009, 0.0058],
-                    ],
-                    [  # ShapleyValueSampling
-                        [0.0037, -0.0006, -0.0011, -0.0029],
-                        [0.0005, 0.0002, -0.0134, 0.0081],
-                        [0.0017, 0.0010, -0.0098, 0.0028],
-                        [0.0100, -0.0021, 0.0025, 0.0087],
-                        [-0.0138, -0.0031, 0.0025, 0.0134],
-                    ],
-                    [  # ShapleyValues
-                        [0.0037, -0.0006, -0.0011, -0.0029],
-                        [0.0005, 0.0002, -0.0134, 0.0081],
-                        [0.0017, 0.0010, -0.0098, 0.0028],
-                        [0.0100, -0.0021, 0.0025, 0.0087],
-                        [-0.0138, -0.0031, 0.0025, 0.0134],
-                    ],
+                        [-0.002, -0.005, -0.0056, -0.0011],
+                        [0.0113, 0.0035, 0.0006, 0.0047],
+                        [-0.0112, 0.005, 0.0009, 0.0058],
+                    ]
                 ),
-            )
+            ),
+            # ShapleyValueSampling
+            (
+                ShapleyValueSampling,
+                0.001,
+                1000,
+                torch.tensor([0.002, -0.0047, -0.0195, 0.0305]),
+                torch.tensor(
+                    [
+                        [0.0036, -0.0005, -0.001, -0.003],
+                        [0.0009, -0.0003, -0.0137, 0.0084],
+                        [0.0021, 0.0007, -0.01, 0.0029],
+                        [0.0097, -0.0018, 0.0026, 0.0087],
+                        [-0.0143, -0.0028, 0.0026, 0.0135],
+                    ]
+                ),
+            ),
+            # ShapleyValues
+            (
+                ShapleyValues,
+                0.001,
+                None,
+                torch.tensor([0.0021, -0.0047, -0.0193, 0.0302]),
+                torch.tensor(
+                    [
+                        [0.0037, -0.0006, -0.0011, -0.0029],
+                        [0.0005, 0.0002, -0.0134, 0.0081],
+                        [0.0017, 0.001, -0.0098, 0.0028],
+                        [0.01, -0.0021, 0.0025, 0.0087],
+                        [-0.0138, -0.0031, 0.0025, 0.0134],
+                    ]
+                ),
+            ),
         ]
     )
     def test_llm_attr(
@@ -298,7 +324,10 @@ class TestLLMAttr(BaseTest):
         true_seq_attr: Tensor,
         true_tok_attr: Tensor,
     ) -> None:
-        attr_kws: Dict[str, int] = {}
+        # Set random seed for reproducibility across forward_in_tokens modes
+        torch.manual_seed(42)
+
+        attr_kws: Dict[str, Any] = {}
         if n_samples is not None:
             attr_kws["n_samples"] = n_samples
 
@@ -312,12 +341,9 @@ class TestLLMAttr(BaseTest):
         res = llm_attr.attribute(
             inp,
             "m n o p q",
-            skip_tokens=[0],
             use_cached_outputs=self.use_cached_outputs,
-            # pyre-fixme[6]: In call `LLMAttribution.attribute`,
-            # for 4th positional argument, expected
-            # `Optional[typing.Callable[..., typing.Any]]` but got `int`.
-            **attr_kws,  # type: ignore
+            forward_in_tokens=self.forward_in_tokens,
+            **attr_kws,
         )
 
         self.assertEqual(res.seq_attr.shape, (4,))
@@ -354,6 +380,7 @@ class TestLLMAttr(BaseTest):
             inp,
             gen_args={"mock_response": "x y z"},
             use_cached_outputs=self.use_cached_outputs,
+            forward_in_tokens=self.forward_in_tokens,
         )
 
         self.assertEqual(res.seq_attr.shape, (4,))
@@ -362,6 +389,44 @@ class TestLLMAttr(BaseTest):
         self.assertEqual(res.output_tokens, ["x", "y", "z"])
         self.assertEqual(res.seq_attr.device.type, self.device)
         self.assertEqual(cast(Tensor, res.token_attr).device.type, self.device)
+
+    def test_llm_attr_generation_uses_attention_mask(self) -> None:
+        class RecordingLLM(DummyLLM):
+            generate_kwargs: Dict[str, Any]
+
+            def generate(
+                self,
+                input_ids: Tensor,
+                *args: Any,
+                mock_response: Optional[str] = None,
+                **kwargs: Any,
+            ) -> Tensor:
+                self.generate_kwargs = kwargs
+                return super().generate(
+                    input_ids,
+                    *args,
+                    mock_response=mock_response,
+                    **kwargs,
+                )
+
+        llm = RecordingLLM()
+        llm.to(self.device)
+        tokenizer = DummyTokenizer()
+        fa = FeatureAblation(llm)
+        llm_fa = LLMAttribution(fa, tokenizer)
+
+        inp = TextTemplateInput("{} b {} {} e {}", ["a", "c", "d", "f"])
+        llm_fa.attribute(
+            inp,
+            gen_args={"mock_response": "x y z"},
+            use_cached_outputs=self.use_cached_outputs,
+            forward_in_tokens=self.forward_in_tokens,
+        )
+
+        self.assertIn("attention_mask", llm.generate_kwargs)
+        attention_mask = llm.generate_kwargs["attention_mask"]
+        self.assertTrue(torch.equal(attention_mask, torch.ones_like(attention_mask)))
+        self.assertEqual(llm.generate_kwargs["pad_token_id"], tokenizer.pad_token_id)
 
     def test_llm_attr_fa_log_prob(self) -> None:
         llm = DummyLLM()
@@ -374,34 +439,32 @@ class TestLLMAttr(BaseTest):
         res = llm_fa.attribute(
             inp,
             "m n o p q",
-            skip_tokens=[0],
             use_cached_outputs=self.use_cached_outputs,
+            forward_in_tokens=self.forward_in_tokens,
         )
 
         # With FeatureAblation, the seq attr in log_prob
         # equals to the sum of each token attr
         assertTensorAlmostEqual(self, res.seq_attr, cast(Tensor, res.token_attr).sum(0))
 
-    # pyre-fixme[56]: Pyre was not able to infer the type of argument `comprehension
     @parameterized.expand(
         [
+            # Lime
             (
-                AttrClass,
-                delta,
-                n_samples,
-                torch.tensor(true_seq_attr),
-                interpretable_model,
-            )
-            for AttrClass, delta, n_samples, true_seq_attr, interpretable_model in zip(
-                (Lime, KernelShap),
-                (0.003, 0.001),
-                (1000, 2500),
-                (
-                    [0.0000, -0.0032, -0.0158, 0.0231],
-                    [0.0021, -0.0047, -0.0193, 0.0302],
-                ),
-                (SkLearnLasso(alpha=0.001), None),
-            )
+                Lime,
+                0.003,
+                1000,
+                torch.tensor([0.0, -0.0034, -0.016, 0.0239]),
+                SkLearnLasso(alpha=0.001),
+            ),
+            # KernelShap
+            (
+                KernelShap,
+                0.001,
+                2500,
+                torch.tensor([0.003, -0.0045, -0.0197, 0.0296]),
+                None,
+            ),
         ]
     )
     def test_llm_attr_without_token(
@@ -412,6 +475,9 @@ class TestLLMAttr(BaseTest):
         true_seq_attr: Tensor,
         interpretable_model: Optional[nn.Module] = None,
     ) -> None:
+        # Set random seed for reproducibility across forward_in_tokens modes
+        torch.manual_seed(42)
+
         init_kws = {}
         if interpretable_model is not None:
             init_kws["interpretable_model"] = interpretable_model
@@ -430,8 +496,8 @@ class TestLLMAttr(BaseTest):
         res = llm_fa.attribute(
             inp,
             "m n o p q",
-            skip_tokens=[0],
             use_cached_outputs=self.use_cached_outputs,
+            forward_in_tokens=self.forward_in_tokens,
             **attr_kws,  # type: ignore
         )
 
@@ -471,6 +537,7 @@ class TestLLMAttr(BaseTest):
             inp,
             "m n o p q",
             use_cached_outputs=self.use_cached_outputs,
+            forward_in_tokens=self.forward_in_tokens,
         )
 
         # 5 output tokens, 4 input tokens including sos
@@ -478,11 +545,11 @@ class TestLLMAttr(BaseTest):
         assert res.token_attr is not None
         self.assertIsNotNone(res.token_attr)
         token_attr = res.token_attr
-        self.assertEqual(token_attr.shape, (6, 4))
+        self.assertEqual(token_attr.shape, (5, 4))
         self.assertEqual(res.input_tokens, ["<sos>", "a", "b", "c"])
-        self.assertEqual(res.output_tokens, ["<sos>", "m", "n", "o", "p", "q"])
+        self.assertEqual(res.output_tokens, ["m", "n", "o", "p", "q"])
 
-    def test_llm_attr_with_skip_tensor_target(self) -> None:
+    def test_llm_attr_with_tensor_target(self) -> None:
         llm = DummyLLM()
         llm.to(self.device)
         tokenizer = DummyTokenizer()
@@ -492,8 +559,9 @@ class TestLLMAttr(BaseTest):
         inp = TextTokenInput("a b c", tokenizer)
         res = llm_fa.attribute(
             inp,
-            torch.tensor(tokenizer.encode("m n o p q")),
-            skip_tokens=[0],
+            torch.tensor(tokenizer.encode("m n o p q", add_special_tokens=False)),
+            use_cached_outputs=self.use_cached_outputs,
+            forward_in_tokens=self.forward_in_tokens,
         )
 
         # 5 output tokens, 4 input tokens including sos
@@ -509,9 +577,9 @@ class TestLLMAttr(BaseTest):
 @parameterized_class(
     ("device",), [("cpu",), ("cuda",)] if torch.cuda.is_available() else [("cpu",)]
 )
+# pyrefly: ignore [invalid-inheritance]
 class TestLLMGradAttr(BaseTest):
-    # pyre-fixme[13]: Attribute `device` is never initialized.
-    device: str
+    device: str = "cpu"
 
     @parameterized.expand(
         [
@@ -536,7 +604,7 @@ class TestLLMGradAttr(BaseTest):
             )
 
         inp = TextTokenInput("a b c", tokenizer)
-        res = llm_attr.attribute(inp, "m n o p q", skip_tokens=[0], **attr_kws)
+        res = llm_attr.attribute(inp, "m n o p q", **attr_kws)
 
         # 5 output tokens, 4 input tokens including sos
         self.assertEqual(res.seq_attr.shape, (4,))
@@ -595,7 +663,7 @@ class TestLLMGradAttr(BaseTest):
             (LayerGradientShap, (torch.tensor([[1, 0, 1]]),)),
         ]
     )
-    def test_llm_attr_with_skip_tokens(
+    def test_llm_attr_with_skip_tokens_in_input(
         self, AttrClass: Type[GradientAttribution], baselines: Optional[Tuple[Tensor]]
     ) -> None:
         llm = DummyLLM()
@@ -611,9 +679,9 @@ class TestLLMGradAttr(BaseTest):
             )
 
         inp = TextTokenInput("a b c", tokenizer, skip_tokens=[0])
-        res = llm_attr.attribute(inp, "m n o p q", skip_tokens=[0], **attr_kws)
+        res = llm_attr.attribute(inp, "m n o p q", **attr_kws)
 
-        # 5 output tokens, 4 input tokens including sos
+        # 5 output tokens, 3 input tokens excluding sos
         self.assertEqual(res.seq_attr.shape, (3,))
         assert res.token_attr is not None
         self.assertIsNotNone(res.token_attr)
@@ -637,16 +705,16 @@ class TestLLMGradAttr(BaseTest):
         inp = TextTokenInput("a b c", tokenizer)
         res = llm_attr.attribute(inp, "m n o p q", **attr_kws)
 
-        # 6 output tokens, 4 input tokens including sos
+        # 5 output tokens, 4 input tokens including sos
         self.assertEqual(res.seq_attr.shape, (4,))
         assert res.token_attr is not None
         self.assertIsNotNone(res.token_attr)
         token_attr = res.token_attr
-        self.assertEqual(token_attr.shape, (6, 4))
+        self.assertEqual(token_attr.shape, (5, 4))
         self.assertEqual(res.input_tokens, ["<sos>", "a", "b", "c"])
-        self.assertEqual(res.output_tokens, ["<sos>", "m", "n", "o", "p", "q"])
+        self.assertEqual(res.output_tokens, ["m", "n", "o", "p", "q"])
 
-    def test_llm_attr_with_skip_tensor_target(self) -> None:
+    def test_llm_attr_with_tensor_target(self) -> None:
         llm = DummyLLM()
         llm.to(self.device)
         tokenizer = DummyTokenizer()
@@ -657,8 +725,7 @@ class TestLLMGradAttr(BaseTest):
         inp = TextTokenInput("a b c", tokenizer)
         res = llm_attr.attribute(
             inp,
-            torch.tensor(tokenizer.encode("m n o p q")),
-            skip_tokens=[0],
+            torch.tensor(tokenizer.encode("m n o p q", add_special_tokens=False)),
             **attr_kws,
         )
 
@@ -672,6 +739,7 @@ class TestLLMGradAttr(BaseTest):
         self.assertEqual(res.output_tokens, ["m", "n", "o", "p", "q"])
 
 
+# pyrefly: ignore [invalid-inheritance]
 class TestVLLMProvider(BaseTest):
     """Test suite for VLLMProvider class."""
 
@@ -904,16 +972,16 @@ class TestVLLMProvider(BaseTest):
 
     def test_get_logprobs_missing_tokenizer(self) -> None:
         """Test get_logprobs with missing tokenizer."""
+        provider = VLLMProvider(api_url=self.api_url, model_name=self.model_name)
         with self.assertRaises(ValueError) as context:
-            provider = VLLMProvider(api_url=self.api_url, model_name=self.model_name)
             provider.get_logprobs(self.input_prompt, self.target_str, None)
 
         self.assertIn("Tokenizer is required", str(context.exception))
 
     def test_get_logprobs_empty_target(self) -> None:
         """Test get_logprobs with empty target string."""
+        provider = VLLMProvider(api_url=self.api_url, model_name=self.model_name)
         with self.assertRaises(ValueError) as context:
-            provider = VLLMProvider(api_url=self.api_url, model_name=self.model_name)
             provider.get_logprobs(self.input_prompt, "", self.tokenizer)
 
         self.assertIn("Target string cannot be empty", str(context.exception))
@@ -1073,53 +1141,60 @@ class DummyRemoteLLMProvider(RemoteLLMProvider):
 @parameterized_class(
     ("device",), [("cpu",), ("cuda",)] if torch.cuda.is_available() else [("cpu",)]
 )
+# pyrefly: ignore [invalid-inheritance]
 class TestRemoteLLMAttr(BaseTest):
-    # pyre-fixme[13]: Attribute `device` is never initialized.
-    device: str
+    device: str = "cpu"
 
-    # pyre-fixme[56]: Pyre was not able to infer the type of argument
     @parameterized.expand(
         [
+            # FeatureAblation
             (
-                AttrClass,
-                delta,
-                n_samples,
-                torch.tensor(true_seq_attr),
-                torch.tensor(true_tok_attr),
-            )
-            for AttrClass, delta, n_samples, true_seq_attr, true_tok_attr in zip(
-                (FeatureAblation, ShapleyValueSampling, ShapleyValues),  # AttrClass
-                (0.001, 0.001, 0.001),  # delta
-                (None, 1000, None),  # n_samples
-                (  # true_seq_attr
-                    [0.5, 1.0, 1.5, 2.0],  # FeatureAblation
-                    [0.5, 1.0, 1.5, 2.0],  # ShapleyValueSampling
-                    [0.5, 1.0, 1.5, 2.0],  # ShapleyValues
+                FeatureAblation,
+                0.001,
+                None,
+                torch.tensor([0.5, 1.0, 1.5, 2.0]),
+                torch.tensor(
+                    [
+                        [0.1, 0.2, 0.3, 0.4],
+                        [0.1, 0.2, 0.3, 0.4],
+                        [0.1, 0.2, 0.3, 0.4],
+                        [0.1, 0.2, 0.3, 0.4],
+                        [0.1, 0.2, 0.3, 0.4],
+                    ]
                 ),
-                (  # true_tok_attr
-                    [  # FeatureAblation
+            ),
+            # ShapleyValueSampling
+            (
+                ShapleyValueSampling,
+                0.001,
+                1000,
+                torch.tensor([0.5, 1.0, 1.5, 2.0]),
+                torch.tensor(
+                    [
                         [0.1, 0.2, 0.3, 0.4],
                         [0.1, 0.2, 0.3, 0.4],
                         [0.1, 0.2, 0.3, 0.4],
                         [0.1, 0.2, 0.3, 0.4],
                         [0.1, 0.2, 0.3, 0.4],
-                    ],
-                    [  # ShapleyValueSampling
-                        [0.1, 0.2, 0.3, 0.4],
-                        [0.1, 0.2, 0.3, 0.4],
-                        [0.1, 0.2, 0.3, 0.4],
-                        [0.1, 0.2, 0.3, 0.4],
-                        [0.1, 0.2, 0.3, 0.4],
-                    ],
-                    [  # ShapleyValues
-                        [0.1, 0.2, 0.3, 0.4],
-                        [0.1, 0.2, 0.3, 0.4],
-                        [0.1, 0.2, 0.3, 0.4],
-                        [0.1, 0.2, 0.3, 0.4],
-                        [0.1, 0.2, 0.3, 0.4],
-                    ],
+                    ]
                 ),
-            )
+            ),
+            # ShapleyValues
+            (
+                ShapleyValues,
+                0.001,
+                None,
+                torch.tensor([0.5, 1.0, 1.5, 2.0]),
+                torch.tensor(
+                    [
+                        [0.1, 0.2, 0.3, 0.4],
+                        [0.1, 0.2, 0.3, 0.4],
+                        [0.1, 0.2, 0.3, 0.4],
+                        [0.1, 0.2, 0.3, 0.4],
+                        [0.1, 0.2, 0.3, 0.4],
+                    ]
+                ),
+            ),
         ]
     )
     def test_remote_llm_attr(
@@ -1130,7 +1205,7 @@ class TestRemoteLLMAttr(BaseTest):
         true_seq_attr: Tensor,
         true_tok_attr: Tensor,
     ) -> None:
-        attr_kws: Dict[str, int] = {}
+        attr_kws: Dict[str, Any] = {}
         if n_samples is not None:
             attr_kws["n_samples"] = n_samples
 
@@ -1151,12 +1226,7 @@ class TestRemoteLLMAttr(BaseTest):
         res = remote_llm_attr.attribute(
             inp,
             "m n o p q",
-            skip_tokens=[0],
-            # use_cached_outputs=self.use_cached_outputs,
-            # pyre-fixme[6]: In call `LLMAttribution.attribute`,
-            # for 4th positional argument, expected
-            # `Optional[typing.Callable[..., typing.Any]]` but got `int`.
-            **attr_kws,  # type: ignore
+            **attr_kws,
         )
 
         self.assertEqual(res.seq_attr.shape, (4,))
@@ -1227,7 +1297,6 @@ class TestRemoteLLMAttr(BaseTest):
         res = remote_llm_attr.attribute(
             inp,
             "m n o p q",
-            skip_tokens=[0],
             # use_cached_outputs=self.use_cached_outputs,
         )
 
@@ -1235,26 +1304,24 @@ class TestRemoteLLMAttr(BaseTest):
         # equals to the sum of each token attr
         assertTensorAlmostEqual(self, res.seq_attr, cast(Tensor, res.token_attr).sum(0))
 
-    # pyre-fixme[56]: Pyre was not able to infer the type of argument
     @parameterized.expand(
         [
+            # Lime
             (
-                AttrClass,
-                delta,
-                n_samples,
-                torch.tensor(true_seq_attr),
-                interpretable_model,
-            )
-            for AttrClass, delta, n_samples, true_seq_attr, interpretable_model in zip(
-                (Lime, KernelShap),
-                (0.003, 0.001),
-                (1000, 2500),
-                (
-                    [0.4956, 0.9957, 1.4959, 1.9959],
-                    [0.5, 1.0, 1.5, 2.0],
-                ),
-                (SkLearnLasso(alpha=0.001), None),
-            )
+                Lime,
+                0.003,
+                1000,
+                torch.tensor([0.4956, 0.9957, 1.4959, 1.9959]),
+                SkLearnLasso(alpha=0.001),
+            ),
+            # KernelShap
+            (
+                KernelShap,
+                0.001,
+                2500,
+                torch.tensor([0.5, 1.0, 1.5, 2.0]),
+                None,
+            ),
         ]
     )
     def test_remote_llm_attr_without_token(
@@ -1289,7 +1356,6 @@ class TestRemoteLLMAttr(BaseTest):
         res = remote_llm_attr.attribute(
             inp,
             "m n o p q",
-            skip_tokens=[0],
             # use_cached_outputs=self.use_cached_outputs,
             **attr_kws,  # type: ignore
         )
@@ -1344,11 +1410,11 @@ class TestRemoteLLMAttr(BaseTest):
         assert res.token_attr is not None
         self.assertIsNotNone(res.token_attr)
         token_attr = res.token_attr
-        self.assertEqual(token_attr.shape, (6, 4))
+        self.assertEqual(token_attr.shape, (5, 4))
         self.assertEqual(res.input_tokens, ["<sos>", "a", "b", "c"])
-        self.assertEqual(res.output_tokens, ["<sos>", "m", "n", "o", "p", "q"])
+        self.assertEqual(res.output_tokens, ["m", "n", "o", "p", "q"])
 
-    def test_remote_llm_attr_with_skip_tensor_target(self) -> None:
+    def test_remote_llm_attr_with_tensor_target(self) -> None:
 
         tokenizer = DummyTokenizer()
         provider = DummyRemoteLLMProvider(deterministic_logprobs=True)
@@ -1363,8 +1429,7 @@ class TestRemoteLLMAttr(BaseTest):
         inp = TextTokenInput("a b c", tokenizer)
         res = remote_llm_fa.attribute(
             inp,
-            torch.tensor(tokenizer.encode("m n o p q")),
-            skip_tokens=[0],
+            torch.tensor(tokenizer.encode("m n o p q", add_special_tokens=False)),
         )
 
         # 5 output tokens, 4 input tokens including sos

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 from typing import Callable, cast, Optional, Tuple, Union
 
@@ -86,7 +91,7 @@ class NeuronDeepLift(NeuronAttribution, GradientAttribution):
         neuron_selector: Union[
             int,
             Tuple[Union[int, SliceIntType], ...],
-            Callable[[Union[Tensor, Tuple[Tensor, ...]]], Tensor],
+            Callable[..., Tensor],
         ],
         baselines: BaselineType = None,
         additional_forward_args: Optional[object] = None,
@@ -319,7 +324,7 @@ class NeuronDeepLiftShap(NeuronAttribution, GradientAttribution):
         neuron_selector: Union[
             int,
             Tuple[Union[int, SliceIntType], ...],
-            Callable[[Union[Tensor, Tuple[Tensor, ...]]], Tensor],
+            Callable[..., Tensor],
         ],
         baselines: Union[
             TensorOrTupleOfTensorsGeneric, Callable[..., TensorOrTupleOfTensorsGeneric]

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 from typing import Callable, List, Optional, Tuple, Union
 
@@ -55,7 +60,7 @@ class NeuronDeconvolution(NeuronAttribution, GradientAttribution):
         """
         NeuronAttribution.__init__(self, model, layer, device_ids)
         GradientAttribution.__init__(self, model)
-        self.deconv = Deconvolution(model)
+        self.deconv: Deconvolution = Deconvolution(model)
 
     @log_usage(part_of_slo=True)
     def attribute(
@@ -64,7 +69,7 @@ class NeuronDeconvolution(NeuronAttribution, GradientAttribution):
         neuron_selector: Union[
             int,
             Tuple[Union[int, SliceIntType], ...],
-            Callable[[Union[Tensor, Tuple[Tensor, ...]]], Tensor],
+            Callable[..., Tensor],
         ],
         additional_forward_args: Optional[object] = None,
         attribute_to_neuron_input: bool = False,
@@ -213,7 +218,7 @@ class NeuronGuidedBackprop(NeuronAttribution, GradientAttribution):
         """
         NeuronAttribution.__init__(self, model, layer, device_ids)
         GradientAttribution.__init__(self, model)
-        self.guided_backprop = GuidedBackprop(model)
+        self.guided_backprop: GuidedBackprop = GuidedBackprop(model)
 
     @log_usage(part_of_slo=True)
     def attribute(
@@ -222,7 +227,7 @@ class NeuronGuidedBackprop(NeuronAttribution, GradientAttribution):
         neuron_selector: Union[
             int,
             Tuple[Union[int, SliceIntType], ...],
-            Callable[[Union[Tensor, Tuple[Tensor, ...]]], Tensor],
+            Callable[..., Tensor],
         ],
         additional_forward_args: Optional[object] = None,
         attribute_to_neuron_input: bool = False,

@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 import warnings
-from typing import List, Optional, Union
+from typing import cast, List, Optional, Union
 
 import torch
 from captum._utils.common import _format_output, _format_tensor_into_tuples, _is_tuple
@@ -64,8 +69,8 @@ class GuidedGradCam(GradientAttribution):
                           then it is not necessary to provide this argument.
         """
         GradientAttribution.__init__(self, model)
-        self.grad_cam = LayerGradCam(model, layer, device_ids)
-        self.guided_backprop = GuidedBackprop(model)
+        self.grad_cam: LayerGradCam = LayerGradCam(model, layer, device_ids)
+        self.guided_backprop: GuidedBackprop = GuidedBackprop(model)
 
     @log_usage(part_of_slo=True)
     def attribute(
@@ -223,6 +228,7 @@ class GuidedGradCam(GradientAttribution):
                 )
                 output_attr.append(torch.empty(0))
 
-        # pyre-fixme[7]: Expected `TensorOrTupleOfTensorsGeneric` but got
-        #  `Tuple[Tensor, ...]`.
-        return _format_output(is_inputs_tuple, tuple(output_attr))
+        return cast(
+            TensorOrTupleOfTensorsGeneric,
+            _format_output(is_inputs_tuple, tuple(output_attr)),
+        )

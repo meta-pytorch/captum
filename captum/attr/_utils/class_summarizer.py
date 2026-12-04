@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 from collections import defaultdict
-from typing import Any, cast, Dict, Generic, List, Optional, TypeVar, Union
+from typing import Any, cast, Dict, Generic, List, Union
 
 from captum._utils.common import _format_tensor_into_tuples
 from captum._utils.typing import TargetType, TensorOrTupleOfTensorsGeneric
@@ -10,8 +15,9 @@ from captum.attr._utils.stat import Stat
 from captum.attr._utils.summarizer import Summarizer
 from captum.log import log_usage
 from torch import Tensor
+from typing_extensions import TypeVar
 
-KeyType = TypeVar("KeyType")
+KeyType = TypeVar("KeyType", default=Any)
 
 
 class ClassSummarizer(Summarizer, Generic[KeyType]):
@@ -60,7 +66,6 @@ class ClassSummarizer(Summarizer, Generic[KeyType]):
 
         num_labels = 1
 
-        # pyre-fixme[33]: Given annotation cannot contain `Any`.
         labels_typed: Union[List[Any], Tensor]
         if isinstance(labels, list) or isinstance(labels, Tensor):
             labels_typed = labels
@@ -89,12 +94,7 @@ class ClassSummarizer(Summarizer, Generic[KeyType]):
             super().update(tensors_to_summarize_copy)
 
     @property
-    def class_summaries(
-        self,
-    ) -> Dict[
-        KeyType,
-        Union[None, Dict[str, Optional[Tensor]], List[Dict[str, Optional[Tensor]]]],
-    ]:
+    def class_summaries(self) -> dict[KeyType, Any]:
         r"""
         Returns:
              The summaries for each class.

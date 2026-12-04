@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 import math
 from typing import Any, Optional
@@ -114,7 +119,7 @@ class BinaryConcreteStochasticGates(StochasticGatesBase):
         # users may directly access this tensor by name
         log_alpha_param = torch.empty(n_gates)
         nn.init.normal_(log_alpha_param, mean=0.0, std=0.01)
-        self.log_alpha_param = nn.Parameter(log_alpha_param)
+        self.log_alpha_param: nn.Parameter = nn.Parameter(log_alpha_param)
 
         assert (
             0 < temperature < 1
@@ -134,8 +139,9 @@ class BinaryConcreteStochasticGates(StochasticGatesBase):
         self.eps = eps
 
         # pre-calculate the fixed term used in active prob
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.active_prob_offset = temperature * math.log(-lower_bound / upper_bound)
+        self.active_prob_offset: float = temperature * math.log(
+            -lower_bound / upper_bound
+        )
 
     def _sample_gate_values(self, batch_size: int) -> Tensor:
         """

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 from typing import Any, Callable, cast, Dict, List, Optional, Tuple, Type, Union
 
@@ -11,9 +16,12 @@ from captum._utils.common import (
     _format_tensor_into_tuples,
     _run_forward,
 )
-
 from captum._utils.gradient import _forward_layer_eval
-from captum._utils.typing import TargetType, TensorOrTupleOfTensorsGeneric
+from captum._utils.typing import (
+    LayerAttributionOutput,
+    TargetType,
+    TensorOrTupleOfTensorsGeneric,
+)
 from captum.attr._core.feature_permutation import FeaturePermutation
 from captum.attr._utils.attribution import LayerAttribution
 from captum.log import log_usage
@@ -58,6 +66,7 @@ class LayerFeaturePermutation(LayerAttribution, FeaturePermutation):
         FeaturePermutation.__init__(self, forward_func)
 
     @log_usage(part_of_slo=True)
+    @torch.no_grad()
     def attribute(
         self,
         inputs: Union[Tensor, Tuple[Tensor, ...]],
@@ -65,7 +74,7 @@ class LayerFeaturePermutation(LayerAttribution, FeaturePermutation):
         additional_forward_args: Optional[object] = None,
         layer_mask: Union[None, TensorOrTupleOfTensorsGeneric] = None,
         perturbations_per_eval: int = 1,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]:
+    ) -> LayerAttributionOutput:
         r"""
         Args:
 

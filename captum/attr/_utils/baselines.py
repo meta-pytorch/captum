@@ -1,4 +1,7 @@
-# (c) Meta Platforms, Inc. and affiliates. Confidential and proprietary.
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
 
 # pyre-strict
 import random
@@ -22,7 +25,6 @@ class ProductBaselines:
 
     def __init__(
         self,
-        # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
         baseline_values: Union[
             List[List[Any]],
             Dict[Union[str, Tuple[str, ...]], List[Any]],
@@ -38,7 +40,6 @@ class ProductBaselines:
         self.dict_keys = dict_keys
         self.baseline_values = baseline_values
 
-    # pyre-fixme[3]: Return annotation cannot contain `Any`.
     def sample(self) -> Union[List[Any], Dict[str, Any]]:
         baselines = [
             random.choice(baseline_list) for baseline_list in self.baseline_values
@@ -57,7 +58,6 @@ class ProductBaselines:
 
         return dict_baselines
 
-    # pyre-fixme[3]: Return annotation cannot contain `Any`.
     def __call__(self) -> Union[List[Any], Dict[str, Any]]:
         """
         Returns:

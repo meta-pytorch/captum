@@ -1,24 +1,26 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 import copy
 import random
 import unittest
-
-from typing import Callable, Generator
+from typing import Any, Callable, Generator, Tuple, TypeVar, Union
 
 import numpy as np
 import torch
 from captum.log import patch_methods
 from torch import Tensor
 
+ReturnType = TypeVar("ReturnType")
 
-# pyre-fixme[3]: Return type must be annotated.
-# pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
-def deep_copy_args(func: Callable):
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def copy_args(*args, **kwargs):
+
+def deep_copy_args(func: Callable[..., ReturnType]) -> Callable[..., ReturnType]:
+    def copy_args(*args: Any, **kwargs: Any) -> ReturnType:
         return func(
             *(copy.deepcopy(x) for x in args),
             **{k: copy.deepcopy(v) for k, v in kwargs.items()},
@@ -28,8 +30,7 @@ def deep_copy_args(func: Callable):
 
 
 def assertTensorAlmostEqual(
-    # pyre-fixme[2]: Parameter must be annotated.
-    test,
+    test: unittest.TestCase,
     # pyre-fixme[2]: Parameter must be annotated.
     actual,
     # pyre-fixme[2]: Parameter must be annotated.
@@ -75,8 +76,7 @@ def assertTensorAlmostEqual(
 
 
 def assertTensorTuplesAlmostEqual(
-    # pyre-fixme[2]: Parameter must be annotated.
-    test,
+    test: unittest.TestCase,
     # pyre-fixme[2]: Parameter must be annotated.
     actual,
     # pyre-fixme[2]: Parameter must be annotated.
@@ -95,15 +95,49 @@ def assertTensorTuplesAlmostEqual(
         assertTensorAlmostEqual(test, actual, expected, delta, mode)
 
 
-# pyre-fixme[2]: Parameter must be annotated.
-def assertAttributionComparision(test, attributions1, attributions2) -> None:
+def assertTupleOfListOfTensorsAlmostEqual(
+    test: unittest.TestCase,
+    # pyre-fixme[2]: Parameter must be annotated.
+    actual,
+    # pyre-fixme[2]: Parameter must be annotated.
+    expected,
+    delta: float = 0.0001,
+    mode: str = "sum",
+) -> None:
+    if isinstance(expected, tuple):
+        assert isinstance(actual, tuple) and isinstance(expected, tuple), (
+            "Both actual and expected must be tuples, got "
+            f"{type(actual)} and {type(expected)}"
+        )
+        assert len(actual) == len(
+            expected
+        ), f"Tuple lengths differ: {len(actual)} != {len(expected)}"
+        for i, (actual_list, expected_list) in enumerate(zip(actual, expected)):
+            assert isinstance(actual_list, list) and isinstance(expected_list, list), (
+                f"Elements at index {i} must be lists, got "
+                f"{type(actual_list)} and {type(expected_list)}"
+            )
+            assert len(actual_list) == len(expected_list), (
+                "List lengths at tuple index "
+                f"{i} differ: {len(actual_list)} != {len(expected_list)}"
+            )
+            for a_tensor, e_tensor in zip(actual_list, expected_list):
+                assertTensorAlmostEqual(test, a_tensor, e_tensor, delta, mode)
+    else:
+        assertTensorAlmostEqual(test, actual, expected, delta, mode)
+
+
+def assertAttributionComparision(
+    test: unittest.TestCase,
+    attributions1: Union[Tensor, Tuple[Tensor, ...]],
+    attributions2: Union[Tensor, Tuple[Tensor, ...]],
+) -> None:
     for attribution1, attribution2 in zip(attributions1, attributions2):
         for attr_row1, attr_row2 in zip(attribution1, attribution2):
             assertTensorAlmostEqual(test, attr_row1, attr_row2, 0.05, "max")
 
 
-# pyre-fixme[2]: Parameter must be annotated.
-def assert_delta(test, delta) -> None:
+def assert_delta(test: unittest.TestCase, delta: Tensor) -> None:
     delta_condition = (delta.abs() < 0.00001).all()
     test.assertTrue(
         delta_condition,
@@ -151,3 +185,30 @@ class BaseTest(unittest.TestCase):
     def setUp(self) -> None:
         set_all_random_seeds(1234)
         patch_methods(self)
+
+
+def extracted_features_equal(a: Any, b: Any) -> bool:
+    """
+    Recursively checks if two extracted feature structures are equal.
+    The structures can be:
+      - torch.Tensor
+      - list of torch.Tensor
+      - tuple of (torch.Tensor or list of torch.Tensor)
+    Args:
+        a: First extracted feature (tensor, list, or tuple).
+        b: Second extracted feature (tensor, list, or tuple).
+    Returns:
+        bool: True if the structures are equal, False otherwise.
+    """
+    if isinstance(a, torch.Tensor) and isinstance(b, torch.Tensor):
+        return torch.equal(a, b)
+    elif isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            return False
+        return all(torch.equal(x, y) for x, y in zip(a, b))
+    elif isinstance(a, tuple) and isinstance(b, tuple):
+        if len(a) != len(b):
+            return False
+        return all(extracted_features_equal(x, y) for x, y in zip(a, b))
+    else:
+        return False

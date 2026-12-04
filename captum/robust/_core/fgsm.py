@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 from typing import Any, Callable, Optional, Tuple, Union
 
@@ -75,17 +80,16 @@ class FGSM(Perturbation):
         super().__init__()
         self.forward_func = forward_func
         self.loss_func = loss_func
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.bound = lambda x: torch.clamp(x, min=lower_bound, max=upper_bound)
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.zero_thresh = 10**-6
+        self.bound: Callable[[Tensor], Tensor] = lambda x: torch.clamp(
+            x, min=lower_bound, max=upper_bound
+        )
+        self.zero_thresh: float = 10**-6
 
     @log_usage(part_of_slo=False)
     def perturb(
         self,
         inputs: TensorOrTupleOfTensorsGeneric,
         epsilon: float,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
         target: Any,
         additional_forward_args: Optional[object] = None,
         targeted: bool = False,

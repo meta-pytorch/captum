@@ -61,7 +61,7 @@ https://captum.ai/tutorials/IMDB_TorchText_Interpret
 **Vision**
 - We provide a sample toy model for the CIFAR dataset and examples with a ResNet model.
 https://captum.ai/tutorials/CIFAR_TorchVision_Interpret
-https://captum.ai/tutorials/Resnet_TorchVision_Interpret
+https://captum.ai/tutorials/TorchVision_Interpret
 These would be great starting points for benchmarking.
 We also encourage you to test your models on other well-known benchmarks such as MNIST digit and fashion
 dataset, Inception and VGG models.
@@ -76,7 +76,7 @@ https://captum.ai/tutorials/House_Prices_Regression_Interpret
 
 **Multimodal**
 - You can use VQA model and dataset described here:
-https://captum.ai/tutorials/Multimodal_VQA_Captum_Insights
+https://captum.ai/tutorials/Multimodal_VQA_Interpret
 
 
 ## Docstring style

@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 
-# pyre-unsafe
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
 import io
 import unittest
 import unittest.mock
@@ -25,6 +30,7 @@ from captum.testing.helpers.basic_models import (
 from torch import Tensor
 
 
+# pyrefly: ignore [invalid-inheritance]
 class Test(BaseTest):
     def test_improper_window_shape(self) -> None:
         net = BasicModel_ConvNet_One_Conv()
@@ -119,9 +125,9 @@ class Test(BaseTest):
         )
 
     def test_simple_multi_input_int_to_float(self) -> None:
-        net = BasicModel3()
+        net: BasicModel3 = BasicModel3()
 
-        def wrapper_func(*inp):
+        def wrapper_func(*inp: Tensor) -> Tensor:
             return net(*inp).float()
 
         inp1 = torch.tensor([[-10], [3]])
@@ -217,6 +223,25 @@ class Test(BaseTest):
             sliding_window_shapes=((3,), (1,)),
         )
 
+    def test_multi_input_mask_placeholders_keep_input_device(self) -> None:
+        device = torch.device("meta")
+        inp1 = torch.empty((1, 3), device=device)
+        inp2 = torch.empty((1, 3), device=device)
+
+        def forward_func(input1: Tensor, input2: Tensor) -> Tensor:
+            return (input1 + input2).sum(dim=1)
+
+        attributions = Occlusion(forward_func).attribute(
+            (inp1, inp2),
+            sliding_window_shapes=((1,), (1,)),
+            perturbations_per_eval=2,
+        )
+
+        self.assertEqual(attributions[0].device, device)
+        self.assertEqual(attributions[1].device, device)
+        self.assertEqual(attributions[0].shape, inp1.shape)
+        self.assertEqual(attributions[1].shape, inp2.shape)
+
     def test_multi_input_ablation_with_baselines(self) -> None:
         net = BasicModel_MultiLayer_MultiInput()
         inp1 = torch.tensor([[23.0, 100.0, 0.0], [20.0, 50.0, 30.0]])
@@ -282,16 +307,41 @@ class Test(BaseTest):
             strides=((1, 2, 1), (1, 1, 2)),
         )
 
+    def test_simple_multi_input_conv_diff_shapes(self) -> None:
+        net = BasicModel_ConvNet_One_Conv()
+        inp = torch.arange(16, dtype=torch.float).view(1, 1, 4, 4)
+        inp2 = torch.ones((1, 1, 4, 1))
+        self._occlusion_test_assert(
+            net,
+            (inp, inp2),
+            (
+                [
+                    [
+                        [
+                            [17.0, 17.0, 17.0, 17.0],
+                            [17.0, 17.0, 17.0, 17.0],
+                            [67.0, 67.0, 67.0, 67.0],
+                            [67.0, 67.0, 67.0, 67.0],
+                        ]
+                    ]
+                ],
+                [[[[10.0], [10.0], [8.0], [6.0]]]],
+            ),
+            perturbations_per_eval=(1, 2, 4, 8, 12, 16),
+            sliding_window_shapes=((1, 2, 4), (1, 2, 1)),
+            strides=((1, 2, 1), (1, 1, 1)),
+        )
+
     def test_futures_not_implemented(self) -> None:
         net = BasicModel_ConvNet_One_Conv()
         occ = Occlusion(net)
         attributions = None
         with self.assertRaises(NotImplementedError):
-            attributions = occ.attribute_future()
+            attributions = occ.attribute_future()  # type: ignore
         self.assertEqual(attributions, None)
 
     @unittest.mock.patch("sys.stderr", new_callable=io.StringIO)
-    def test_simple_input_with_show_progress(self, mock_stderr) -> None:
+    def test_simple_input_with_show_progress(self, mock_stderr: io.StringIO) -> None:
         net = BasicModel_MultiLayer()
         inp = torch.tensor([[20.0, 50.0, 30.0]], requires_grad=True)
 
@@ -319,7 +369,7 @@ class Test(BaseTest):
 
     def _occlusion_test_assert(
         self,
-        model: Callable,
+        model: Callable[..., Tensor],
         test_input: TensorOrTupleOfTensorsGeneric,
         expected_ablation: Union[
             float,

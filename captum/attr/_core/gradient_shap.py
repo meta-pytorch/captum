@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 import typing
-from typing import Callable, Literal, Optional, Tuple, Union
+from typing import Any, Callable, cast, Literal, Optional, Tuple, Union
 
 import numpy as np
 import torch
@@ -269,7 +274,7 @@ class GradientShap(GradientAttribution):
         nt = NoiseTunnel(input_min_baseline_x_grad)
 
         # NOTE: using attribute.__wrapped__ to not log
-        attributions = nt.attribute.__wrapped__(
+        attributions = cast(Any, nt.attribute).__wrapped__(
             nt,  # self
             inputs,
             nt_type="smoothgrad",

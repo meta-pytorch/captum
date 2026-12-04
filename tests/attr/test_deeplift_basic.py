@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 
-# pyre-unsafe
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
 
 from inspect import signature
 from typing import Callable, List, Optional, Tuple, Union
@@ -14,6 +19,7 @@ from captum.testing.helpers.basic import (
     BaseTest,
 )
 from captum.testing.helpers.basic_models import (
+    BasicModel_MaxPool_ReLU,
     BasicModelWithReusedModules,
     Conv1dSeqModel,
     LinearMaxPoolLinearModel,
@@ -23,6 +29,9 @@ from captum.testing.helpers.basic_models import (
 )
 from torch import Tensor
 from torch.nn import Module
+
+# A tuple of baselines, where each element is a Tensor, int, or float
+BaselineTuple = Tuple[Union[Tensor, int, float], ...]
 
 
 class Test(BaseTest):
@@ -235,7 +244,10 @@ class Test(BaseTest):
         self._deeplift_assert(model, dl_shap, inputs, gen_baselines_with_inputs)
         with self.assertRaises(AssertionError):
             self._deeplift_assert(
-                model, DeepLiftShap(model), inputs, gen_baselines_returns_array
+                model,
+                DeepLiftShap(model),
+                inputs,
+                gen_baselines_returns_array,  # type: ignore[arg-type]
             )
         with self.assertRaises(AssertionError):
             self._deeplift_assert(model, dl_shap, inputs, gen_baselines_scalar)
@@ -284,6 +296,39 @@ class Test(BaseTest):
         )
         self.assertEqual(attr.shape, rand_seq_data.shape)
 
+    def test_deepliftshap_maxpool_relu_nonzero_baselines(self) -> None:
+        model = BasicModel_MaxPool_ReLU().double().eval()
+        input = torch.tensor(
+            [
+                [
+                    [15.4100, -2.9343, -21.7879],
+                    [5.6843, -10.8452, -13.9860],
+                ]
+            ],
+            dtype=torch.float64,
+        )
+        baselines = torch.tensor(
+            [
+                [
+                    [-1.4347, -1.1161, -6.1358],
+                    [0.3159, -4.9268, 2.4841],
+                ],
+                [
+                    [-11.2560, -3.1700, -10.9247],
+                    [-0.8519, 3.2761, -7.6071],
+                ],
+            ],
+            dtype=torch.float64,
+        )
+
+        _, delta = DeepLiftShap(model).attribute(  # type: ignore[has-type]
+            input,
+            baselines,
+            return_convergence_delta=True,
+        )
+
+        assertTensorAlmostEqual(self, delta, torch.zeros_like(delta), 1e-10, "max")
+
     def test_reusable_modules(self) -> None:
         model = BasicModelWithReusedModules()
         input = torch.rand(1, 3)
@@ -310,7 +355,7 @@ class Test(BaseTest):
         dl = DeepLift(model, multiply_by_inputs=False)
         attributions = None
         with self.assertRaises(NotImplementedError):
-            attributions = dl.attribute_future()
+            attributions = dl.attribute_future()  # type: ignore
         self.assertEqual(attributions, None)
 
     def _deeplift_assert(
@@ -318,19 +363,23 @@ class Test(BaseTest):
         model: Module,
         attr_method: Union[DeepLift, DeepLiftShap],
         inputs: Tuple[Tensor, ...],
-        baselines,
+        baselines: Union[BaselineTuple, Callable[..., BaselineTuple]],
         custom_attr_func: Optional[Callable[..., Tuple[Tensor, ...]]] = None,
     ) -> None:
         input_bsz = len(inputs[0])
+        baselines_tuple: BaselineTuple
         if callable(baselines):
             baseline_parameters = signature(baselines).parameters
             if len(baseline_parameters) > 0:
-                baselines = baselines(inputs)
+                baselines_tuple = baselines(inputs)
             else:
-                baselines = baselines()
+                baselines_tuple = baselines()
+        else:
+            baselines_tuple = baselines
 
+        first_baseline = baselines_tuple[0]
         baseline_bsz = (
-            len(baselines[0]) if isinstance(baselines[0], torch.Tensor) else 1
+            len(first_baseline) if isinstance(first_baseline, torch.Tensor) else 1
         )
         # Run attribution multiple times to make sure that it is
         # working as expected
@@ -373,10 +422,13 @@ class Test(BaseTest):
             )
             for input, attribution in zip(inputs, attributions):
                 self.assertEqual(input.shape, attribution.shape)
-            if (
-                isinstance(baselines[0], (int, float))
-                or inputs[0].shape == baselines[0].shape
-            ):
+            first_baseline_item = baselines_tuple[0]
+            is_scalar_baseline = isinstance(first_baseline_item, (int, float))
+            has_matching_shape = (
+                isinstance(first_baseline_item, Tensor)
+                and inputs[0].shape == first_baseline_item.shape
+            )
+            if is_scalar_baseline or has_matching_shape:
                 # Compare with Integrated Gradients
                 ig = IntegratedGradients(model)
                 attributions_ig = ig.attribute(  # type: ignore[has-type]

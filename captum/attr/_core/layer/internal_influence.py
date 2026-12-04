@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 from typing import Any, Callable, cast, Dict, List, Optional, Tuple, Union
 
@@ -11,7 +16,7 @@ from captum._utils.common import (
     _format_output,
 )
 from captum._utils.gradient import compute_layer_gradients_and_eval
-from captum._utils.typing import BaselineType, TargetType
+from captum._utils.typing import BaselineType, LayerAttributionOutput, TargetType
 from captum.attr._utils.approximation_methods import approximation_parameters
 from captum.attr._utils.attribution import GradientAttribution, LayerAttribution
 from captum.attr._utils.batching import _batch_attribution
@@ -77,7 +82,7 @@ class InternalInfluence(LayerAttribution, GradientAttribution):
         internal_batch_size: Union[None, int] = None,
         attribute_to_layer_input: bool = False,
         grad_kwargs: Optional[Dict[str, Any]] = None,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]:
+    ) -> LayerAttributionOutput:
         r"""
         Args:
 
@@ -245,6 +250,7 @@ class InternalInfluence(LayerAttribution, GradientAttribution):
                 grad_kwargs=grad_kwargs,
             )
 
+        # pyrefly: ignore [bad-return]
         return attrs
 
     def _attribute(

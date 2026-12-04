@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 import unittest
@@ -16,12 +21,12 @@ from captum.testing.helpers.basic_models import (
     BasicModel_MultiLayer,
     BasicModel_MultiLayer_MultiInput,
 )
-
 from packaging import version
 from torch import Tensor
 from torch.nn import Module
 
 
+# pyrefly: ignore [invalid-inheritance]
 class Test(BaseTest):
     def test_simple_conductance_input_linear2(self) -> None:
         net = BasicModel_MultiLayer()
@@ -199,8 +204,6 @@ class Test(BaseTest):
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         test_neuron: Union[int, Tuple[int, ...], Callable],
         expected_input_conductance: Union[List[float], Tuple[List[List[float]], ...]],
-        # pyre-fixme[2]: Parameter `additional_input` has type `None` but type
-        # `Any` is specified.
         additional_input: Any = None,
         multiply_by_inputs: bool = True,
     ) -> None:

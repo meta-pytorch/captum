@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 import warnings
 from collections import namedtuple
@@ -44,9 +49,7 @@ class AttackInfo(NamedTuple):
     additional_args: List[str]
 
 
-# pyre-fixme[3]: Return type must be annotated.
-# pyre-fixme[2]: Parameter must be annotated.
-def agg_metric(inp):
+def agg_metric(inp: Any) -> Any:
     if isinstance(inp, Tensor):
         return inp.mean(dim=0)
     elif isinstance(inp, tuple):
@@ -106,11 +109,10 @@ class AttackComparator(Generic[MetricResultType]):
         self.summary_results: Dict[str, Summarizer] = {}
         # pyre-fixme[4]: Attribute must be annotated.
         self.metric_aggregator = agg_metric
-        self.batch_stats = [Mean, Min, Max]
-        self.aggregate_stats = [Mean]
+        self.batch_stats: list[type[Mean | Min | Max]] = [Mean, Min, Max]
+        self.aggregate_stats: list[type[Mean]] = [Mean]
         self.summary_results = {}
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.out_format = None
+        self.out_format: Callable[..., Any] | None = None
 
     def add_attack(
         self,
@@ -221,7 +223,6 @@ class AttackComparator(Generic[MetricResultType]):
 
     def _evaluate_batch(
         self,
-        # pyre-fixme[2]: Parameter annotation cannot contain `Any`.
         input_list: List[Any],
         # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
         additional_forward_args: Optional[Tuple],
@@ -257,12 +258,10 @@ class AttackComparator(Generic[MetricResultType]):
     @log_usage(part_of_slo=False)
     def evaluate(
         self,
-        # pyre-fixme[2]: Parameter annotation cannot be `Any`.
         inputs: Any,
         additional_forward_args: Optional[object] = None,
         perturbations_per_eval: int = 1,
-        # pyre-fixme[2]: Parameter must be annotated.
-        **kwargs,
+        **kwargs: Any,
     ) -> Dict[str, Union[MetricResultType, Dict[str, MetricResultType]]]:
         r"""
         Evaluate model and attack performance on provided inputs

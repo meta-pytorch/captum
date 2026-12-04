@@ -1,0 +1,57 @@
+name: Type checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+  workflow_dispatch:
+
+jobs:
+  tests:
+    strategy:
+      matrix:
+        pytorch_args: ["", "-n"]
+      fail-fast: false
+    uses: pytorch/test-infra/.github/workflows/linux_job_v3.yml@main
+    with:
+      runner: mt-l-x86iavx512-48-384
+      docker-image: python:3.11
+      script: |
+        ./scripts/install_via_pip.sh ${{ matrix.pytorch_args }} -d
+        pip install pyrefly
+        pyrefly --version
+        # Type checking covers the `captum` library itself, not tests, tutorials,
+        # docs, or the website scaffolding. Naming the scope and behavior here
+        # rather than in a config file keeps this job self-contained.
+        pyrefly check captum \
+          --project-excludes='**/fb/**' \
+          --python-version=3.10 \
+          --permissive-ignores \
+          --untyped-def-behavior=check-and-infer-return-any \
+          --output-format=full-text-with-github
+
+  public-api-types:
+    uses: pytorch/test-infra/.github/workflows/linux_job_v3.yml@main
+    with:
+      runner: mt-l-x86iavx512-48-384
+      docker-image: python:3.11
+      script: |
+        set -e
+        pip install --upgrade pip --progress-bar off
+        pip install torch --index-url https://download.pytorch.org/whl/cpu --progress-bar off
+        pip install build mypy pyright pyrefly --progress-bar off
+        # Check the public API as users see it: build and install the wheel,
+        # then type-check code that only imports `captum`, from a directory
+        # outside the source tree so the checkers read the installed package.
+        python -m build --wheel --outdir dist
+        pip install dist/*.whl --progress-bar off
+        check_dir=$(mktemp -d)
+        cp tests/type_checks/public_api_types.py "$check_dir"
+        cd "$check_dir"
+        mypy --strict --python-version=3.10 public_api_types.py
+        pyright --pythonversion 3.10 public_api_types.py
+        # Without a config file pyrefly uses its `basic` preset, which skips
+        # `assert_type` checks.
+        pyrefly check --preset=default --python-version=3.10 public_api_types.py

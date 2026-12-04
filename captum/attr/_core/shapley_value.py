@@ -1,11 +1,29 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 import itertools
 import math
 import warnings
-from typing import Callable, cast, Iterable, List, Optional, Sequence, Tuple, Union
+from collections import defaultdict
+from typing import (
+    Any,
+    Callable,
+    cast,
+    Dict,
+    Iterable,
+    List,
+    Optional,
+    Sequence,
+    Set,
+    Tuple,
+    Union,
+)
 
 import torch
 from captum._utils.common import (
@@ -15,7 +33,6 @@ from captum._utils.common import (
     _format_feature_mask,
     _format_output,
     _format_tensor_into_tuples,
-    _get_max_feature_index,
     _is_mask_valid,
     _is_tuple,
     _run_forward,
@@ -44,6 +61,19 @@ def _perm_generator(num_features: int, num_samples: int) -> Iterable[Sequence[in
         yield torch.randperm(num_features).tolist()
 
 
+def _get_feature_ids(feature_mask: tuple[Tensor, ...]) -> list[int]:
+    """
+    Sorted non-negative feature IDs present in the mask. Negative IDs are never
+    perturbed.
+    """
+    feature_ids: set[int] = set()
+    for mask in feature_mask:
+        feature_ids.update(
+            int(feature_id) for feature_id in torch.unique(mask).tolist()
+        )
+    return sorted(feature_id for feature_id in feature_ids if feature_id >= 0)
+
+
 def _shape_feature_mask(
     feature_mask: Tuple[Tensor, ...], inputs: Tuple[Tensor, ...]
 ) -> Tuple[Tensor, ...]:
@@ -60,7 +90,7 @@ def _shape_feature_mask(
         if mask.dim() < inp.dim():
             mask = mask.reshape((1,) * (inp.dim() - mask.dim()) + tuple(mask.shape))
 
-        mask_list.append(mask)
+        mask_list.append(mask.to(inp.device))
 
     return tuple(mask_list)
 
@@ -89,7 +119,12 @@ class ShapleyValueSampling(PerturbationAttribution):
     https://pdfs.semanticscholar.org/7715/bb1070691455d1fcfc6346ff458dbca77b2c.pdf
     """
 
-    def __init__(self, forward_func: Callable[..., Union[int, float, Tensor]]) -> None:
+    def __init__(
+        self,
+        forward_func: Callable[
+            ..., Union[int, float, Tensor, Future[int], Future[float], Future[Tensor]]
+        ],
+    ) -> None:
         r"""
         Args:
 
@@ -104,7 +139,67 @@ class ShapleyValueSampling(PerturbationAttribution):
         PerturbationAttribution.__init__(self, forward_func)
         self.permutation_generator = _perm_generator
 
+    def expected_forward_count(
+        self,
+        inputs: TensorOrTupleOfTensorsGeneric,
+        *,
+        baselines: BaselineType = None,
+        target: TargetType = None,
+        additional_forward_args: tuple[object, ...] | None = None,
+        feature_mask: TensorOrTupleOfTensorsGeneric | None = None,
+        n_samples: int = 25,
+        perturbations_per_eval: int = 1,
+        show_progress: bool = False,
+        **kwargs: Any,
+    ) -> int:
+        """Return the exact number of model forwards for this attribution."""
+        if type(self) is not ShapleyValueSampling:
+            raise NotImplementedError(
+                f"{type(self).__name__} must provide its own exact forward plan."
+            )
+        return self._expected_forward_count(
+            inputs,
+            baselines=baselines,
+            target=target,
+            additional_forward_args=additional_forward_args,
+            feature_mask=feature_mask,
+            n_samples=n_samples,
+            perturbations_per_eval=perturbations_per_eval,
+            show_progress=show_progress,
+            **kwargs,
+        )
+
+    def _expected_forward_count(
+        self,
+        inputs: TensorOrTupleOfTensorsGeneric,
+        baselines: BaselineType = None,
+        target: TargetType = None,
+        additional_forward_args: tuple[object, ...] | None = None,
+        feature_mask: TensorOrTupleOfTensorsGeneric | None = None,
+        n_samples: int = 25,
+        perturbations_per_eval: int = 1,
+        show_progress: bool = False,
+        **kwargs: Any,
+    ) -> int:
+        if self.permutation_generator is not _perm_generator:
+            raise NotImplementedError(
+                f"{type(self).__name__} with a custom permutation_generator must "
+                "provide its own exact forward plan."
+            )
+        del baselines, target, additional_forward_args, show_progress, kwargs
+        inputs_tuple = _format_tensor_into_tuples(inputs)
+        formatted_feature_mask = _format_feature_mask(feature_mask, inputs_tuple)
+        reshaped_feature_mask = _shape_feature_mask(
+            formatted_feature_mask, inputs_tuple
+        )
+        total_features = len(_get_feature_ids(reshaped_feature_mask))
+        return (
+            self._get_n_evaluations(total_features, n_samples, perturbations_per_eval)
+            + 1
+        )
+
     @log_usage(part_of_slo=True)
+    @torch.no_grad()
     def attribute(
         self,
         inputs: TensorOrTupleOfTensorsGeneric,
@@ -117,10 +212,6 @@ class ShapleyValueSampling(PerturbationAttribution):
         show_progress: bool = False,
     ) -> TensorOrTupleOfTensorsGeneric:
         r"""
-        NOTE: The feature_mask argument differs from other perturbation based
-        methods, since feature indices can overlap across tensors. See the
-        description of the feature_mask argument below for more details.
-
         Args:
 
                 inputs (Tensor or tuple[Tensor, ...]): Input for which Shapley value
@@ -212,8 +303,7 @@ class ShapleyValueSampling(PerturbationAttribution):
                             all tensors should be integers in the range 0 to
                             num_features - 1, and indices corresponding to the same
                             feature should have the same value.
-                            Note that features are grouped across tensors
-                            (unlike feature ablation and occlusion), so
+                            Note that features are grouped across tensors, so
                             if the same index is used in different tensors, those
                             features are still grouped and added simultaneously.
                             If the forward function returns a single scalar per batch,
@@ -317,7 +407,8 @@ class ShapleyValueSampling(PerturbationAttribution):
             baselines = _tensorize_baseline(inputs_tuple, baselines)
             num_examples = inputs_tuple[0].shape[0]
 
-            total_features = _get_max_feature_index(reshaped_feature_mask) + 1
+            feature_ids = _get_feature_ids(reshaped_feature_mask)
+            total_features = len(feature_ids)
 
             if show_progress:
                 attr_progress = progress(
@@ -334,6 +425,7 @@ class ShapleyValueSampling(PerturbationAttribution):
             )
 
             if show_progress:
+                # pyrefly: ignore [unbound-name]
                 attr_progress.update()
 
             agg_output_mode = _find_output_mode_and_verify(
@@ -360,9 +452,8 @@ class ShapleyValueSampling(PerturbationAttribution):
             iter_count = 0
             # Iterate for number of samples, generate a permutation of the features
             # and evalute the incremental increase for each feature.
-            for feature_permutation in self.permutation_generator(
-                total_features, n_samples
-            ):
+            for permutation in self.permutation_generator(total_features, n_samples):
+                feature_permutation = [feature_ids[i] for i in permutation]
                 iter_count += 1
                 prev_results = initial_eval
                 for (
@@ -370,6 +461,7 @@ class ShapleyValueSampling(PerturbationAttribution):
                     current_add_args,
                     current_target,
                     current_masks,
+                    current_feat_list,
                 ) in self._perturbation_generator(
                     inputs_tuple,
                     additional_forward_args,
@@ -379,13 +471,6 @@ class ShapleyValueSampling(PerturbationAttribution):
                     feature_permutation,
                     perturbations_per_eval,
                 ):
-                    if sum(torch.sum(mask).item() for mask in current_masks) == 0:
-                        warnings.warn(
-                            "Feature mask is missing some integers between 0 and "
-                            "num_features, for optimal performance, make sure each"
-                            " consecutive integer corresponds to a feature.",
-                            stacklevel=1,
-                        )
                     # modified_eval dimensions: 1D tensor with length
                     # equal to #num_examples * #features in batch
                     modified_eval = self._strict_run_forward(
@@ -395,6 +480,7 @@ class ShapleyValueSampling(PerturbationAttribution):
                         current_add_args,
                     )
                     if show_progress:
+                        # pyrefly: ignore [unbound-name]
                         attr_progress.update()
                     if agg_output_mode:
                         eval_diff = (modified_eval - prev_results).to(
@@ -411,8 +497,7 @@ class ShapleyValueSampling(PerturbationAttribution):
                             all_eval[num_examples:] - all_eval[:-num_examples]
                         ).to(inputs_tuple[0].device)
                         prev_results = all_eval[-num_examples:]
-
-                    for j in range(len(total_attrib)):
+                    for j in current_feat_list:
                         # format eval_diff to shape
                         # (n_perturb, *output_shape, 1,.. 1)
                         # where n_perturb may not be perturb_per_eval
@@ -444,6 +529,7 @@ class ShapleyValueSampling(PerturbationAttribution):
                         # (*output_shape, *input_feature_shape)
                         total_attrib[j] += cur_attr
             if show_progress:
+                # pyrefly: ignore [unbound-name]
                 attr_progress.close()
 
             # Divide total attributions by number of random permutations and return
@@ -452,9 +538,7 @@ class ShapleyValueSampling(PerturbationAttribution):
                 tensor_attrib_total / iter_count for tensor_attrib_total in total_attrib
             )
             formatted_attr = _format_output(is_inputs_tuple, attrib)
-        # pyre-fixme[7]: Expected `TensorOrTupleOfTensorsGeneric` but got
-        #  `Tuple[Tensor, ...]`.
-        return formatted_attr
+        return cast(TensorOrTupleOfTensorsGeneric, formatted_attr)
 
     def attribute_future(
         self,
@@ -467,9 +551,6 @@ class ShapleyValueSampling(PerturbationAttribution):
         perturbations_per_eval: int = 1,
         show_progress: bool = False,
     ) -> Future[TensorOrTupleOfTensorsGeneric]:
-        r"""
-        This method is not implemented for ShapleyValueSampling.
-        """
         is_inputs_tuple = _is_tuple(inputs)
         inputs_tuple, baselines = _format_input_baseline(inputs, baselines)
         additional_forward_args = _format_additional_forward_args(
@@ -488,7 +569,8 @@ class ShapleyValueSampling(PerturbationAttribution):
             baselines = _tensorize_baseline(inputs_tuple, baselines)
             num_examples = inputs_tuple[0].shape[0]
 
-            total_features = _get_max_feature_index(reshaped_feature_mask) + 1
+            feature_ids = _get_feature_ids(reshaped_feature_mask)
+            total_features = len(feature_ids)
 
             if show_progress:
                 attr_progress = progress(
@@ -505,12 +587,13 @@ class ShapleyValueSampling(PerturbationAttribution):
             )
 
             if show_progress:
+                # pyrefly: ignore [unbound-name]
                 attr_progress.update()
 
             prev_result_tuple: Future[
                 Tuple[Tensor, Tensor, Size, List[Tensor], bool]
             ] = initial_eval.then(
-                lambda inp=initial_eval: self._initialEvalToPrevResultsTuple(  # type: ignore # noqa: E501 line too long
+                lambda inp=initial_eval: self._initial_eval_to_prev_results_tuple(  # type: ignore # noqa: E501 line too long
                     inp,
                     num_examples,
                     perturbations_per_eval,
@@ -522,11 +605,10 @@ class ShapleyValueSampling(PerturbationAttribution):
             iter_count = 0
             # Iterate for number of samples, generate a permutation of the features
             # and evalute the incremental increase for each feature.
-            for feature_permutation in self.permutation_generator(
-                total_features, n_samples
-            ):
+            for permutation in self.permutation_generator(total_features, n_samples):
+                feature_permutation = [feature_ids[i] for i in permutation]
                 prev_result_tuple = prev_result_tuple.then(
-                    lambda inp=prev_result_tuple: self._setPrevResultsToInitialEval(inp)  # type: ignore # noqa: E501 line too long
+                    lambda inp=prev_result_tuple: self._set_prev_results_to_initial_eval(inp)  # type: ignore # noqa: E501 line too long
                 )
 
                 iter_count += 1
@@ -535,6 +617,7 @@ class ShapleyValueSampling(PerturbationAttribution):
                     current_add_args,
                     current_target,
                     current_masks,
+                    _,
                 ) in self._perturbation_generator(
                     inputs_tuple,
                     additional_forward_args,
@@ -544,13 +627,6 @@ class ShapleyValueSampling(PerturbationAttribution):
                     feature_permutation,
                     perturbations_per_eval,
                 ):
-                    if sum(torch.sum(mask).item() for mask in current_masks) == 0:
-                        warnings.warn(
-                            "Feature mask is missing some integers between 0 and "
-                            "num_features, for optimal performance, make sure each"
-                            " consecutive integer corresponds to a feature.",
-                            stacklevel=1,
-                        )
                     # modified_eval dimensions: 1D tensor with length
                     # equal to #num_examples * #features in batch
                     modified_eval = self._strict_run_forward_future(
@@ -560,6 +636,7 @@ class ShapleyValueSampling(PerturbationAttribution):
                         current_add_args,
                     )
                     if show_progress:
+                        # pyrefly: ignore [unbound-name]
                         attr_progress.update()
 
                     assert isinstance(modified_eval, torch.Future), (
@@ -578,28 +655,34 @@ class ShapleyValueSampling(PerturbationAttribution):
                     ] = collect_all([prev_result_tuple, modified_eval])
 
                     prev_result_tuple = eval_futs.then(
-                        lambda evals=eval_futs, masks=current_masks: self._evalFutToPrevResultsTuple(  # type: ignore # noqa: E501 line too long
-                            evals, num_examples, inputs_tuple, masks
+                        lambda evals=eval_futs, masks=current_masks: self._eval_fut_to_prev_results_tuple(  # type: ignore # noqa: E501 line too long
+                            # pyrefly: ignore [bad-argument-type]
+                            evals,
+                            num_examples,
+                            inputs_tuple,
+                            masks,
                         )
                     )
 
             if show_progress:
+                # pyrefly: ignore [unbound-name]
                 attr_progress.close()
 
             # Divide total attributions by number of random permutations and return
             # formatted attributions.
             formatted_attr: Future[Union[Tensor, tuple[Tensor, ...]]] = (
                 prev_result_tuple.then(
-                    lambda inp=prev_result_tuple: self._prevResultTupleToFormattedAttr(  # type: ignore # noqa: E501 line too long
-                        inp, iter_count, is_inputs_tuple
+                    lambda inp=prev_result_tuple: self._prev_result_tuple_to_formatted_attr(  # type: ignore # noqa: E501 line too long
+                        # pyrefly: ignore [bad-argument-type]
+                        inp,
+                        iter_count,
+                        is_inputs_tuple,
                     )
                 )
             )
-        # pyre-fixme[7]: Expected `TensorOrTupleOfTensorsGeneric` but got
-        #  `Tuple[Tensor, ...]`.
-        return formatted_attr  # type: ignore
+        return cast(Future[TensorOrTupleOfTensorsGeneric], formatted_attr)
 
-    def _initialEvalToPrevResultsTuple(
+    def _initial_eval_to_prev_results_tuple(
         self,
         initial_eval: Future[Tensor],
         num_examples: int,
@@ -647,19 +730,19 @@ class ShapleyValueSampling(PerturbationAttribution):
             ) from e
         return result
 
-    def _setPrevResultsToInitialEval(
+    def _set_prev_results_to_initial_eval(
         self,
         processed_initial_eval: Future[Tuple[Tensor, Tensor, Size, List[Tensor], bool]],
     ) -> Tuple[Tensor, Tensor, Size, List[Tensor], bool]:
         """At the beginning of each feature permutation, the prev_results is
         reset to the initial eval, and this method helps set that up"""
-        (initial_eval, prev_results, output_shape, total_attrib, agg_output_mode) = (
+        initial_eval, prev_results, output_shape, total_attrib, agg_output_mode = (
             processed_initial_eval.value()
         )
         prev_results = initial_eval
         return (initial_eval, prev_results, output_shape, total_attrib, agg_output_mode)
 
-    def _evalFutToPrevResultsTuple(
+    def _eval_fut_to_prev_results_tuple(
         self,
         eval_futs: Future[
             List[
@@ -745,7 +828,7 @@ class ShapleyValueSampling(PerturbationAttribution):
         )
         return result
 
-    def _prevResultTupleToFormattedAttr(
+    def _prev_result_tuple_to_formatted_attr(
         self,
         prev_result_tuple: Future[
             Tuple[Tensor, Tensor, Tuple[int], List[Tensor], bool]
@@ -770,16 +853,58 @@ class ShapleyValueSampling(PerturbationAttribution):
         formatted_attr = _format_output(is_inputs_tuple, attrib)
         return formatted_attr
 
+    def _update_current_tensors(
+        self,
+        current_tensors: Tuple[Tensor, ...],
+        input_tensors: Tuple[Tensor, ...],
+        feature_index: int,
+        mask: Tuple[Tensor, ...],
+        feat_tensor_index_map: Dict[int, List[int]],
+    ) -> Tuple[Tensor, ...]:
+        feat_list = feat_tensor_index_map[feature_index]
+        output_tensors = []
+        for i in range(len(current_tensors)):
+            if i in feat_list:
+                output_tensors.append(
+                    current_tensors[i]
+                    * (~(mask[i] == feature_index)).to(current_tensors[i].dtype)
+                    + input_tensors[i]
+                    * (mask[i] == feature_index).to(input_tensors[i].dtype)
+                )
+
+            else:
+                output_tensors.append(current_tensors[i])
+        return tuple(output_tensors)
+
+    def _construct_selected_mask(
+        self,
+        feature_index: int,
+        mask: Tuple[Tensor, ...],
+        empty_mask: Tuple[Tensor, ...],
+        feat_tensor_index_map: Dict[int, List[int]],
+        device: torch.device,
+    ) -> Tuple[Tensor, ...]:
+        feat_list = feat_tensor_index_map[feature_index]
+        output_mask = []
+        for i in range(len(mask)):
+            if i in feat_list:
+                output_mask.append((mask[i] == feature_index).to(device).unsqueeze(0))
+            else:
+                output_mask.append(empty_mask[i])
+        return tuple(output_mask)
+
     def _perturbation_generator(
         self,
         inputs: Tuple[Tensor, ...],
         additional_args: Optional[Tuple[object, ...]],
         target: TargetType,
         baselines: Tuple[Tensor, ...],
-        input_masks: TensorOrTupleOfTensorsGeneric,
+        input_masks: Tuple[Tensor, ...],
         feature_permutation: Sequence[int],
         perturbations_per_eval: int,
-    ) -> Iterable[Tuple[Tuple[Tensor, ...], object, TargetType, Tuple[Tensor, ...]]]:
+    ) -> Iterable[
+        Tuple[Tuple[Tensor, ...], object, TargetType, Tuple[Tensor, ...], Set[int]]
+    ]:
         """
         This method is a generator which yields each perturbation to be evaluated
         including inputs, additional_forward_args, targets, and mask.
@@ -789,6 +914,7 @@ class ShapleyValueSampling(PerturbationAttribution):
         current_tensors = baselines
         current_tensors_list = []
         current_mask_list = []
+        current_feat_list = set()
 
         # Compute repeated additional args and targets
         additional_args_repeated = (
@@ -796,37 +922,56 @@ class ShapleyValueSampling(PerturbationAttribution):
             if additional_args is not None
             else None
         )
+        feat_tensor_index_map = defaultdict(list)
+        for i in range(len(input_masks)):
+            for elem in input_masks[i].view(-1):
+                feat_tensor_index_map[elem.item()].append(i)
+        empty_masks = tuple(torch.zeros_like(elem).unsqueeze(0) for elem in input_masks)
+
         target_repeated = _expand_target(target, perturbations_per_eval)
         for i in range(len(feature_permutation)):
-            current_tensors = tuple(
-                current * (~(mask == feature_permutation[i])).to(current.dtype)
-                + input * (mask == feature_permutation[i]).to(input.dtype)
-                for input, current, mask in zip(inputs, current_tensors, input_masks)
+            current_tensors = self._update_current_tensors(
+                current_tensors=current_tensors,
+                input_tensors=inputs,
+                feature_index=feature_permutation[i],
+                mask=input_masks,
+                feat_tensor_index_map=feat_tensor_index_map,
             )
             current_tensors_list.append(current_tensors)
             current_mask_list.append(
-                tuple(
-                    (mask == feature_permutation[i]).to(inputs[0].device)
-                    for mask in input_masks
+                self._construct_selected_mask(
+                    feature_index=feature_permutation[i],
+                    mask=input_masks,
+                    empty_mask=empty_masks,
+                    feat_tensor_index_map=feat_tensor_index_map,
+                    device=inputs[0].device,
                 )
             )
+            current_feat_list.update(feat_tensor_index_map[feature_permutation[i]])
+
             if len(current_tensors_list) == perturbations_per_eval:
-                combined_inputs = tuple(
-                    torch.cat(aligned_tensors, dim=0)
-                    for aligned_tensors in zip(*current_tensors_list)
-                )
-                combined_masks = tuple(
-                    torch.stack(aligned_masks, dim=0)
-                    for aligned_masks in zip(*current_mask_list)
-                )
+                if len(current_tensors_list) > 1:
+                    combined_inputs = tuple(
+                        torch.cat(aligned_tensors, dim=0)
+                        for aligned_tensors in zip(*current_tensors_list)
+                    )
+                    combined_masks = tuple(
+                        torch.cat(aligned_masks, dim=0)
+                        for aligned_masks in zip(*current_mask_list)
+                    )
+                else:
+                    combined_inputs = current_tensors_list[0]
+                    combined_masks = current_mask_list[0]
                 yield (
                     combined_inputs,
                     additional_args_repeated,
                     target_repeated,
                     combined_masks,
+                    current_feat_list,
                 )
                 current_tensors_list = []
                 current_mask_list = []
+                current_feat_list = set()
 
         # Create batch with remaining evaluations, may not be a complete batch
         # (= perturbations_per_eval)
@@ -844,7 +989,7 @@ class ShapleyValueSampling(PerturbationAttribution):
                 for aligned_tensors in zip(*current_tensors_list)
             )
             combined_masks = tuple(
-                torch.stack(aligned_masks, dim=0)
+                torch.cat(aligned_masks, dim=0)
                 for aligned_masks in zip(*current_mask_list)
             )
             yield (
@@ -852,16 +997,17 @@ class ShapleyValueSampling(PerturbationAttribution):
                 additional_args_repeated,
                 target_repeated,
                 combined_masks,
+                current_feat_list,
             )
 
     def _get_n_evaluations(
         self, total_features: int, n_samples: int, perturbations_per_eval: int
     ) -> int:
         """return the total number of forward evaluations needed"""
-        return math.ceil(total_features / perturbations_per_eval) * n_samples
+        # _perm_generator yields no permutations for negative n_samples.
+        return math.ceil(total_features / perturbations_per_eval) * max(n_samples, 0)
 
-    # pyre-fixme[2]: Parameter must be annotated.
-    def _strict_run_forward(self, *args, **kwargs) -> Tensor:
+    def _strict_run_forward(self, *args: Any, **kwargs: Any) -> Tensor:
         """
         A temp wrapper for global _run_forward util to force forward output
         type assertion & conversion.
@@ -886,8 +1032,7 @@ class ShapleyValueSampling(PerturbationAttribution):
         # ref: https://github.com/pytorch/pytorch/pull/21215
         return torch.tensor([forward_output], dtype=cast(dtype, output_type))
 
-    # pyre-fixme[2]: Parameter must be annotated.
-    def _strict_run_forward_future(self, *args, **kwargs) -> Future[Tensor]:
+    def _strict_run_forward_future(self, *args: Any, **kwargs: Any) -> Future[Tensor]:
         """
         A temp wrapper for global _run_forward util to force
         forward outputtype assertion & conversion, but takes
@@ -951,7 +1096,12 @@ class ShapleyValues(ShapleyValueSampling):
     evaluations, and we plan to add this approach in the future.
     """
 
-    def __init__(self, forward_func: Callable[..., Union[int, float, Tensor]]) -> None:
+    def __init__(
+        self,
+        forward_func: Callable[
+            ..., Union[int, float, Tensor, Future[int], Future[float], Future[Tensor]]
+        ],
+    ) -> None:
         r"""
         Args:
 
@@ -964,9 +1114,11 @@ class ShapleyValues(ShapleyValueSampling):
                         feature importance across all examples in the batch.
         """
         ShapleyValueSampling.__init__(self, forward_func)
+        # pyrefly: ignore [bad-assignment, bad-override-param-name]
         self.permutation_generator = _all_perm_generator
 
     @log_usage(part_of_slo=True)
+    @torch.no_grad()
     def attribute(
         self,
         inputs: TensorOrTupleOfTensorsGeneric,
@@ -1157,9 +1309,8 @@ class ShapleyValues(ShapleyValueSampling):
                 torch.numel(inp[0]) for inp in _format_tensor_into_tuples(inputs)
             )
         else:
-            total_features = (
-                int(max(torch.max(single_mask).item() for single_mask in feature_mask))
-                + 1
+            total_features = len(
+                _get_feature_ids(_format_tensor_into_tuples(feature_mask))
             )
 
         if total_features >= 10:

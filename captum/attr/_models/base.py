@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 import warnings
 from functools import reduce
+from typing import Any
 
 import torch
+from torch import Tensor
 from torch.nn import Module
 
 
@@ -21,22 +28,15 @@ class InterpretableEmbeddingBase(Module):
     precomputed embedding vectors to the layers below.
     """
 
-    # pyre-fixme[2]: Parameter must be annotated.
-    def __init__(self, embedding, full_name) -> None:
+    def __init__(self, embedding: Module, full_name: str) -> None:
         Module.__init__(self)
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.num_embeddings = getattr(embedding, "num_embeddings", None)
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.embedding_dim = getattr(embedding, "embedding_dim", None)
+        self.num_embeddings: int | None = getattr(embedding, "num_embeddings", None)
+        self.embedding_dim: int | None = getattr(embedding, "embedding_dim", None)
 
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.embedding = embedding
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.full_name = full_name
+        self.embedding: Module = embedding
+        self.full_name: str = full_name
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def forward(self, *inputs, **kwargs):
+    def forward(self, *inputs: Any, **kwargs: Any) -> Tensor:
         r"""
         The forward function of a wrapper embedding layer that takes and returns
         embedding layer. It allows embeddings to be created outside of the model
@@ -79,9 +79,7 @@ class InterpretableEmbeddingBase(Module):
         )
         return inputs[0] if len(inputs) > 0 else list(kwargs.values())[0]
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def indices_to_embeddings(self, *input, **kwargs):
+    def indices_to_embeddings(self, *input: Any, **kwargs: Any) -> Tensor:
         r"""
         Maps indices to corresponding embedding vectors. E.g. word embeddings
 
@@ -113,8 +111,9 @@ class TokenReferenceBase:
     def __init__(self, reference_token_idx: int = 0) -> None:
         self.reference_token_idx = reference_token_idx
 
-    # pyre-fixme[2]: Parameter must be annotated.
-    def generate_reference(self, sequence_length, device: torch.device) -> torch.Tensor:
+    def generate_reference(
+        self, sequence_length: int, device: torch.device
+    ) -> torch.Tensor:
         r"""
         Generated reference tensor of given `sequence_length` using
         `reference_token_idx`.

@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 
-# pyre-unsafe
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
 from typing import cast, Optional
 
 import torch
@@ -18,6 +23,7 @@ from torch import Tensor
 from torch.nn import Module
 
 
+# pyrefly: ignore [invalid-inheritance]
 class Test(BaseTest):
     def test_input_x_gradient_test_basic_vanilla(self) -> None:
         self._input_x_gradient_base_assert(*get_basic_config())
@@ -55,7 +61,7 @@ class Test(BaseTest):
         input_x_grad = InputXGradient(model.forward)
         attributions = None
         with self.assertRaises(NotImplementedError):
-            attributions = input_x_grad.attribute_future()
+            attributions = input_x_grad.attribute_future()  # type: ignore
         self.assertEqual(attributions, None)
 
     def _input_x_gradient_base_assert(
@@ -93,10 +99,14 @@ class Test(BaseTest):
                 self.assertEqual(input.shape, attribution.shape)
         elif isinstance(attributions, Tensor):
             if nt_type == "vanilla":
-                self._assert_attribution(expected_grads, inputs, attributions)
+                self._assert_attribution(
+                    cast(Tensor, expected_grads), cast(Tensor, inputs), attributions
+                )
             self.assertEqual(cast(Tensor, inputs).shape, attributions.shape)
 
-    def _assert_attribution(self, expected_grad, input, attribution: Tensor) -> None:
+    def _assert_attribution(
+        self, expected_grad: Tensor, input: Tensor, attribution: Tensor
+    ) -> None:
         assertTensorAlmostEqual(
             self,
             attribution,

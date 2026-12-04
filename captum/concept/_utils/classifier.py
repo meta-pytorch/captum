@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 
-# pyre-strict
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 
 import random
 import warnings
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Tuple, Union
+from typing import Any, List, Tuple
 
 import torch
 from captum._utils.models.linear_model import model
@@ -67,11 +71,9 @@ class Classifier(ABC):
     @abstractmethod
     def train_and_eval(
         self,
-        dataloader: DataLoader,
+        dataloader: DataLoader[Any],
         **kwargs: Any,
-        # pyre-fixme[24]: Generic type `dict` expects 2 type parameters, use
-        # `typing.Dict[<key type>, <value type>]` to avoid runtime subscripting errors.
-    ) -> Union[Dict, None]:
+    ) -> dict[str, Any] | None:
         r"""
         This method is responsible for training a classifier using the data
         provided through `dataloader` input arguments. Based on the specific
@@ -141,16 +143,16 @@ class DefaultClassifier(Classifier):
             " `Classifer` abstract class",
             stacklevel=2,
         )
-        self.lm = model.SkLearnSGDClassifier(alpha=0.01, max_iter=1000, tol=1e-3)
+        self.lm: model.SkLearnSGDClassifier = model.SkLearnSGDClassifier(
+            alpha=0.01, max_iter=1000, tol=1e-3
+        )
 
     def train_and_eval(
         self,
-        dataloader: DataLoader,
+        dataloader: DataLoader[Any],
         test_split_ratio: float = 0.33,
         **kwargs: Any,
-        # pyre-fixme[24]: Generic type `dict` expects 2 type parameters, use
-        # `typing.Dict[<key type>, <value type>]` to avoid runtime subscripting errors.
-    ) -> Union[Dict, None]:
+    ) -> dict[str, Any] | None:
         r"""
          Implements Classifier::train_and_eval abstract method for small concept
          datsets provided by `dataloader`.
@@ -192,8 +194,10 @@ class DefaultClassifier(Classifier):
         self.lm.fit(DataLoader(TensorDataset(x_train, y_train)))
 
         predict = self.lm(x_test)
+        classes = self.lm.classes()
+        assert classes is not None
 
-        predict = self.lm.classes()[torch.argmax(predict, dim=1)]  # type: ignore
+        predict = _predict_classes(predict, classes)
         score = predict.long() == y_test.long().cpu()
 
         accs = score.float().mean()
@@ -233,6 +237,12 @@ class DefaultClassifier(Classifier):
             the model in the `train_and_eval` method.
         """
         return self.lm.classes().detach().numpy()  # type: ignore
+
+
+def _predict_classes(predict: Tensor, classes: Tensor) -> Tensor:
+    if len(classes) == 2 and predict.shape[1] == 1:
+        predict = torch.cat([-predict, predict], dim=1)
+    return classes[torch.argmax(predict, dim=1).cpu()]
 
 
 def _train_test_split(

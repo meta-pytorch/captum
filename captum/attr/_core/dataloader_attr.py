@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 from collections import defaultdict
 from copy import copy
-from typing import Callable, cast, Dict, Iterable, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Dict, Iterable, List, Optional, Tuple, Union
 
 import torch
 from captum._utils.common import (
@@ -186,7 +191,7 @@ class DataLoaderAttribution(Attribution):
     def _forward_with_dataloader(
         self,
         batched_perturbed_feature_indices: Tensor,
-        dataloader: torch.utils.data.DataLoader,
+        dataloader: torch.utils.data.DataLoader[Any],
         input_roles: Tuple[int],
         baselines: Tuple[Union[int, float, Tensor], ...],
         feature_mask: Tuple[Tensor, ...],
@@ -259,7 +264,7 @@ class DataLoaderAttribution(Attribution):
 
     def attribute(
         self,
-        dataloader: torch.utils.data.DataLoader,
+        dataloader: torch.utils.data.DataLoader[Any],
         input_roles: Optional[Tuple[int, ...]] = None,
         baselines: BaselineType = None,
         feature_mask: Union[None, Tensor, Tuple[Tensor, ...]] = None,
@@ -363,6 +368,7 @@ class DataLoaderAttribution(Attribution):
             inputs_tuple = _format_tensor_into_tuples(inputs)
 
         if input_roles:
+            # pyrefly: ignore [unbound-name]
             assert len(input_roles) == len(inputs_tuple), (
                 "input_roles must have the same size as the return of the dataloader,",
                 f"length of input_roles is {len(input_roles)} ",
@@ -375,6 +381,7 @@ class DataLoaderAttribution(Attribution):
             )
         else:
             # by default, assume every element in the dataloader needs attribution
+            # pyrefly: ignore [unbound-name]
             input_roles = tuple(InputRole.need_attr for _ in inputs_tuple)
 
         attr_inputs = tuple(

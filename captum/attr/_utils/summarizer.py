@@ -1,11 +1,27 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
-from typing import Dict, List, Optional, Tuple, Type, Union
+from typing import Any, Dict, List, Optional, Tuple, Type, Union
 
 import torch
-from captum.attr._utils.stat import Count, Max, Mean, Min, MSE, Stat, StdDev, Sum, Var
+from captum.attr._utils.stat import (
+    Count,
+    Max,
+    Mean,
+    Min,
+    MSE,
+    Stat,
+    StatValue,
+    StdDev,
+    Sum,
+    Var,
+)
 from captum.log import log_usage
 from torch import Tensor
 
@@ -86,11 +102,7 @@ class Summarizer:
             self._summarizers[i].update(inp)
 
     @property
-    def summary(
-        self,
-    ) -> Optional[
-        Union[Dict[str, Optional[Tensor]], List[Dict[str, Optional[Tensor]]]]
-    ]:
+    def summary(self) -> Any:
         r"""
         Effectively calls `get` on each `Stat` object within this object for each input
 
@@ -233,7 +245,7 @@ class SummarizerSingleTensor:
         return self._stat_to_stat[stat]
 
     @property
-    def summary(self) -> Dict[str, Optional[Tensor]]:
+    def summary(self) -> Dict[str, Optional[StatValue]]:
         """
         Returns:
             Optional[Dict[str, Optional[Tensor]]]

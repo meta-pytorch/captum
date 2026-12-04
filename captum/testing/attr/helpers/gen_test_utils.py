@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 import typing
@@ -32,7 +37,6 @@ def parse_test_config(
 ) -> Tuple[List[Type[Attribution]], Module, Dict[str, Any], Module, bool, bool]:
     algorithms = cast(List[Type[Attribution]], test_config["algorithms"])
     model = test_config["model"]
-    # pyre-fixme[33]: Given annotation cannot contain `Any`.
     args = cast(Dict[str, Any], test_config["attribute_args"])
     layer = test_config["layer"] if "layer" in test_config else None
     noise_tunnel = (

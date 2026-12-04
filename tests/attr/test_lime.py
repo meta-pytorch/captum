@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
 
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
 # pyre-strict
 
 import io
 import unittest
 import unittest.mock
 from functools import partial
-from typing import Any, Callable, Generator, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Generator, List, Optional, Tuple, Union
 
 import torch
+from captum._utils.common import _format_tensor_into_tuples
 from captum._utils.models.linear_model import SGDLasso, SkLearnLasso
 from captum._utils.models.model import Model
 from captum._utils.typing import BaselineType, TensorOrTupleOfTensorsGeneric
@@ -17,7 +23,6 @@ from captum.attr._utils.batching import _batch_example_iterator
 from captum.attr._utils.common import (
     _construct_default_feature_mask,
     _format_input_baseline,
-    _format_tensor_into_tuples,
 )
 from captum.testing.helpers.basic import (
     assertTensorAlmostEqual,
@@ -46,22 +51,21 @@ def alt_perturb_func(
     probs = torch.ones(1, kwargs["num_interp_features"]) * 0.5
     curr_sample = torch.bernoulli(probs).to(device=device)
 
-    binary_mask: TensorOrTupleOfTensorsGeneric
     if isinstance(original_inp, Tensor):
         binary_mask = curr_sample[0][feature_mask]
         return binary_mask * original_inp + (1 - binary_mask) * kwargs["baselines"]
     else:
-        # pyre-fixme[9]: binary_mask has type `TensorOrTupleOfTensorsGeneric`; used
-        #  as `Tuple[Tensor, ...]`.
-        binary_mask = tuple(
+        binary_mask_tuple = tuple(
             curr_sample[0][feature_mask[j]] for j in range(len(feature_mask))
         )
 
-        # pyre-fixme[7]: incompatible return type
-        return tuple(
-            binary_mask[j] * original_inp[j]
-            + (1 - binary_mask[j]) * kwargs["baselines"][j]
-            for j in range(len(feature_mask))
+        return cast(
+            TensorOrTupleOfTensorsGeneric,
+            tuple(
+                binary_mask_tuple[j] * original_inp[j]
+                + (1 - binary_mask_tuple[j]) * kwargs["baselines"][j]
+                for j in range(len(feature_mask))
+            ),
         )
 
 
@@ -81,7 +85,7 @@ def alt_to_interp_rep(
     feature_mask = kwargs["feature_mask"]
     for i in range(kwargs["num_interp_features"]):
         curr_total = 1
-        if isinstance(curr_sample, Tensor):
+        if isinstance(curr_sample, Tensor) and isinstance(original_input, Tensor):
             if (
                 torch.sum(
                     torch.abs(
@@ -92,12 +96,15 @@ def alt_to_interp_rep(
             ):
                 curr_total = 0
         else:
-            sum_diff = sum(
-                torch.sum(torch.abs((mask == i).float() * (sample - inp)))
-                for inp, sample, mask in zip(original_input, curr_sample, feature_mask)
+            sum_diff = cast(
+                Tensor,
+                sum(
+                    torch.sum(torch.abs((mask == i).float() * (sample - inp)))
+                    for inp, sample, mask in zip(
+                        original_input, curr_sample, feature_mask
+                    )
+                ),
             )
-            # pyre-fixme[58]: `>` is not supported for operand types `Union[int,
-            #  torch._tensor.Tensor]` and `float`.
             if sum_diff > 0.001:
                 curr_total = 0
         binary_vector[0][i] = curr_total
@@ -436,8 +443,9 @@ class Test(BaseTest):
             lambda inp: int(torch.sum(net(inp)).item())
         )
 
-    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
-    def _single_input_scalar_lime_assert(self, func: Callable) -> None:
+    def _single_input_scalar_lime_assert(
+        self, func: Callable[[Tensor], Union[Tensor, float, int]]
+    ) -> None:
         inp = torch.tensor([[2.0, 10.0, 3.0]], requires_grad=True)
         mask = torch.tensor([[0, 0, 1]])
 
@@ -482,11 +490,12 @@ class Test(BaseTest):
         )
         attributions = None
         with self.assertRaises(NotImplementedError):
-            attributions = lime.attribute_future()
+            attributions = lime.attribute_future()  # type: ignore
         self.assertEqual(attributions, None)
 
-    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
-    def _multi_input_scalar_lime_assert(self, func: Callable) -> None:
+    def _multi_input_scalar_lime_assert(
+        self, func: Callable[..., Union[Tensor, float, int]]
+    ) -> None:
         inp1 = torch.tensor([[23.0, 100.0, 0.0], [20.0, 50.0, 30.0]])
         inp2 = torch.tensor([[20.0, 50.0, 30.0], [0.0, 100.0, 0.0]])
         inp3 = torch.tensor([[0.0, 100.0, 10.0], [20.0, 10.0, 13.0]])
@@ -516,15 +525,11 @@ class Test(BaseTest):
 
     def _lime_test_assert(
         self,
-        # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
-        model: Callable,
+        model: Callable[..., Union[int, float, Tensor]],
         test_input: TensorOrTupleOfTensorsGeneric,
-        # pyre-fixme[2]: Parameter `expected_attr` must have a type other than `Any`.
         expected_attr: Any,
         expected_coefs_only: Union[None, List[List[Union[int, float]]], Tensor] = None,
         feature_mask: Union[None, TensorOrTupleOfTensorsGeneric] = None,
-        # pyre-fixme[2]: Parameter `additional_input` has type `None`
-        # but type `Any` is specified.
         additional_input: Any = None,
         perturbations_per_eval: Tuple[int, ...] = (1,),
         baselines: BaselineType = None,
