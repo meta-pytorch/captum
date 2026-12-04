@@ -138,6 +138,14 @@ Captum's implementation represents missing features with the values provided in 
 To learn more about KernelSHAP, visit the following resources:
 - [Original paper](https://arxiv.org/abs/1705.07874)
 
+### ReX
+ReX is a perturbation-based explainability approach, grounded in the theory of Actual Causality[1]. It works by partitioning the input, and occluding all combinations of partitions using a neutral masking value. Where there masking some combination of partitions changes the output of the model, those partitions are recursively re-partitioned to search for ever-smaller parts of the input which are responsible for the final output.
+
+To learn more about actual causality, responsibility and ReX:
+- [Actual Causality](https://www.cs.cornell.edu/home/halpern/papers/causalitybook-ch1-3.html)
+- [Responsibility and Blame](https://arxiv.org/pdf/cs/0312038)
+- [ReX Original Paper(called DC-Causal here)](https://www.hanachockler.com/iccv2021/)
+
 ### Random Baseline KernelSHAP
 Random Baseline KernelSHAP computes Random Baseline Shapley (RBShap) values with the same Kernel SHAP weighted linear surrogate used by KernelSHAP. Instead of using one fixed baseline to represent missing features, it evaluates each sampled coalition against a distribution of baselines and averages those model outputs before fitting the surrogate model.
 
