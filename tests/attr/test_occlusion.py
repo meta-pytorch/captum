@@ -54,6 +54,22 @@ class Test(BaseTest):
                 target=0,
             )
 
+    def test_occlusion_keeps_float64_attributions(self) -> None:
+        weights = torch.tensor([0.1, 0.2, 0.3, 0.4], dtype=torch.float64)
+
+        def forward(x: Tensor) -> Tensor:
+            return (x * weights).sum(dim=1)
+
+        inp = torch.tensor([[1.1, 2.2, 3.3, 4.4]], dtype=torch.float64)
+        attr = Occlusion(forward).attribute(
+            inp, sliding_window_shapes=(2,), strides=(2,)
+        )
+        self.assertEqual(attr.dtype, torch.float64)
+        first = 0.1 * 1.1 + 0.2 * 2.2
+        second = 0.3 * 3.3 + 0.4 * 4.4
+        expected = torch.tensor([[first, first, second, second]], dtype=torch.float64)
+        assertTensorAlmostEqual(self, attr, expected, delta=1e-12)
+
     def test_improper_stride(self) -> None:
         net = BasicModel_ConvNet_One_Conv()
         inp = torch.arange(16, dtype=torch.float).view(1, 1, 4, 4)

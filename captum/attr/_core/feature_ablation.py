@@ -117,7 +117,8 @@ def format_result(
     # Divide total attributions by counts and return formatted attributions
     if use_weights:
         attrib = tuple(
-            single_attrib.float() / weight
+            single_attrib.to(torch.promote_types(single_attrib.dtype, torch.float))
+            / weight
             for single_attrib, weight in zip(total_attrib, weights)
         )
     else:
