@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Any, Callable, cast, Dict, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Optional, Union
 
 import torch
 from captum._utils.common import (
@@ -48,7 +48,7 @@ class InternalInfluence(LayerAttribution, GradientAttribution):
         self,
         forward_func: Callable[..., Tensor],
         layer: Module,
-        device_ids: Union[None, List[int]] = None,
+        device_ids: Union[None, list[int]] = None,
     ) -> None:
         r"""
         Args:
@@ -73,7 +73,7 @@ class InternalInfluence(LayerAttribution, GradientAttribution):
     @log_usage(part_of_slo=True)
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         baselines: BaselineType = None,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
@@ -81,7 +81,7 @@ class InternalInfluence(LayerAttribution, GradientAttribution):
         method: str = "gausslegendre",
         internal_batch_size: Union[None, int] = None,
         attribute_to_layer_input: bool = False,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
     ) -> LayerAttributionOutput:
         r"""
         Args:
@@ -255,16 +255,16 @@ class InternalInfluence(LayerAttribution, GradientAttribution):
 
     def _attribute(
         self,
-        inputs: Tuple[Tensor, ...],
-        baselines: Tuple[Union[Tensor, int, float], ...],
+        inputs: tuple[Tensor, ...],
+        baselines: tuple[Union[Tensor, int, float], ...],
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         n_steps: int = 50,
         method: str = "gausslegendre",
         attribute_to_layer_input: bool = False,
-        step_sizes_and_alphas: Union[None, Tuple[List[float], List[float]]] = None,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]:
+        step_sizes_and_alphas: Union[None, tuple[list[float], list[float]]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
+    ) -> Union[Tensor, tuple[Tensor, ...]]:
         if step_sizes_and_alphas is None:
             # retrieve step size and scaling factor for specified approximation method
             step_sizes_func, alphas_func = approximation_parameters(method)

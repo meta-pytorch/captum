@@ -10,18 +10,7 @@
 import threading
 import warnings
 from collections import defaultdict
-from typing import (
-    Any,
-    Callable,
-    cast,
-    Dict,
-    Iterable,
-    Iterator,
-    List,
-    Optional,
-    Tuple,
-    Union,
-)
+from typing import Any, Callable, cast, Iterable, Iterator, Optional, Union
 
 import torch
 from captum._utils.common import _get_module_from_name, _sort_key_list
@@ -102,7 +91,7 @@ class TracInCPFast(TracInCPBase):
         final_fc_layer: Union[Module, str],
         train_dataset: Union[Dataset[Any], DataLoader[Any]],
         # pyre-fixme[24]: Generic type `Iterator` expects 1 type parameter.
-        checkpoints: Union[str, List[str], Iterator[str]],
+        checkpoints: Union[str, list[str], Iterator[str]],
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         checkpoints_load_func: Callable = _load_flexible_state_dict,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
@@ -241,7 +230,7 @@ class TracInCPFast(TracInCPBase):
     @log_usage(part_of_slo=True)
     def influence(  # type: ignore[override]
         self,
-        inputs: Tuple[Any, ...],
+        inputs: tuple[Any, ...],
         k: Optional[int] = None,
         proponents: bool = True,
         show_progress: bool = False,
@@ -331,8 +320,8 @@ class TracInCPFast(TracInCPBase):
     # pyre-fixme[3]: Return type must be annotated.
     def _influence_batch_tracincp_fast(
         self,
-        test_batch: Tuple[Any, ...],
-        train_batch: Tuple[Any, ...],
+        test_batch: tuple[Any, ...],
+        train_batch: tuple[Any, ...],
     ):
         """
         computes influence scores for a single training batch, when only considering
@@ -387,7 +376,7 @@ class TracInCPFast(TracInCPBase):
 
     def _influence(  # type: ignore[override]
         self,
-        inputs: Tuple[Any, ...],
+        inputs: tuple[Any, ...],
         show_progress: bool = False,
     ) -> Tensor:
         r"""
@@ -428,12 +417,12 @@ class TracInCPFast(TracInCPBase):
 
         train_dataloader = self.train_dataloader
         train_dataloader_iterable: Union[
-            DataLoader[Any], Iterable[Tuple[object, ...]]
+            DataLoader[Any], Iterable[tuple[object, ...]]
         ] = train_dataloader
 
         if show_progress:
             train_dataloader_iterable = progress(
-                cast(Iterable[Tuple[object, ...]], train_dataloader),
+                cast(Iterable[tuple[object, ...]], train_dataloader),
                 desc=(
                     f"Using {self.get_name()} to compute "
                     "influence for training batches"
@@ -451,7 +440,7 @@ class TracInCPFast(TracInCPBase):
 
     def _get_k_most_influential(  # type: ignore[override]
         self,
-        inputs: Tuple[Any, ...],
+        inputs: tuple[Any, ...],
         k: int = 5,
         proponents: bool = True,
         show_progress: bool = False,
@@ -522,7 +511,7 @@ class TracInCPFast(TracInCPBase):
 
     def _self_influence_by_checkpoints(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
+        inputs: Union[tuple[Any, ...], DataLoader[Any]],
         show_progress: bool = False,
     ) -> Tensor:
         """
@@ -676,7 +665,7 @@ class TracInCPFast(TracInCPBase):
     @log_usage(part_of_slo=True)
     def self_influence(
         self,
-        inputs: Optional[Union[Tuple[Any, ...], DataLoader[Any]]] = None,
+        inputs: Optional[Union[tuple[Any, ...], DataLoader[Any]]] = None,
         show_progress: bool = False,
         outer_loop_by_checkpoints: bool = False,
     ) -> Tensor:
@@ -752,12 +741,12 @@ class TracInCPFast(TracInCPBase):
 
 def _basic_computation_tracincp_fast(
     influence_instance: TracInCPFast,
-    inputs: Tuple[Any, ...],
+    inputs: tuple[Any, ...],
     targets: Tensor,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     loss_fn: Optional[Union[Module, Callable]] = None,
     reduction_type: Optional[str] = None,
-) -> Tuple[Tensor, Tensor]:
+) -> tuple[Tensor, Tensor]:
     """
     For instances of TracInCPFast and children classes, computation of influence scores
     or self influence scores repeatedly calls this function for different checkpoints
@@ -796,7 +785,7 @@ def _basic_computation_tracincp_fast(
                 layer. For both, the length is the number of examples in the batch
                 represented by `inputs` and `targets`.
     """
-    layer_inputs: Dict[device, Tuple[Tensor, ...]] = defaultdict()
+    layer_inputs: dict[device, tuple[Tensor, ...]] = defaultdict()
     lock = threading.Lock()
 
     # pyre-fixme[3]: Return type must be annotated.
@@ -837,7 +826,7 @@ def _basic_computation_tracincp_fast(
     handle.remove()
 
     device_ids = cast(
-        Union[None, List[int]],
+        Union[None, list[int]],
         (
             influence_instance.model.device_ids
             if hasattr(influence_instance.model, "device_ids")
@@ -911,7 +900,7 @@ class TracInCPFastRandProj(TracInCPFast):
         final_fc_layer: Module,
         train_dataset: Union[Dataset[Any], DataLoader[Any]],
         # pyre-fixme[24]: Generic type `Iterator` expects 1 type parameter.
-        checkpoints: Union[str, List[str], Iterator[str]],
+        checkpoints: Union[str, list[str], Iterator[str]],
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         checkpoints_load_func: Callable = _load_flexible_state_dict,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
@@ -1059,7 +1048,7 @@ class TracInCPFastRandProj(TracInCPFast):
         self.projection_dim = projection_dim
 
         torch.manual_seed(seed)  # for reproducibility
-        self.projection_quantities: Tuple[Tensor, Tensor] | None = (
+        self.projection_quantities: tuple[Tensor, Tensor] | None = (
             self._set_projections_tracincp_fast_rand_proj(
                 self.train_dataloader,
             )
@@ -1078,7 +1067,7 @@ class TracInCPFastRandProj(TracInCPFast):
 
     def _influence(  # type: ignore[override]
         self,
-        inputs: Tuple[Any, ...],
+        inputs: tuple[Any, ...],
     ) -> Tensor:
         r"""
         Args:
@@ -1114,7 +1103,7 @@ class TracInCPFastRandProj(TracInCPFast):
 
     def _get_k_most_influential(  # type: ignore[override]
         self,
-        inputs: Tuple[Any, ...],
+        inputs: tuple[Any, ...],
         k: int = 5,
         proponents: bool = True,
     ) -> KMostInfluentialResults:
@@ -1170,7 +1159,7 @@ class TracInCPFastRandProj(TracInCPFast):
     @log_usage(part_of_slo=True)
     def self_influence(
         self,
-        inputs: Optional[Union[Tuple[Any, ...], DataLoader[Any]]] = None,
+        inputs: Optional[Union[tuple[Any, ...], DataLoader[Any]]] = None,
         show_progress: bool = False,
         outer_loop_by_checkpoints: bool = False,
     ) -> Tensor:
@@ -1243,7 +1232,7 @@ class TracInCPFastRandProj(TracInCPFast):
     @log_usage(part_of_slo=True)
     def influence(  # type: ignore[override]
         self,
-        inputs: Optional[Tuple[Any, ...]] = None,
+        inputs: Optional[tuple[Any, ...]] = None,
         k: int = 5,
         proponents: bool = True,
     ) -> Union[Tensor, KMostInfluentialResults]:
@@ -1321,7 +1310,7 @@ class TracInCPFastRandProj(TracInCPFast):
     def _set_projections_tracincp_fast_rand_proj(
         self,
         dataloader: DataLoader[Any],
-    ) -> Optional[Tuple[torch.Tensor, torch.Tensor]]:
+    ) -> Optional[tuple[torch.Tensor, torch.Tensor]]:
         """
         returns the variables `jacobian_projection` and `layer_input_projection`
         if needed, based on `self.projection_dim`. The two variables are
@@ -1436,8 +1425,8 @@ class TracInCPFastRandProj(TracInCPFast):
 
     def _get_intermediate_quantities_tracincp_fast_rand_proj(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
-        projection_quantities: Optional[Tuple[torch.Tensor, torch.Tensor]],
+        inputs: Union[tuple[Any, ...], DataLoader[Any]],
+        projection_quantities: Optional[tuple[torch.Tensor, torch.Tensor]],
         test: bool = False,
     ) -> torch.Tensor:
         r"""
@@ -1507,7 +1496,7 @@ class TracInCPFastRandProj(TracInCPFast):
         # the checkpoint for each batch
         # pyre-fixme[24]: Generic type `list` expects 1 type parameter, use
         #  `typing.List[<element type>]` to avoid runtime subscripting errors.
-        checkpoint_contributions: List[Union[List, Tensor]] = [
+        checkpoint_contributions: list[Union[list, Tensor]] = [
             [] for _ in self.checkpoints
         ]
 
@@ -1597,7 +1586,7 @@ class TracInCPFastRandProj(TracInCPFast):
     @log_usage(part_of_slo=True)
     def compute_intermediate_quantities(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
+        inputs: Union[tuple[Any, ...], DataLoader[Any]],
     ) -> Tensor:
         """
         Computes "embedding" vectors for all examples in a single batch, or a

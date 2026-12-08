@@ -11,7 +11,7 @@ import math
 import typing
 import warnings
 from collections.abc import Iterator
-from typing import Any, Callable, cast, List, Literal, Optional, Tuple, Union
+from typing import Any, Callable, cast, Literal, Optional, Union
 
 import torch
 from captum._utils.common import (
@@ -82,7 +82,7 @@ class LimeBase(PerturbationAttribution):
         perturb_func: Callable[..., object],
         perturb_interpretable_space: bool,
         from_interp_rep_transform: Optional[
-            Callable[..., Union[Tensor, Tuple[Tensor, ...]]]
+            Callable[..., Union[Tensor, tuple[Tensor, ...]]]
         ],
         to_interp_rep_transform: Optional[Callable[..., Tensor]],
     ) -> None:
@@ -249,7 +249,7 @@ class LimeBase(PerturbationAttribution):
         self,
         inputs: TensorOrTupleOfTensorsGeneric,
         target: TargetType = None,
-        additional_forward_args: Optional[Tuple[object, ...]] = None,
+        additional_forward_args: Optional[tuple[object, ...]] = None,
         n_samples: int = 50,
         perturbations_per_eval: int = 1,
         show_progress: bool = False,
@@ -539,7 +539,7 @@ class LimeBase(PerturbationAttribution):
     def _get_perturb_generator_func(
         self, inputs: TensorOrTupleOfTensorsGeneric, **kwargs: Any
     ) -> Callable[
-        [], Tuple[TensorOrTupleOfTensorsGeneric, TensorOrTupleOfTensorsGeneric]
+        [], tuple[TensorOrTupleOfTensorsGeneric, TensorOrTupleOfTensorsGeneric]
     ]:
         perturb_generator: Optional[Iterator[TensorOrTupleOfTensorsGeneric]]
         perturb_generator = None
@@ -547,7 +547,7 @@ class LimeBase(PerturbationAttribution):
             perturb_generator = self.perturb_func(inputs, **kwargs)
 
         def generate_perturbation() -> (
-            Tuple[TensorOrTupleOfTensorsGeneric, TensorOrTupleOfTensorsGeneric]
+            tuple[TensorOrTupleOfTensorsGeneric, TensorOrTupleOfTensorsGeneric]
         ):
             if perturb_generator:
                 curr_sample = next(perturb_generator)
@@ -579,7 +579,7 @@ class LimeBase(PerturbationAttribution):
 
     def _evaluate_batch(
         self,
-        curr_model_inputs: List[TensorOrTupleOfTensorsGeneric],
+        curr_model_inputs: list[TensorOrTupleOfTensorsGeneric],
         expanded_target: TargetType,
         expanded_additional_args: object,
         device: torch.device,
@@ -746,10 +746,10 @@ def default_perturb_func(
 
 
 def construct_feature_mask(
-    feature_mask: Union[None, Tensor, Tuple[Tensor, ...]],
-    formatted_inputs: Tuple[Tensor, ...],
-) -> Tuple[Tuple[Tensor, ...], int]:
-    feature_mask_tuple: Tuple[Tensor, ...]
+    feature_mask: Union[None, Tensor, tuple[Tensor, ...]],
+    formatted_inputs: tuple[Tensor, ...],
+) -> tuple[tuple[Tensor, ...], int]:
+    feature_mask_tuple: tuple[Tensor, ...]
     if feature_mask is None:
         feature_mask_tuple, num_interp_features = _construct_default_feature_mask(
             formatted_inputs
@@ -937,7 +937,7 @@ class Lime(LimeBase):
         baselines: BaselineType = None,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
-        feature_mask: Union[None, Tensor, Tuple[Tensor, ...]] = None,
+        feature_mask: Union[None, Tensor, tuple[Tensor, ...]] = None,
         n_samples: int = 25,
         perturbations_per_eval: int = 1,
         return_input_shape: bool = True,
@@ -1186,7 +1186,7 @@ class Lime(LimeBase):
         baselines: BaselineType = None,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
-        feature_mask: Union[None, Tensor, Tuple[Tensor, ...]] = None,
+        feature_mask: Union[None, Tensor, tuple[Tensor, ...]] = None,
         n_samples: int = 25,
         perturbations_per_eval: int = 1,
         return_input_shape: bool = True,
@@ -1313,18 +1313,18 @@ class Lime(LimeBase):
     @typing.overload
     def _convert_output_shape(
         self,
-        formatted_inp: Tuple[Tensor, ...],
-        feature_mask: Tuple[Tensor, ...],
+        formatted_inp: tuple[Tensor, ...],
+        feature_mask: tuple[Tensor, ...],
         coefs: Tensor,
         is_inputs_tuple: Literal[True],
         leading_dim_one: bool = False,
-    ) -> Tuple[Tensor, ...]: ...
+    ) -> tuple[Tensor, ...]: ...
 
     @typing.overload
     def _convert_output_shape(  # type: ignore
         self,
-        formatted_inp: Tuple[Tensor, ...],
-        feature_mask: Tuple[Tensor, ...],
+        formatted_inp: tuple[Tensor, ...],
+        feature_mask: tuple[Tensor, ...],
         coefs: Tensor,
         is_inputs_tuple: Literal[False],
         leading_dim_one: bool = False,
@@ -1333,21 +1333,21 @@ class Lime(LimeBase):
     @typing.overload
     def _convert_output_shape(
         self,
-        formatted_inp: Tuple[Tensor, ...],
-        feature_mask: Tuple[Tensor, ...],
+        formatted_inp: tuple[Tensor, ...],
+        feature_mask: tuple[Tensor, ...],
         coefs: Tensor,
         is_inputs_tuple: bool,
         leading_dim_one: bool = False,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]: ...
+    ) -> Union[Tensor, tuple[Tensor, ...]]: ...
 
     def _convert_output_shape(
         self,
-        formatted_inp: Tuple[Tensor, ...],
-        feature_mask: Tuple[Tensor, ...],
+        formatted_inp: tuple[Tensor, ...],
+        feature_mask: tuple[Tensor, ...],
         coefs: Tensor,
         is_inputs_tuple: bool,
         leading_dim_one: bool = False,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]:
+    ) -> Union[Tensor, tuple[Tensor, ...]]:
         coefs = coefs.flatten().to(dtype=torch.float)
         attr = [
             torch.zeros_like(single_inp, dtype=torch.float)

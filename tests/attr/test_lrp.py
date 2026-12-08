@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import cast, Tuple
+from typing import cast
 
 import torch
 import torch.nn as nn
@@ -29,12 +29,12 @@ from torch import Tensor
 from torch.nn import Module
 
 
-def _get_basic_config() -> Tuple[Module, Tensor]:
+def _get_basic_config() -> tuple[Module, Tensor]:
     input = torch.arange(16).view(1, 1, 4, 4).float()
     return BasicModel_ConvNet_One_Conv(), input
 
 
-def _get_rule_config() -> Tuple[Tensor, Module, Tensor, Tensor]:
+def _get_rule_config() -> tuple[Tensor, Module, Tensor, Tensor]:
     relevance = torch.tensor([[[-0.0, 3.0]]])
     layer = nn.modules.Conv1d(1, 1, 2, bias=False)
     nn.init.constant_(layer.weight.data, 2)
@@ -43,14 +43,14 @@ def _get_rule_config() -> Tuple[Tensor, Module, Tensor, Tensor]:
     return relevance, layer, activations, input
 
 
-def _get_simple_model(inplace: bool = False) -> Tuple[Module, Tensor]:
+def _get_simple_model(inplace: bool = False) -> tuple[Module, Tensor]:
     model = SimpleLRPModel(inplace)
     inputs = torch.tensor([[1.0, 2.0, 3.0]])
 
     return model, inputs
 
 
-def _get_simple_model2(inplace: bool = False) -> Tuple[Module, Tensor]:
+def _get_simple_model2(inplace: bool = False) -> tuple[Module, Tensor]:
     class MyModel(nn.Module):
         def __init__(self, inplace) -> None:
             super().__init__()

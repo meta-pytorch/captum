@@ -5,7 +5,7 @@
 
 # pyre-unsafe
 import tempfile
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, Optional
 
 import torch
 import torch.nn as nn
@@ -61,7 +61,7 @@ class TestNaiveInfluence(BaseTest):
         ],
         name_func=build_test_name_func(),
     )
-    def test_flatten_unflattener(self, param_shapes: List[Tuple[int, ...]]) -> None:
+    def test_flatten_unflattener(self, param_shapes: list[tuple[int, ...]]) -> None:
         # unflatten and flatten should be inverses of each other. check this holds.
         _unflatten_params = _unflatten_params_factory(param_shapes)
         params = tuple(torch.randn(shape) for shape in param_shapes)

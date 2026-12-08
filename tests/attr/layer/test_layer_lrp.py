@@ -7,7 +7,7 @@
 
 # pyre-strict
 
-from typing import Any, Tuple
+from typing import Any
 
 import torch
 import torch.nn as nn
@@ -22,19 +22,19 @@ from captum.testing.helpers.basic_models import (
 from torch import Tensor
 
 
-def _get_basic_config() -> Tuple[BasicModel_ConvNet_One_Conv, Tensor]:
+def _get_basic_config() -> tuple[BasicModel_ConvNet_One_Conv, Tensor]:
     input = torch.arange(16).view(1, 1, 4, 4).float()
     return BasicModel_ConvNet_One_Conv(), input
 
 
-def _get_simple_model(inplace: bool = False) -> Tuple[SimpleLRPModel, Tensor]:
+def _get_simple_model(inplace: bool = False) -> tuple[SimpleLRPModel, Tensor]:
     model = SimpleLRPModel(inplace)
     inputs = torch.tensor([[1.0, 2.0, 3.0]])
 
     return model, inputs
 
 
-def _get_simple_model2(inplace: bool = False) -> Tuple[Any, Tensor]:
+def _get_simple_model2(inplace: bool = False) -> tuple[Any, Tensor]:
     class MyModel(nn.Module):
         def __init__(self, inplace) -> None:
             super().__init__()

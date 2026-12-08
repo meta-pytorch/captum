@@ -7,7 +7,7 @@
 
 # pyre-strict
 import typing
-from typing import Any, Callable, cast, Dict, Literal, Optional, Sequence, Tuple, Union
+from typing import Any, Callable, cast, Literal, Optional, Sequence, Union
 
 import torch
 from captum._utils.common import (
@@ -109,44 +109,44 @@ class LayerDeepLift(LayerAttribution, DeepLift):
     @log_usage(part_of_slo=True)
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         baselines: BaselineType = None,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         *,
         return_convergence_delta: Literal[True],
         attribute_to_layer_input: bool = False,
-        custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
-    ) -> Tuple[LayerAttributionOutput, Tensor]: ...
+        custom_attribution_func: Union[None, Callable[..., tuple[Tensor, ...]]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
+    ) -> tuple[LayerAttributionOutput, Tensor]: ...
 
     @typing.overload
     @log_usage(part_of_slo=True)
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         baselines: BaselineType = None,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         return_convergence_delta: Literal[False] = False,
         attribute_to_layer_input: bool = False,
-        custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
+        custom_attribution_func: Union[None, Callable[..., tuple[Tensor, ...]]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
     ) -> LayerAttributionOutput: ...
 
     @log_usage(part_of_slo=True)
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         baselines: BaselineType = None,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         return_convergence_delta: bool = False,
         attribute_to_layer_input: bool = False,
-        custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
+        custom_attribution_func: Union[None, Callable[..., tuple[Tensor, ...]]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
     ) -> Union[
-        Tensor, Tuple[Tensor, ...], Tuple[Union[Tensor, Tuple[Tensor, ...]], Tensor]
+        Tensor, tuple[Tensor, ...], tuple[Union[Tensor, tuple[Tensor, ...]], Tensor]
     ]:
         r"""
         Args:
@@ -448,47 +448,47 @@ class LayerDeepLiftShap(LayerDeepLift, DeepLiftShap):
     @log_usage(part_of_slo=True)
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         baselines: Union[
-            Tensor, Tuple[Tensor, ...], Callable[..., Union[Tensor, Tuple[Tensor, ...]]]
+            Tensor, tuple[Tensor, ...], Callable[..., Union[Tensor, tuple[Tensor, ...]]]
         ],
         target: TargetType = None,
-        additional_forward_args: Optional[Tuple[object, ...]] = None,
+        additional_forward_args: Optional[tuple[object, ...]] = None,
         *,
         return_convergence_delta: Literal[True],
         attribute_to_layer_input: bool = False,
-        custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
-    ) -> Tuple[LayerAttributionOutput, Tensor]: ...
+        custom_attribution_func: Union[None, Callable[..., tuple[Tensor, ...]]] = None,
+    ) -> tuple[LayerAttributionOutput, Tensor]: ...
 
     @typing.overload  # type: ignore
     @log_usage(part_of_slo=True)
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         baselines: Union[
-            Tensor, Tuple[Tensor, ...], Callable[..., Union[Tensor, Tuple[Tensor, ...]]]
+            Tensor, tuple[Tensor, ...], Callable[..., Union[Tensor, tuple[Tensor, ...]]]
         ],
         target: TargetType = None,
-        additional_forward_args: Optional[Tuple[object, ...]] = None,
+        additional_forward_args: Optional[tuple[object, ...]] = None,
         return_convergence_delta: Literal[False] = False,
         attribute_to_layer_input: bool = False,
-        custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
+        custom_attribution_func: Union[None, Callable[..., tuple[Tensor, ...]]] = None,
     ) -> LayerAttributionOutput: ...
 
     @log_usage(part_of_slo=True)
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         baselines: Union[
-            Tensor, Tuple[Tensor, ...], Callable[..., Union[Tensor, Tuple[Tensor, ...]]]
+            Tensor, tuple[Tensor, ...], Callable[..., Union[Tensor, tuple[Tensor, ...]]]
         ],
         target: TargetType = None,
-        additional_forward_args: Optional[Tuple[object, ...]] = None,
+        additional_forward_args: Optional[tuple[object, ...]] = None,
         return_convergence_delta: bool = False,
         attribute_to_layer_input: bool = False,
-        custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
+        custom_attribution_func: Union[None, Callable[..., tuple[Tensor, ...]]] = None,
     ) -> Union[
-        Tensor, Tuple[Tensor, ...], Tuple[Union[Tensor, Tuple[Tensor, ...]], Tensor]
+        Tensor, tuple[Tensor, ...], tuple[Union[Tensor, tuple[Tensor, ...]], Tensor]
     ]:
         r"""
         Args:
@@ -675,7 +675,7 @@ class LayerDeepLiftShap(LayerDeepLift, DeepLiftShap):
             custom_attribution_func=custom_attribution_func,
         )
         delta: Tensor
-        attributions: Union[Tensor, Tuple[Tensor, ...]]
+        attributions: Union[Tensor, tuple[Tensor, ...]]
         if return_convergence_delta:
             attributions, delta = attribs_layer_deeplift
         else:
@@ -698,8 +698,8 @@ class LayerDeepLiftShap(LayerDeepLift, DeepLiftShap):
             return cast(
                 Union[
                     Tensor,
-                    Tuple[Tensor, ...],
-                    Tuple[Union[Tensor, Tuple[Tensor, ...]], Tensor],
+                    tuple[Tensor, ...],
+                    tuple[Union[Tensor, tuple[Tensor, ...]], Tensor],
                 ],
                 attributions,
             )

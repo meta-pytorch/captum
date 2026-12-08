@@ -9,7 +9,7 @@
 
 import warnings
 from functools import partial
-from typing import Any, Callable, cast, Dict, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Optional, Union
 
 import captum._utils.common as common
 import torch
@@ -72,7 +72,7 @@ class SimilarityInfluence(DataInfluence):
     def __init__(
         self,
         module: Module,
-        layers: Union[str, List[str]],
+        layers: Union[str, list[str]],
         influence_src_dataset: Dataset[Any],
         activation_dir: str,
         model_id: str = "",
@@ -139,7 +139,7 @@ class SimilarityInfluence(DataInfluence):
                     implementation of `DataInfluence` abstract class.
         """
         self.module = module
-        self.layers: List[str] = [layers] if isinstance(layers, str) else layers
+        self.layers: list[str] = [layers] if isinstance(layers, str) else layers
         self.influence_src_dataset = influence_src_dataset
         self.activation_dir = activation_dir
         self.model_id = model_id
@@ -168,7 +168,7 @@ class SimilarityInfluence(DataInfluence):
 
     def influence(  # type: ignore[override]
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         top_k: int = 1,
         additional_forward_args: Optional[Any] = None,
         load_src_from_disk: bool = True,
@@ -217,7 +217,7 @@ class SimilarityInfluence(DataInfluence):
             inputs[0].shape[0] if isinstance(inputs, tuple) else inputs.shape[0]
         )
 
-        influences: Dict[str, Any] = {}
+        influences: dict[str, Any] = {}
 
         layer_AVDatasets = AV.generate_dataset_activations(
             self.activation_dir,

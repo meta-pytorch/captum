@@ -8,7 +8,7 @@
 # pyre-unsafe
 
 import unittest
-from typing import Any, List, Tuple, Union
+from typing import Any, Union
 
 import torch
 import torch.nn as nn
@@ -141,9 +141,9 @@ class Test(BaseTest):
         self,
         model: Module,
         target_layer: Module,
-        test_input: Union[Tensor, Tuple[Tensor, ...]],
+        test_input: Union[Tensor, tuple[Tensor, ...]],
         expected_activation: Union[
-            List[List[float]], Tuple[List[float], ...], Tuple[List[List[float]], ...]
+            list[list[float]], tuple[list[float], ...], tuple[list[list[float]], ...]
         ],
         additional_input: Any = None,
         attribute_to_layer_input: bool = False,
@@ -162,10 +162,10 @@ class Test(BaseTest):
     def _multiple_layer_activation_test_assert(
         self,
         model: Module,
-        target_layers: List[Module],
-        test_input: Union[Tensor, Tuple[Tensor, ...]],
+        target_layers: list[Module],
+        test_input: Union[Tensor, tuple[Tensor, ...]],
         expected_activation: Union[
-            List, Tuple[List[float], ...], Tuple[List[List[float]], ...]
+            list, tuple[list[float], ...], tuple[list[list[float]], ...]
         ],
         additional_input: Any = None,
         attribute_to_layer_input: bool = False,

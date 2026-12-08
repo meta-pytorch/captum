@@ -8,7 +8,7 @@
 # pyre-strict
 import math
 from enum import Enum
-from typing import Any, Callable, cast, Dict, Generator, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Generator, Optional, Union
 
 import torch
 from captum._utils.common import (
@@ -170,9 +170,9 @@ class MinParamPerturbation:
         self,
         # pyre-fixme[24]: Generic type `list` expects 1 type parameter, use
         #  `typing.List[<element type>]` to avoid runtime subscripting errors.
-        input_list: List,
-        additional_forward_args: Optional[Tuple[object, ...]],
-        correct_fn_kwargs: Optional[Dict[str, Any]],
+        input_list: list,
+        additional_forward_args: Optional[tuple[object, ...]],
+        correct_fn_kwargs: Optional[dict[str, Any]],
         target: TargetType,
     ) -> Optional[int]:
         if additional_forward_args is None:
@@ -210,9 +210,9 @@ class MinParamPerturbation:
         self,
         inputs: Any,
         preproc_input: Any,
-        attack_kwargs: Optional[Dict[str, Any]],
+        attack_kwargs: Optional[dict[str, Any]],
         param: Union[int, float],
-    ) -> Tuple[Any, Any]:
+    ) -> tuple[Any, Any]:
         if attack_kwargs is None:
             attack_kwargs = {}
         if self.apply_before_preproc:
@@ -233,13 +233,13 @@ class MinParamPerturbation:
         self,
         inputs: Any,
         preproc_input: Any,
-        attack_kwargs: Optional[Dict[str, Any]],
-        additional_forward_args: Optional[Tuple[object, ...]],
+        attack_kwargs: Optional[dict[str, Any]],
+        additional_forward_args: Optional[tuple[object, ...]],
         expanded_additional_args: Any,
-        correct_fn_kwargs: Optional[Dict[str, Any]],
+        correct_fn_kwargs: Optional[dict[str, Any]],
         target: TargetType,
         perturbations_per_eval: int,
-    ) -> Tuple[Any, Optional[Union[int, float]]]:
+    ) -> tuple[Any, Optional[Union[int, float]]]:
         input_list = []
         attack_inp_list = []
         param_list = []
@@ -290,13 +290,13 @@ class MinParamPerturbation:
         self,
         inputs: Any,
         preproc_input: Any,
-        attack_kwargs: Optional[Dict[str, Any]],
-        additional_forward_args: Optional[Tuple[object, ...]],
+        attack_kwargs: Optional[dict[str, Any]],
+        additional_forward_args: Optional[tuple[object, ...]],
         expanded_additional_args: Any,
-        correct_fn_kwargs: Optional[Dict[str, Any]],
+        correct_fn_kwargs: Optional[dict[str, Any]],
         target: TargetType,
         perturbations_per_eval: int,
-    ) -> Tuple[Any, Optional[Union[int, float]]]:
+    ) -> tuple[Any, Optional[Union[int, float]]]:
         min_range = self.arg_min
         max_range = self.arg_max
         min_so_far = None
@@ -376,9 +376,9 @@ class MinParamPerturbation:
         additional_forward_args: tuple[Any, ...] | None = None,
         target: TargetType = None,
         perturbations_per_eval: int = 1,
-        attack_kwargs: Optional[Dict[str, Any]] = None,
-        correct_fn_kwargs: Optional[Dict[str, Any]] = None,
-    ) -> Tuple[Any, Optional[Union[int, float]]]:
+        attack_kwargs: Optional[dict[str, Any]] = None,
+        correct_fn_kwargs: Optional[dict[str, Any]] = None,
+    ) -> tuple[Any, Optional[Union[int, float]]]:
         r"""
         This method evaluates the model at each perturbed input and identifies
         the minimum perturbation that leads to an incorrect model prediction.

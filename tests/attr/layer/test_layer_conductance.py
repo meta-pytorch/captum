@@ -8,7 +8,7 @@
 # pyre-unsafe
 
 import unittest
-from typing import Any, cast, Dict, List, Optional, Tuple, Union
+from typing import Any, cast, Optional, Union
 
 import torch
 from captum._utils.typing import BaselineType
@@ -162,11 +162,11 @@ class Test(BaseTest):
         self,
         model: Module,
         target_layer: Module,
-        test_input: Union[Tensor, Tuple[Tensor, ...]],
-        expected_conductance: Union[List[List[float]], Tuple[List[List[float]], ...]],
+        test_input: Union[Tensor, tuple[Tensor, ...]],
+        expected_conductance: Union[list[list[float]], tuple[list[list[float]], ...]],
         baselines: BaselineType = None,
         additional_args: Any = None,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
     ) -> None:
         cond = LayerConductance(model, target_layer)
         self.assertTrue(cond.multiplies_by_inputs)
@@ -215,7 +215,7 @@ class Test(BaseTest):
         cond = LayerConductance(model, target_layer)
         cond_ref = ConductanceReference(model, target_layer)
         attributions, delta = cast(
-            Tuple[Tensor, Tensor],
+            tuple[Tensor, Tensor],
             cond.attribute(  # type: ignore[has-type]
                 test_input,
                 baselines=test_baseline,

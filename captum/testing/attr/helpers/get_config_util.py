@@ -4,7 +4,6 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import List, Tuple
 
 import torch
 from captum._utils.gradient import compute_gradients
@@ -13,7 +12,7 @@ from torch import Tensor
 from torch.nn import Module
 
 
-def get_basic_config() -> Tuple[Module, Tensor, Tensor, None]:
+def get_basic_config() -> tuple[Module, Tensor, Tensor, None]:
     input = torch.tensor([1.0, 2.0, 3.0, 0.0, -1.0, 7.0], requires_grad=True).T
     # manually percomputed gradients
     grads = torch.tensor([-0.0, -0.0, -0.0, 1.0, 1.0, -0.0])
@@ -21,7 +20,7 @@ def get_basic_config() -> Tuple[Module, Tensor, Tensor, None]:
 
 
 def get_multiargs_basic_config() -> (
-    Tuple[Module, Tuple[Tensor, ...], Tuple[Tensor, ...], Tuple[List[int], int]]
+    tuple[Module, tuple[Tensor, ...], tuple[Tensor, ...], tuple[list[int], int]]
 ):
     model = BasicModel5_MultiArgs()
     additional_forward_args = ([2, 3], 1)
@@ -36,7 +35,7 @@ def get_multiargs_basic_config() -> (
 
 
 def get_multiargs_basic_config_large() -> (
-    Tuple[Module, Tuple[Tensor, ...], Tuple[Tensor, ...], Tuple[List[int], int]]
+    tuple[Module, tuple[Tensor, ...], tuple[Tensor, ...], tuple[list[int], int]]
 ):
     model = BasicModel5_MultiArgs()
     additional_forward_args = ([2, 3], 1)

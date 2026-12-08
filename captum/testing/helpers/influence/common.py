@@ -9,7 +9,7 @@ import os
 import unittest
 from functools import partial
 from inspect import isfunction
-from typing import Any, Callable, List, Optional, Tuple, Union
+from typing import Any, Callable, Optional, Union
 
 import torch
 import torch.nn as nn
@@ -43,7 +43,7 @@ def _wrap_model_in_dataparallel(net) -> Module:
     return torch.nn.DataParallel(net, device_ids=alt_device_ids)
 
 
-def _move_sample_list_to_cuda(samples: List[Tensor]) -> List[Tensor]:
+def _move_sample_list_to_cuda(samples: list[Tensor]) -> list[Tensor]:
     return [s.cuda() for s in samples]
 
 
@@ -64,14 +64,14 @@ class ExplicitDataset(Dataset):
         return len(self.samples)
 
     # pyrefly: ignore [bad-override-param-name]
-    def __getitem__(self, idx: int) -> Tuple[Tensor, Tensor]:
+    def __getitem__(self, idx: int) -> tuple[Tensor, Tensor]:
         return (self.samples[idx], self.labels[idx])
 
 
 class UnpackDataset(Dataset):
     def __init__(
         self,
-        samples: List[Tensor],
+        samples: list[Tensor],
         labels: Tensor,
         use_gpu: bool = False,
     ) -> None:
@@ -256,7 +256,7 @@ def get_random_data(
     num_examples: int,
     use_gpu: bool,
     unpack_inputs: bool,
-) -> Tuple[Dataset, Dataset, Dataset]:
+) -> tuple[Dataset, Dataset, Dataset]:
     """
     returns train_dataset, test_dataset and hessian_dataset constructed from
     random labels and random features, with features having shape
@@ -511,7 +511,7 @@ def get_random_model_and_data(
 
 # pyre-fixme[3]: Return type must be annotated.
 def generate_symmetric_matrix_given_eigenvalues(
-    eigenvalues: Union[Tensor, List[float]],
+    eigenvalues: Union[Tensor, list[float]],
 ):
     """
     following https://github.com/google-research/jax-influence/blob/74bd321156b5445bb35b9594568e4eaaec1a76a3/jax_influence/test_utils.py#L123  # noqa: E501
@@ -529,7 +529,7 @@ def generate_symmetric_matrix_given_eigenvalues(
 
 
 def generate_assymetric_matrix_given_eigenvalues(
-    eigenvalues: Union[Tensor, List[float]],
+    eigenvalues: Union[Tensor, list[float]],
 ) -> Tensor:
     """
     following https://github.com/google-research/jax-influence/blob/74bd321156b5445bb35b9594568e4eaaec1a76a3/jax_influence/test_utils.py#L105 # noqa: E501
@@ -662,7 +662,7 @@ def generate_test_name(
     param_num: str,
     # pyre-fixme[11]: Annotation `param` is not defined as a type.
     param: param,
-    args_to_skip: Optional[List[str]] = None,
+    args_to_skip: Optional[list[str]] = None,
 ) -> str:
     """
     Creates human readable names for parameterized tests
@@ -699,7 +699,7 @@ def generate_test_name(
 
 # pyre-fixme[24]: Generic type `partial` expects 1 type parameter.
 # Should be partial[str] but will cause TypeError: 'type' object is not subscriptable
-def build_test_name_func(args_to_skip: Optional[List[str]] = None) -> partial:
+def build_test_name_func(args_to_skip: Optional[list[str]] = None) -> partial:
     """
     Returns function to generate human readable names for parameterized tests
     """
@@ -709,10 +709,10 @@ def build_test_name_func(args_to_skip: Optional[List[str]] = None) -> partial:
 
 def _format_batch_into_tuple(
     # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-    inputs: Union[Tuple, Tensor],
+    inputs: Union[tuple, Tensor],
     targets: Tensor,
     unpack_inputs: bool,
-) -> Tuple[Union[Tensor, Tuple[Any, ...]], Tensor]:
+) -> tuple[Union[Tensor, tuple[Any, ...]], Tensor]:
     if unpack_inputs:
         return (*inputs, targets)
     else:

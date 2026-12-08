@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Any, Callable, Optional, Tuple, Union
+from typing import Any, Callable, Optional, Union
 
 import torch
 import torch.nn.functional as F
@@ -177,7 +177,7 @@ class PGD(Perturbation):
         formatted_inputs = _format_tensor_into_tuples(inputs)
         # pyre-fixme[9]: formatted_masks has type `Union[typing.Tuple[int, ...],
         #  typing.Tuple[Tensor, ...]]`; used as `Tuple[Union[int, Tensor], ...]`.
-        formatted_masks: Union[Tuple[int, ...], Tuple[Tensor, ...]] = (
+        formatted_masks: Union[tuple[int, ...], tuple[Tensor, ...]] = (
             _format_tensor_into_tuples(mask)
             if (mask is not None)
             else (1,) * len(formatted_inputs)

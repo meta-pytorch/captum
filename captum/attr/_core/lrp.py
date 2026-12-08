@@ -9,7 +9,7 @@
 
 import typing
 from collections import defaultdict
-from typing import Any, cast, Dict, List, Literal, Optional, Tuple, Union
+from typing import Any, cast, Literal, Optional, Union
 
 import torch.nn as nn
 from captum._utils.common import (
@@ -49,10 +49,10 @@ class LRP(GradientAttribution):
     """
 
     verbose: bool = False
-    _original_state_dict: Dict[str, Any] = {}
-    layers: List[Module] = []
-    backward_handles: List[RemovableHandle] = []
-    forward_handles: List[RemovableHandle] = []
+    _original_state_dict: dict[str, Any] = {}
+    layers: list[Module] = []
+    backward_handles: list[RemovableHandle] = []
+    forward_handles: list[RemovableHandle] = []
 
     def __init__(self, model: Module) -> None:
         r"""
@@ -66,7 +66,7 @@ class LRP(GradientAttribution):
         """
         GradientAttribution.__init__(self, model)
         self.model = model
-        self._layers_with_added_rules: List[Module] = []
+        self._layers_with_added_rules: list[Module] = []
         self._check_rules()
 
     @property
@@ -83,7 +83,7 @@ class LRP(GradientAttribution):
         *,
         return_convergence_delta: Literal[True],
         verbose: bool = False,
-    ) -> Tuple[TensorOrTupleOfTensorsGeneric, Tensor]: ...
+    ) -> tuple[TensorOrTupleOfTensorsGeneric, Tensor]: ...
 
     @typing.overload
     @log_usage(part_of_slo=True)
@@ -105,7 +105,7 @@ class LRP(GradientAttribution):
         return_convergence_delta: bool = False,
         verbose: bool = False,
     ) -> Union[
-        TensorOrTupleOfTensorsGeneric, Tuple[TensorOrTupleOfTensorsGeneric, Tensor]
+        TensorOrTupleOfTensorsGeneric, tuple[TensorOrTupleOfTensorsGeneric, Tensor]
     ]:
         r"""
         Args:
@@ -206,8 +206,8 @@ class LRP(GradientAttribution):
         self._get_layers(self.model)
         self._layers_with_added_rules = []
         self._check_and_attach_rules()
-        self.backward_handles: List[RemovableHandle] = []
-        self.forward_handles: List[RemovableHandle] = []
+        self.backward_handles: list[RemovableHandle] = []
+        self.forward_handles: list[RemovableHandle] = []
 
         is_inputs_tuple = _is_tuple(inputs)
         input_tuple = _format_tensor_into_tuples(inputs)
@@ -257,7 +257,7 @@ class LRP(GradientAttribution):
         return True
 
     def compute_convergence_delta(
-        self, attributions: Union[Tensor, Tuple[Tensor, ...]], output: Tensor
+        self, attributions: Union[Tensor, tuple[Tensor, ...]], output: Tensor
     ) -> Tensor:
         """
         Here, we use the completeness property of LRP: The relevance is conserved
@@ -376,7 +376,7 @@ class LRP(GradientAttribution):
 
     def _compute_output_and_change_weights(
         self,
-        inputs: Tuple[Tensor, ...],
+        inputs: tuple[Tensor, ...],
         target: TargetType,
         additional_forward_args: Optional[object],
     ) -> Tensor:

@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Any, Callable, cast, Generic, List, Optional, overload, Tuple, Union
+from typing import Any, Callable, cast, Generic, Optional, overload, Union
 
 import torch
 from captum._utils.common import _format_output
@@ -51,7 +51,7 @@ class LayerActivation(LayerAttribution, Generic[LayerOrLayers]):
         self,
         forward_func: Callable[..., Union[int, float, Tensor]],
         layer: Any,
-        device_ids: Union[None, List[int]] = None,
+        device_ids: Union[None, list[int]] = None,
     ) -> None:
         r"""
         Args:
@@ -102,7 +102,7 @@ class LayerActivation(LayerAttribution, Generic[LayerOrLayers]):
     @log_usage(part_of_slo=True)
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         additional_forward_args: Optional[object] = None,
         attribute_to_layer_input: bool = False,
     ) -> LayerAttributionOutput:
@@ -180,7 +180,7 @@ class LayerActivation(LayerAttribution, Generic[LayerOrLayers]):
             )
         if isinstance(self.layer, Module):
             return _format_output(
-                len(layer_eval) > 1, cast(Tuple[Tensor, ...], layer_eval)
+                len(layer_eval) > 1, cast(tuple[Tensor, ...], layer_eval)
             )
         else:
             return [

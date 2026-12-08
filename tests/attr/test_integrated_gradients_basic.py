@@ -8,7 +8,7 @@
 # pyre-strict
 
 import unittest
-from typing import cast, Optional, Tuple, Union
+from typing import cast, Optional, Union
 
 import torch
 from captum._utils.common import _zeros
@@ -425,13 +425,13 @@ class Test(BaseTest):
         approximation_method: str = "gausslegendre",
         multiply_by_inputs: bool = True,
         nt_samples_batch_size: Optional[int] = None,
-    ) -> Tuple[Tensor, ...]:
+    ) -> tuple[Tensor, ...]:
         r"""
         attrib_type: 'vanilla', 'smoothgrad', 'smoothgrad_sq', 'vargrad'
         """
         ig = IntegratedGradients(model, multiply_by_inputs=multiply_by_inputs)
         self.assertEqual(ig.multiplies_by_inputs, multiply_by_inputs)
-        inputs_tuple: Tuple[Tensor, ...]
+        inputs_tuple: tuple[Tensor, ...]
         if not isinstance(inputs, tuple):
             inputs_tuple = (cast(Tensor, inputs),)
         else:
@@ -519,19 +519,19 @@ class Test(BaseTest):
                 self, attribution, attribution_without_delta, delta=0.05
             )
 
-        return cast(Tuple[Tensor, ...], attributions)
+        return cast(tuple[Tensor, ...], attributions)
 
     def _compute_attribution_batch_helper_evaluate(
         self,
         model: Module,
         inputs: TensorOrTupleOfTensorsGeneric,
-        baselines: Union[None, Tensor, Tuple[Tensor, ...]] = None,
+        baselines: Union[None, Tensor, tuple[Tensor, ...]] = None,
         target: Optional[int] = None,
         additional_forward_args: Optional[object] = None,
         approximation_method: str = "gausslegendre",
     ) -> None:
         ig = IntegratedGradients(model)
-        inputs_tuple: Tuple[Tensor, ...]
+        inputs_tuple: tuple[Tensor, ...]
         if not isinstance(inputs, tuple):
             inputs_tuple = (cast(Tensor, inputs),)
         else:

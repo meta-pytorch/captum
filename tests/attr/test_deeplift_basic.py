@@ -8,7 +8,7 @@
 # pyre-strict
 
 from inspect import signature
-from typing import Callable, List, Optional, Tuple, Union
+from typing import Callable, Optional, Union
 
 import torch
 from captum.attr._core.deep_lift import DeepLift, DeepLiftShap
@@ -31,7 +31,7 @@ from torch import Tensor
 from torch.nn import Module
 
 # A tuple of baselines, where each element is a Tensor, int, or float
-BaselineTuple = Tuple[Union[Tensor, int, float], ...]
+BaselineTuple = tuple[Union[Tensor, int, float], ...]
 
 
 class Test(BaseTest):
@@ -219,20 +219,20 @@ class Test(BaseTest):
         x1 = torch.tensor([[-10.0, 1.0, -5.0]])
         x2 = torch.tensor([[3.0, 3.0, 1.0]])
 
-        def gen_baselines() -> Tuple[Tensor, ...]:
+        def gen_baselines() -> tuple[Tensor, ...]:
             b1 = torch.tensor([[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]])
             b2 = torch.tensor([[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]])
             return (b1, b2)
 
-        def gen_baselines_scalar() -> Tuple[float, ...]:
+        def gen_baselines_scalar() -> tuple[float, ...]:
             return (0.0, 0.0001)
 
-        def gen_baselines_with_inputs(inputs: Tuple[Tensor, ...]) -> Tuple[Tensor, ...]:
+        def gen_baselines_with_inputs(inputs: tuple[Tensor, ...]) -> tuple[Tensor, ...]:
             b1 = torch.cat([inputs[0], inputs[0] - 10])
             b2 = torch.cat([inputs[1], inputs[1] - 10])
             return (b1, b2)
 
-        def gen_baselines_returns_array() -> Tuple[List[List[float]], ...]:
+        def gen_baselines_returns_array() -> tuple[list[list[float]], ...]:
             b1 = [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]]
             b2 = [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]]
             return (b1, b2)
@@ -262,10 +262,10 @@ class Test(BaseTest):
 
     def test_relu_deepliftshap_with_custom_attr_func(self) -> None:
         def custom_attr_func(
-            multipliers: Tuple[Tensor, ...],
-            inputs: Tuple[Tensor, ...],
-            baselines: Tuple[Tensor, ...],
-        ) -> Tuple[Tensor, ...]:
+            multipliers: tuple[Tensor, ...],
+            inputs: tuple[Tensor, ...],
+            baselines: tuple[Tensor, ...],
+        ) -> tuple[Tensor, ...]:
             return tuple(multiplier * 0.0 for multiplier in multipliers)
 
         model = ReLULinearModel(inplace=True)
@@ -362,9 +362,9 @@ class Test(BaseTest):
         self,
         model: Module,
         attr_method: Union[DeepLift, DeepLiftShap],
-        inputs: Tuple[Tensor, ...],
+        inputs: tuple[Tensor, ...],
         baselines: Union[BaselineTuple, Callable[..., BaselineTuple]],
-        custom_attr_func: Optional[Callable[..., Tuple[Tensor, ...]]] = None,
+        custom_attr_func: Optional[Callable[..., tuple[Tensor, ...]]] = None,
     ) -> None:
         input_bsz = len(inputs[0])
         baselines_tuple: BaselineTuple
@@ -438,10 +438,10 @@ class Test(BaseTest):
 
 
 def _hypothetical_contrib_func(
-    multipliers: Tuple[Tensor, ...],
-    inputs: Tuple[Tensor, ...],
-    baselines: Tuple[Tensor, ...],
-) -> Tuple[Tensor, ...]:
+    multipliers: tuple[Tensor, ...],
+    inputs: tuple[Tensor, ...],
+    baselines: tuple[Tensor, ...],
+) -> tuple[Tensor, ...]:
     r"""
     Implements hypothetical input contributions based on the logic described here:
     https://github.com/kundajelab/deeplift/pull/36/files

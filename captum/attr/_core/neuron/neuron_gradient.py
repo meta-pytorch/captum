@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Callable, cast, List, Optional, Tuple, Union
+from typing import Callable, cast, Optional, Union
 
 from captum._utils.common import (
     _format_additional_forward_args,
@@ -36,7 +36,7 @@ class NeuronGradient(NeuronAttribution, GradientAttribution):
         self,
         forward_func: Callable[..., Union[int, float, Tensor]],
         layer: Module,
-        device_ids: Union[None, List[int]] = None,
+        device_ids: Union[None, list[int]] = None,
     ) -> None:
         r"""
         Args:
@@ -67,7 +67,7 @@ class NeuronGradient(NeuronAttribution, GradientAttribution):
         inputs: TensorOrTupleOfTensorsGeneric,
         neuron_selector: Union[
             int,
-            Tuple[Union[int, SliceIntType], ...],
+            tuple[Union[int, SliceIntType], ...],
             Callable[..., Tensor],
         ],
         additional_forward_args: Optional[object] = None,

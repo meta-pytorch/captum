@@ -7,17 +7,7 @@
 
 # pyre-strict
 
-from typing import (
-    Any,
-    Callable,
-    cast,
-    Dict,
-    List,
-    Optional,
-    TYPE_CHECKING,
-    TypeVar,
-    Union,
-)
+from typing import Any, Callable, cast, Optional, TYPE_CHECKING, TypeVar, Union
 
 import torch
 from torch import Tensor
@@ -50,7 +40,7 @@ class Stat:
             kwargs (Any):
                 Additional arguments used to construct the statistic
         """
-        self.params: Dict[str, Any] = kwargs
+        self.params: dict[str, Any] = kwargs
         self._name = name
 
         self._other_stats: Optional[SummarizerSingleTensor] = None
@@ -310,7 +300,7 @@ class Sum(GeneralAccumFn):
         super().__init__(name=name, fn=add_fn)
 
 
-def CommonStats() -> List[Stat]:
+def CommonStats() -> list[Stat]:
     r"""
     Returns common summary statistics, specifically:
         Mean, Sample Variance, Sample Std Dev, Min, Max

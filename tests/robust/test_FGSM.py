@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-unsafe
-from typing import Any, Callable, List, Optional, Tuple, Union
+from typing import Any, Callable, Optional, Union
 
 import torch
 from captum._utils.typing import TensorOrTupleOfTensorsGeneric
@@ -93,7 +93,7 @@ class Test(BaseTest):
         input = torch.tensor(
             [[[4.0, 2.0], [-1.0, -2.0]], [[3.0, -4.0], [10.0, 5.0]]], requires_grad=True
         )
-        labels: List[Tuple[int, ...]] = [(1, 1), (0, 1)]
+        labels: list[tuple[int, ...]] = [(1, 1), (0, 1)]
         self._FGSM_assert(
             model,
             input,
@@ -201,7 +201,7 @@ class Test(BaseTest):
         inputs: TensorOrTupleOfTensorsGeneric,
         target: Any,
         epsilon: float,
-        answer: Union[List, Tuple[List, ...]],
+        answer: Union[list, tuple[list, ...]],
         targeted: bool = False,
         additional_inputs: Any = None,
         lower_bound: float = float("-inf"),

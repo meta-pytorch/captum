@@ -8,7 +8,7 @@
 # pyre-unsafe
 
 import unittest
-from typing import Any, Callable, Tuple, Union
+from typing import Any, Callable, Union
 
 import torch
 from captum._utils.typing import TensorLikeList, TensorOrTupleOfTensorsGeneric
@@ -142,8 +142,8 @@ class Test(BaseTest):
         model: Module,
         target_layer: Module,
         test_input: TensorOrTupleOfTensorsGeneric,
-        test_neuron: Union[int, Tuple[Union[int, slice], ...], Callable],
-        expected_input_ig: Union[TensorLikeList, Tuple[TensorLikeList, ...]],
+        test_neuron: Union[int, tuple[Union[int, slice], ...], Callable],
+        expected_input_ig: Union[TensorLikeList, tuple[TensorLikeList, ...]],
         additional_input: Any = None,
         multiply_by_inputs: bool = True,
     ) -> None:

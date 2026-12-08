@@ -4,7 +4,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import cast, Dict, List, Tuple, Union
+from typing import cast, Union
 
 from captum.attr._utils.baselines import ProductBaselines
 
@@ -37,20 +37,20 @@ class TestProductBaselines(BaseTest):
         }
 
         baselines = ProductBaselines(
-            cast(Dict[Union[str, Tuple[str, ...]], List[int]], baseline_values)
+            cast(dict[Union[str, tuple[str, ...]], list[int]], baseline_values)
         )
 
         baseline_sample = baselines()
 
         self.assertIsInstance(baseline_sample, dict)
-        baseline_sample = cast(Dict[str, int], baseline_sample)
+        baseline_sample = cast(dict[str, int], baseline_sample)
 
         for sample_key, sample_val in baseline_sample.items():
             self.assertIn(sample_val, baseline_values[sample_key])
 
     def test_dict_tuple_key(self) -> None:
-        baseline_values: Dict[
-            Union[str, Tuple[str, ...]], List[Union[Tuple[int, str], int]]
+        baseline_values: dict[
+            Union[str, tuple[str, ...]], list[Union[tuple[int, str], int]]
         ] = {
             ("f1", "f2"): [(1, "1"), (2, "2"), (3, "3")],
             "f3": [4, 5],
@@ -61,7 +61,7 @@ class TestProductBaselines(BaseTest):
         baseline_sample = baselines()
 
         self.assertIsInstance(baseline_sample, dict)
-        baseline_sample = cast(Dict[str, Union[str, int]], baseline_sample)
+        baseline_sample = cast(dict[str, Union[str, int]], baseline_sample)
 
         self.assertEqual(len(baseline_sample), 3)
 

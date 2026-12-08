@@ -8,7 +8,7 @@
 # pyre-strict
 
 from abc import ABC, abstractmethod
-from typing import Any, cast, Dict, List, Union
+from typing import Any, cast, Union
 
 import torch
 from captum._utils.common import _format_tensor_into_tuples
@@ -22,8 +22,8 @@ class PropagationRule(ABC):
     STABILITY_FACTOR is used to assure that no zero divison occurs.
     """
 
-    relevance_input: Dict[torch.device, Union[torch.Tensor, List[torch.Tensor]]] = {}
-    relevance_output: Dict[torch.device, torch.Tensor] = {}
+    relevance_input: dict[torch.device, Union[torch.Tensor, list[torch.Tensor]]] = {}
+    relevance_output: dict[torch.device, torch.Tensor] = {}
 
     STABILITY_FACTOR = 1e-9
 
@@ -74,7 +74,7 @@ class PropagationRule(ABC):
             if self._has_single_input:
                 self.relevance_input[device] = relevance.data
             else:
-                cast(List[Tensor], self.relevance_input[device]).append(relevance.data)
+                cast(list[Tensor], self.relevance_input[device]).append(relevance.data)
 
             # replace_out is needed since two hooks are set on the same tensor
             # The output of this hook is needed in backward_hook_activation

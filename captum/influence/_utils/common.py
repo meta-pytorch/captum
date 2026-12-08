@@ -12,12 +12,9 @@ from typing import (
     Any,
     Callable,
     cast,
-    Dict,
     Iterable,
-    List,
     NamedTuple,
     Optional,
-    Tuple,
     TYPE_CHECKING,
     Union,
 )
@@ -70,7 +67,7 @@ def _tensor_batch_dot(t1: Tensor, t2: Tensor) -> Tensor:
 
 
 def _gradient_dot_product(
-    input_grads: Tuple[Tensor, ...], src_grads: Tuple[Tensor, ...]
+    input_grads: tuple[Tensor, ...], src_grads: tuple[Tensor, ...]
 ) -> Tensor:
     r"""
     Computes the dot product between the gradient vector for a model on an input batch
@@ -214,7 +211,7 @@ def _get_k_most_influential_helper(
     proponents: bool = True,
     show_progress: bool = False,
     desc: Optional[str] = None,
-) -> Tuple[Tensor, Tensor]:
+) -> tuple[Tensor, Tensor]:
     r"""
     Helper function that computes the quantities returned by
     `TracInCPBase._get_k_most_influential`, using a specific implementation that is
@@ -328,7 +325,7 @@ def _get_k_most_influential_helper(
 
 
 class _DatasetFromList(Dataset):
-    def __init__(self, _l: List[Any]) -> None:
+    def __init__(self, _l: list[Any]) -> None:
         self._l = _l
 
     # pyrefly: ignore [bad-override-param-name]
@@ -340,7 +337,7 @@ class _DatasetFromList(Dataset):
 
 
 def _format_inputs_dataset(
-    inputs_dataset: Union[Tuple[Any, ...], DataLoader],
+    inputs_dataset: Union[tuple[Any, ...], DataLoader],
 ) -> DataLoader:
     # if `inputs_dataset` is not a `DataLoader`, turn it into one.
     # `_DatasetFromList` turns a list into a `Dataset` where `__getitem__`
@@ -357,7 +354,7 @@ def _self_influence_by_batches_helper(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     self_influence_batch_fn: Callable,
     instance_name: str,
-    inputs_dataset: Union[Tuple[Any, ...], DataLoader],
+    inputs_dataset: Union[tuple[Any, ...], DataLoader],
     show_progress: bool = False,
 ) -> Tensor:
     """
@@ -524,12 +521,12 @@ def _check_loss_fn(
     return reduction_type
 
 
-def _set_active_parameters(model: Module, layers: List[str]) -> List[Module]:
+def _set_active_parameters(model: Module, layers: list[str]) -> list[Module]:
     """
     sets relevant parameters, as indicated by `layers`, to have `requires_grad=True`,
     and returns relevant modules.
     """
-    assert isinstance(layers, List), "`layers` should be a list!"
+    assert isinstance(layers, list), "`layers` should be a list!"
     assert len(layers) > 0, "`layers` cannot be empty!"
     assert isinstance(layers[0], str), "`layers` should contain str layer names."
     layer_modules = [_get_module_from_name(model, layer) for layer in layers]
@@ -579,7 +576,7 @@ def _progress_bar_constructor(
     )
 
 
-def _params_to_names(params: Iterable[nn.Parameter], model: nn.Module) -> List[str]:
+def _params_to_names(params: Iterable[nn.Parameter], model: nn.Module) -> list[str]:
     """
     Given an iterable of parameters, `params` of a model, `model`, returns the names of
     the parameters from the perspective of `model`. This is useful if, given
@@ -592,7 +589,7 @@ def _params_to_names(params: Iterable[nn.Parameter], model: nn.Module) -> List[s
     return [param_id_to_name[id(param)] for param in params]
 
 
-def _flatten_params(_params: Tuple[Tensor, ...]) -> Tensor:
+def _flatten_params(_params: tuple[Tensor, ...]) -> Tensor:
     """
     Given a tuple of tensors, which is how Pytorch represents parameters of a model,
     flattens it into a single tensor. This is useful if we want to do matrix operations
@@ -605,7 +602,7 @@ def _flatten_params(_params: Tuple[Tensor, ...]) -> Tensor:
 
 # pyre-fixme[3]: Return type must be annotated.
 def _unflatten_params_factory(
-    param_shapes: Union[List[Tuple[int, ...]], Tuple[Tensor, ...]],
+    param_shapes: Union[list[tuple[int, ...]], tuple[Tensor, ...]],
 ):
     """
     returns a function which is the inverse of `_flatten_params`
@@ -629,8 +626,8 @@ def _unflatten_params_factory(
 
 def _influence_batch_intermediate_quantities_influence_function(
     influence_inst: "IntermediateQuantitiesInfluenceFunction",
-    test_batch: Tuple[Any, ...],
-    train_batch: Tuple[Any, ...],
+    test_batch: tuple[Any, ...],
+    train_batch: tuple[Any, ...],
 ) -> Tensor:
     """
     computes influence of a test batch on a train batch, for implementations of
@@ -646,7 +643,7 @@ def _influence_batch_intermediate_quantities_influence_function(
 
 def _influence_helper_intermediate_quantities_influence_function(
     influence_inst: "IntermediateQuantitiesInfluenceFunction",
-    inputs_dataset: Union[Tuple[Any, ...], DataLoader],
+    inputs_dataset: Union[tuple[Any, ...], DataLoader],
     show_progress: bool,
 ) -> Tensor:
     """
@@ -686,7 +683,7 @@ def _influence_helper_intermediate_quantities_influence_function(
 
 def _self_influence_helper_intermediate_quantities_influence_function(
     influence_inst: "IntermediateQuantitiesInfluenceFunction",
-    inputs_dataset: Optional[Union[Tuple[Any, ...], DataLoader]],
+    inputs_dataset: Optional[Union[tuple[Any, ...], DataLoader]],
     show_progress: bool,
 ) -> Tensor:
     """
@@ -748,7 +745,7 @@ def _eig_helper(H: Tensor):
 
 def _top_eigen(
     H: Tensor, k: Optional[int], hessian_reg: float, hessian_inverse_tol: float
-) -> Tuple[Tensor, Tensor]:
+) -> tuple[Tensor, Tensor]:
     """
     This is a wrapper around `torch.linalg.eig` that performs some pre /
     post-processing to make it suitable for computing the low-rank
@@ -840,7 +837,7 @@ class KMostInfluentialResults(NamedTuple):
 
 def _influence_route_to_helpers(
     influence_instance: Union["TracInCPBase", "InfluenceFunctionBase"],
-    inputs: Union[Tuple[Any, ...], DataLoader],
+    inputs: Union[tuple[Any, ...], DataLoader],
     k: Optional[int] = None,
     proponents: bool = True,
     # pyre-fixme[2]: Parameter must be annotated.
@@ -868,7 +865,7 @@ def _influence_route_to_helpers(
 
 
 def _parameter_dot(
-    params_1: Tuple[Tensor, ...], params_2: Tuple[Tensor, ...]
+    params_1: tuple[Tensor, ...], params_2: tuple[Tensor, ...]
 ) -> Tensor:
     """
     returns the dot-product of 2 tensors, represented as tuple of tensors.
@@ -882,8 +879,8 @@ def _parameter_dot(
 
 
 def _parameter_add(
-    params_1: Tuple[Tensor, ...], params_2: Tuple[Tensor, ...]
-) -> Tuple[Tensor, ...]:
+    params_1: tuple[Tensor, ...], params_2: tuple[Tensor, ...]
+) -> tuple[Tensor, ...]:
     """
     returns the sum of 2 tensors, represented as tuple of tensors.
     """
@@ -891,8 +888,8 @@ def _parameter_add(
 
 
 def _parameter_multiply(
-    params: Tuple[Tensor, ...], c: Union[Tensor, float]
-) -> Tuple[Tensor, ...]:
+    params: tuple[Tensor, ...], c: Union[Tensor, float]
+) -> tuple[Tensor, ...]:
     """
     multiplies all tensors in a tuple of tensors by a given scalar
     """
@@ -900,7 +897,7 @@ def _parameter_multiply(
 
 
 # pyre-fixme[2]: Parameter must be annotated.
-def _parameter_to(params: Tuple[Tensor, ...], **to_kwargs) -> Tuple[Tensor, ...]:
+def _parameter_to(params: tuple[Tensor, ...], **to_kwargs) -> tuple[Tensor, ...]:
     """
     applies the `to` method to all tensors in a tuple of tensors
     """
@@ -908,8 +905,8 @@ def _parameter_to(params: Tuple[Tensor, ...], **to_kwargs) -> Tuple[Tensor, ...]
 
 
 def _parameter_linear_combination(
-    paramss: List[Tuple[Tensor, ...]], cs: Tensor
-) -> Tuple[Tensor, ...]:
+    paramss: list[tuple[Tensor, ...]], cs: Tensor
+) -> tuple[Tensor, ...]:
     """
     scales each parameter (tensor of tuples) in a list by the corresponding scalar in a
     1D tensor of the same length, and sums up the scaled parameters
@@ -923,12 +920,12 @@ def _parameter_linear_combination(
 
 def _compute_jacobian_sample_wise_grads_per_batch(
     influence_inst: Union["TracInCP", "InfluenceFunctionBase"],
-    inputs: Tuple[Any, ...],
+    inputs: tuple[Any, ...],
     targets: Optional[Tensor] = None,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     loss_fn: Optional[Union[Module, Callable]] = None,
     reduction_type: Optional[str] = "none",
-) -> Tuple[Tensor, ...]:
+) -> tuple[Tensor, ...]:
     """
     `TracInCP`, `InfluenceFunction`, and `ArnoldiInfluenceFunction` all compute
     jacobians, depending on their `sample_wise_grads_per_batch` attribute. this helper
@@ -1063,7 +1060,7 @@ def _custom_functional_call(model, d, features):
 
 # pyre-fixme[3]: Return type must be annotated.
 # pyre-fixme[2]: Parameter must be annotated.
-def _functional_call(model: Module, d: Dict[str, Tensor], features):
+def _functional_call(model: Module, d: dict[str, Tensor], features):
     """
     Makes a call to `model.forward`, which is treated as a function of the parameters
     in `d`, a dict from parameter name to parameter, instead of as a function of

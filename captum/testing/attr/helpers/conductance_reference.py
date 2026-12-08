@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Callable, cast, Optional, Tuple, Union
+from typing import Callable, cast, Optional, Union
 
 import numpy as np
 import torch
@@ -53,7 +53,7 @@ class ConductanceReference(LayerAttribution):
         forward_fn: Callable[..., Tensor],
         input: Tensor,
         target_ind: Optional[Tensor] = None,
-    ) -> Tuple[Tensor, Tensor, int]:
+    ) -> tuple[Tensor, Tensor, int]:
         with torch.autograd.set_grad_enabled(True):
             # Set a forward hook on specified module and run forward pass to
             # get output tensor size.
@@ -70,7 +70,7 @@ class ConductanceReference(LayerAttribution):
             # The hidden layer tensor is assumed to have dimension (num_hidden, ...)
             # where the product of the dimensions >= 1 correspond to the total
             # number of hidden neurons in the layer.
-            layer_size: Tuple[int, ...] = tuple(cast(Tensor, saved_tensor).size())[1:]
+            layer_size: tuple[int, ...] = tuple(cast(Tensor, saved_tensor).size())[1:]
             layer_units: int = int(np.prod(layer_size))
 
             # Remove unnecessary forward hook.

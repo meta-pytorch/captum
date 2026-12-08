@@ -7,18 +7,7 @@
 
 # pyre-strict
 import typing
-from typing import (
-    Any,
-    cast,
-    Dict,
-    Generic,
-    List,
-    Literal,
-    Optional,
-    Tuple,
-    TypeVar,
-    Union,
-)
+from typing import Any, cast, Generic, Literal, Optional, TypeVar, Union
 
 import torch
 from captum._utils.common import (
@@ -62,12 +51,12 @@ class LayerLRP(LRP, LayerAttribution, Generic[LayerOrLayers]):
     """
 
     # pyrefly: ignore [bad-override-mutable-attribute]
-    device_ids: List[int]
+    device_ids: list[int]
     verbose: bool
-    layers: List[Module]
+    layers: list[Module]
     attribute_to_layer_input: bool = False
-    backward_handles: List[RemovableHandle]
-    forward_handles: List[RemovableHandle]
+    backward_handles: list[RemovableHandle]
+    forward_handles: list[RemovableHandle]
 
     @typing.overload
     def __init__(
@@ -102,7 +91,7 @@ class LayerLRP(LRP, LayerAttribution, Generic[LayerOrLayers]):
         LayerAttribution.__init__(self, model, layer)
         LRP.__init__(self, model)
         if hasattr(self.model, "device_ids"):
-            self.device_ids = cast(List[int], self.model.device_ids)
+            self.device_ids = cast(list[int], self.model.device_ids)
 
     @typing.overload  # type: ignore
     # pyrefly: ignore [inconsistent-overload]
@@ -189,11 +178,11 @@ class LayerLRP(LRP, LayerAttribution, Generic[LayerOrLayers]):
         verbose: bool = False,
     ) -> Union[
         Tensor,
-        Tuple[Tensor, ...],
-        List[Union[Tensor, Tuple[Tensor, ...]]],
-        Tuple[
-            Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]],
-            Union[Tensor, List[Tensor]],
+        tuple[Tensor, ...],
+        list[Union[Tensor, tuple[Tensor, ...]]],
+        tuple[
+            Union[Tensor, tuple[Tensor, ...], list[Union[Tensor, tuple[Tensor, ...]]]],
+            Union[Tensor, list[Tensor]],
         ],
     ]:
         r"""
@@ -329,19 +318,19 @@ class LayerLRP(LRP, LayerAttribution, Generic[LayerOrLayers]):
         undo_gradient_requirements(inputs_tuple, gradient_mask)
 
         if return_convergence_delta:
-            delta: Union[Tensor, List[Tensor]]
+            delta: Union[Tensor, list[Tensor]]
             if isinstance(self.layer, list):
                 delta = []
                 for relevance_layer in relevances:
                     delta.append(
                         self.compute_convergence_delta(
-                            cast(Union[Tensor, Tuple[Tensor, ...]], relevance_layer),
+                            cast(Union[Tensor, tuple[Tensor, ...]], relevance_layer),
                             output,
                         )
                     )
             else:
                 delta = self.compute_convergence_delta(
-                    cast(Tuple[Tensor, ...], relevances), output
+                    cast(tuple[Tensor, ...], relevances), output
                 )
             return relevances, delta  # type: ignore
         else:
@@ -349,10 +338,10 @@ class LayerLRP(LRP, LayerAttribution, Generic[LayerOrLayers]):
 
     def _get_single_output_relevance(
         self, layer: Module, output: Tensor
-    ) -> Union[Tensor, Tuple[Tensor, ...]]:
+    ) -> Union[Tensor, tuple[Tensor, ...]]:
         if self.attribute_to_layer_input:
             normalized_relevances = cast(
-                Dict[torch.device, Tensor],
+                dict[torch.device, Tensor],
                 cast(PropagationRule, layer.rule).relevance_input,
             )
         else:
@@ -375,7 +364,7 @@ class LayerLRP(LRP, LayerAttribution, Generic[LayerOrLayers]):
 
     def _get_output_relevance(
         self, output: Tensor
-    ) -> Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]]:
+    ) -> Union[Tensor, tuple[Tensor, ...], list[Union[Tensor, tuple[Tensor, ...]]]]:
         if isinstance(self.layer, list):
             relevances = []
             for layer in self.layer:
@@ -386,8 +375,8 @@ class LayerLRP(LRP, LayerAttribution, Generic[LayerOrLayers]):
 
     @staticmethod
     def _convert_list_to_tuple(
-        relevances: Union[List[T], Tuple[T, ...]],
-    ) -> Tuple[T, ...]:
+        relevances: Union[list[T], tuple[T, ...]],
+    ) -> tuple[T, ...]:
         if isinstance(relevances, list):
             return tuple(relevances)
         else:

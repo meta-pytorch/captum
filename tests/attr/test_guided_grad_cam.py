@@ -8,7 +8,7 @@
 # pyre-strict
 
 import unittest
-from typing import Any, Tuple, Union
+from typing import Any, Union
 
 import torch
 from captum._utils.typing import TensorLikeList, TensorOrTupleOfTensorsGeneric
@@ -116,7 +116,7 @@ class Test(BaseTest):
         model: Module,
         target_layer: Module,
         test_input: TensorOrTupleOfTensorsGeneric,
-        expected: Union[Tensor, TensorLikeList, Tuple[TensorLikeList, ...]],
+        expected: Union[Tensor, TensorLikeList, tuple[TensorLikeList, ...]],
         additional_input: Any = None,
         interpolate_mode: str = "nearest",
         attribute_to_layer_input: bool = False,

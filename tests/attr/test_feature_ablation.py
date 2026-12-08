@@ -12,7 +12,7 @@ import threading
 import time
 import unittest
 import unittest.mock
-from typing import Any, Callable, cast, List, Tuple, Union
+from typing import Any, Callable, cast, Union
 
 import torch
 from captum._utils.common import _construct_future_forward
@@ -529,7 +529,7 @@ class Test(BaseTest):
         ablation_algo = FeatureAblation(BasicModelWithSparseInputs())
         inp1 = torch.tensor([[1.0, -2.0, 3.0], [2.0, -1.0, 3.0]])
         inp2 = torch.tensor([])
-        exp: Tuple[List[List[float]], List[float]] = ([[9.0, -3.0, 12.0]], [0.0])
+        exp: tuple[list[list[float]], list[float]] = ([[9.0, -3.0, 12.0]], [0.0])
         self._ablation_test_assert(ablation_algo, (inp1, inp2), exp, target=None)
 
     def test_sparse_features(self) -> None:
@@ -706,7 +706,7 @@ class Test(BaseTest):
         # shard PG's collective count. run_forward_on_skip=True must keep the
         # forward count identical to the no-skip case so every rank stays in
         # lockstep, while the skipped group's attribution stays zero.
-        def make_counting_forward() -> Tuple[Callable[..., Tensor], List[int]]:
+        def make_counting_forward() -> tuple[Callable[..., Tensor], list[int]]:
             calls: list[int] = [0]
 
             def forward_func(x1: Tensor, x2: Tensor) -> Tensor:
@@ -951,19 +951,19 @@ class Test(BaseTest):
         test_input: TensorOrTupleOfTensorsGeneric,
         expected_ablation: Union[
             Tensor,
-            Tuple[Tensor, ...],
+            tuple[Tensor, ...],
             # NOTE: mypy doesn't support recursive types
             # would do a List[NestedList[Union[int, float]]
             # or Tuple[NestedList[Union[int, float]]
             # but... we can't.
             #
             # See https://github.com/python/mypy/issues/731
-            List[Any],
-            Tuple[List[Any], ...],
+            list[Any],
+            tuple[list[Any], ...],
         ],
         feature_mask: Union[None, TensorOrTupleOfTensorsGeneric] = None,
         additional_input: Any = None,
-        perturbations_per_eval: Tuple[int, ...] = (1,),
+        perturbations_per_eval: tuple[int, ...] = (1,),
         baselines: BaselineType = None,
         target: TargetType = 0,
         test_future: bool = False,

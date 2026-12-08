@@ -8,7 +8,7 @@
 # pyre-strict
 import typing
 from inspect import signature
-from typing import Callable, List, Literal, Optional, Tuple, TYPE_CHECKING, Union
+from typing import Callable, Literal, Optional, TYPE_CHECKING, Union
 
 import torch
 from captum._utils.common import (
@@ -42,8 +42,8 @@ def _validate_target(num_samples: int, target: TargetType) -> None:
 
 
 def _validate_input(
-    inputs: Tuple[Tensor, ...],
-    baselines: Tuple[Union[Tensor, int, float], ...],
+    inputs: tuple[Tensor, ...],
+    baselines: tuple[Union[Tensor, int, float], ...],
     n_steps: int = 50,
     method: str = "riemann_trapezoid",
     draw_baseline_from_distrib: bool = False,
@@ -61,7 +61,7 @@ def _validate_input(
 
 
 def _validate_noise_tunnel_type(
-    nt_type: str, supported_noise_tunnel_types: List[str]
+    nt_type: str, supported_noise_tunnel_types: list[str]
 ) -> None:
     assert nt_type in supported_noise_tunnel_types, (
         "Noise types must be either `smoothgrad`, `smoothgrad_sq` or `vargrad`. "
@@ -71,26 +71,26 @@ def _validate_noise_tunnel_type(
 
 @typing.overload
 def _format_input_baseline(
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
-    baselines: Union[Tensor, Tuple[Tensor, ...]],
-) -> Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...]]: ...
+    inputs: Union[Tensor, tuple[Tensor, ...]],
+    baselines: Union[Tensor, tuple[Tensor, ...]],
+) -> tuple[tuple[Tensor, ...], tuple[Tensor, ...]]: ...
 
 
 @typing.overload
 def _format_input_baseline(  # type: ignore
-    inputs: Union[Tensor, Tuple[Tensor, ...]], baselines: BaselineType
-) -> Tuple[Tuple[Tensor, ...], Tuple[Union[Tensor, int, float], ...]]: ...
+    inputs: Union[Tensor, tuple[Tensor, ...]], baselines: BaselineType
+) -> tuple[tuple[Tensor, ...], tuple[Union[Tensor, int, float], ...]]: ...
 
 
 @typing.overload
 def _format_input_baseline(  # type: ignore
     inputs: TensorOrTupleOfTensorsGeneric, baselines: BaselineType
-) -> Tuple[Tuple[Tensor, ...], Tuple[Union[Tensor, int, float], ...]]: ...
+) -> tuple[tuple[Tensor, ...], tuple[Union[Tensor, int, float], ...]]: ...
 
 
 def _format_input_baseline(
-    inputs: Union[Tensor, Tuple[Tensor, ...]], baselines: BaselineType
-) -> Tuple[Tuple[Tensor, ...], Tuple[Union[Tensor, int, float], ...]]:
+    inputs: Union[Tensor, tuple[Tensor, ...]], baselines: BaselineType
+) -> tuple[tuple[Tensor, ...], tuple[Union[Tensor, int, float], ...]]:
     inputs = _format_tensor_into_tuples(inputs)
     baselines = _format_baseline(baselines, inputs)
     return inputs, baselines
@@ -103,39 +103,39 @@ def _format_input_baseline(
 def _format_callable_baseline(
     baselines: Union[
         None,
-        Callable[..., Union[Tensor, Tuple[Tensor, ...]]],
+        Callable[..., Union[Tensor, tuple[Tensor, ...]]],
         Tensor,
-        Tuple[Tensor, ...],
+        tuple[Tensor, ...],
     ],
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
-) -> Tuple[Tensor, ...]: ...
+    inputs: Union[Tensor, tuple[Tensor, ...]],
+) -> tuple[Tensor, ...]: ...
 
 
 @typing.overload
 def _format_callable_baseline(
     baselines: Union[
         None,
-        Callable[..., Union[Tensor, Tuple[Tensor, ...]]],
+        Callable[..., Union[Tensor, tuple[Tensor, ...]]],
         Tensor,
         int,
         float,
-        Tuple[Union[Tensor, int, float], ...],
+        tuple[Union[Tensor, int, float], ...],
     ],
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
-) -> Tuple[Union[Tensor, int, float], ...]: ...
+    inputs: Union[Tensor, tuple[Tensor, ...]],
+) -> tuple[Union[Tensor, int, float], ...]: ...
 
 
 def _format_callable_baseline(
     baselines: Union[
         None,
-        Callable[..., Union[Tensor, Tuple[Tensor, ...]]],
+        Callable[..., Union[Tensor, tuple[Tensor, ...]]],
         Tensor,
         int,
         float,
-        Tuple[Union[Tensor, int, float], ...],
+        tuple[Union[Tensor, int, float], ...],
     ],
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
-) -> Tuple[Union[Tensor, int, float], ...]:
+    inputs: Union[Tensor, tuple[Tensor, ...]],
+) -> tuple[Union[Tensor, int, float], ...]:
     if callable(baselines):
         # Note: this assumes that if baselines is a function and if it takes
         # arguments, then the first argument is the `inputs`.
@@ -149,9 +149,9 @@ def _format_callable_baseline(
 
 
 def _format_and_verify_strides(
-    strides: Union[None, int, Tuple[int, ...], Tuple[Union[int, Tuple[int, ...]], ...]],
-    inputs: Tuple[Tensor, ...],
-) -> Tuple[Union[int, Tuple[int, ...]], ...]:
+    strides: Union[None, int, tuple[int, ...], tuple[Union[int, tuple[int, ...]], ...]],
+    inputs: tuple[Tensor, ...],
+) -> tuple[Union[int, tuple[int, ...]], ...]:
     # Formats strides, which are necessary for occlusion
     # Assumes inputs are already formatted (in tuple)
     if strides is None:
@@ -180,15 +180,15 @@ def _format_and_verify_strides(
 
 
 def _format_and_verify_sliding_window_shapes(
-    sliding_window_shapes: Union[Tuple[int, ...], Tuple[Tuple[int, ...], ...]],
-    inputs: Tuple[Tensor, ...],
-) -> Tuple[Tuple[int, ...], ...]:
+    sliding_window_shapes: Union[tuple[int, ...], tuple[tuple[int, ...], ...]],
+    inputs: tuple[Tensor, ...],
+) -> tuple[tuple[int, ...], ...]:
     # Formats shapes of sliding windows, which is necessary for occlusion
     # Assumes inputs is already formatted (in tuple)
     if isinstance(sliding_window_shapes[0], int):
         sliding_window_shapes = (sliding_window_shapes,)  # type: ignore
     # pyre-fixme[35]: Target cannot be annotated.
-    sliding_window_shapes: Tuple[Tuple[int, ...], ...]
+    sliding_window_shapes: tuple[tuple[int, ...], ...]
     assert len(sliding_window_shapes) == len(
         inputs
     ), "Must provide sliding window dimensions for each input tensor."
@@ -209,40 +209,40 @@ def _format_and_verify_sliding_window_shapes(
 def _compute_conv_delta_and_format_attrs(
     attr_algo: "GradientAttribution",
     return_convergence_delta: bool,
-    attributions: Tuple[Tensor, ...],
-    start_point: Union[int, float, Tensor, Tuple[Union[int, float, Tensor], ...]],
-    end_point: Union[Tensor, Tuple[Tensor, ...]],
+    attributions: tuple[Tensor, ...],
+    start_point: Union[int, float, Tensor, tuple[Union[int, float, Tensor], ...]],
+    end_point: Union[Tensor, tuple[Tensor, ...]],
     additional_forward_args: Optional[object],
     target: TargetType,
     is_inputs_tuple: Literal[True],
-) -> Union[Tuple[Tensor, ...], Tuple[Tuple[Tensor, ...], Tensor]]: ...
+) -> Union[tuple[Tensor, ...], tuple[tuple[Tensor, ...], Tensor]]: ...
 
 
 @typing.overload
 def _compute_conv_delta_and_format_attrs(
     attr_algo: "GradientAttribution",
     return_convergence_delta: bool,
-    attributions: Tuple[Tensor, ...],
-    start_point: Union[int, float, Tensor, Tuple[Union[int, float, Tensor], ...]],
-    end_point: Union[Tensor, Tuple[Tensor, ...]],
+    attributions: tuple[Tensor, ...],
+    start_point: Union[int, float, Tensor, tuple[Union[int, float, Tensor], ...]],
+    end_point: Union[Tensor, tuple[Tensor, ...]],
     additional_forward_args: Optional[object],
     target: TargetType,
     is_inputs_tuple: Literal[False] = False,
-) -> Union[Tensor, Tuple[Tensor, Tensor]]: ...
+) -> Union[Tensor, tuple[Tensor, Tensor]]: ...
 
 
 @typing.overload
 def _compute_conv_delta_and_format_attrs(
     attr_algo: "GradientAttribution",
     return_convergence_delta: bool,
-    attributions: Tuple[Tensor, ...],
-    start_point: Union[int, float, Tensor, Tuple[Union[int, float, Tensor], ...]],
-    end_point: Union[Tensor, Tuple[Tensor, ...]],
+    attributions: tuple[Tensor, ...],
+    start_point: Union[int, float, Tensor, tuple[Union[int, float, Tensor], ...]],
+    end_point: Union[Tensor, tuple[Tensor, ...]],
     additional_forward_args: Optional[object],
     target: TargetType,
     is_inputs_tuple: bool = False,
 ) -> Union[
-    Tensor, Tuple[Tensor, ...], Tuple[Union[Tensor, Tuple[Tensor, ...]], Tensor]
+    Tensor, tuple[Tensor, ...], tuple[Union[Tensor, tuple[Tensor, ...]], Tensor]
 ]: ...
 
 
@@ -251,14 +251,14 @@ def _compute_conv_delta_and_format_attrs(
 def _compute_conv_delta_and_format_attrs(
     attr_algo: "GradientAttribution",
     return_convergence_delta: bool,
-    attributions: Tuple[Tensor, ...],
-    start_point: Union[int, float, Tensor, Tuple[Union[int, float, Tensor], ...]],
-    end_point: Union[Tensor, Tuple[Tensor, ...]],
+    attributions: tuple[Tensor, ...],
+    start_point: Union[int, float, Tensor, tuple[Union[int, float, Tensor], ...]],
+    end_point: Union[Tensor, tuple[Tensor, ...]],
     additional_forward_args: Optional[object],
     target: TargetType,
     is_inputs_tuple: bool = False,
 ) -> Union[
-    Tensor, Tuple[Tensor, ...], Tuple[Union[Tensor, Tuple[Tensor, ...]], Tensor]
+    Tensor, tuple[Tensor, ...], tuple[Union[Tensor, tuple[Tensor, ...]], Tensor]
 ]:
     if return_convergence_delta:
         # computes convergence error
@@ -275,8 +275,8 @@ def _compute_conv_delta_and_format_attrs(
 
 
 def _tensorize_baseline(
-    inputs: Tuple[Tensor, ...], baselines: Tuple[Union[int, float, Tensor], ...]
-) -> Tuple[Tensor, ...]:
+    inputs: tuple[Tensor, ...], baselines: tuple[Union[int, float, Tensor], ...]
+) -> tuple[Tensor, ...]:
     # pyre-fixme[3]: Return type must be annotated.
     # pyre-fixme[2]: Parameter must be annotated.
     def _tensorize_single_baseline(baseline, input):
@@ -299,7 +299,7 @@ def _tensorize_baseline(
 
 
 def _reshape_and_sum(
-    tensor_input: Tensor, num_steps: int, num_examples: int, layer_size: Tuple[int, ...]
+    tensor_input: Tensor, num_steps: int, num_examples: int, layer_size: tuple[int, ...]
 ) -> Tensor:
     # Used for attribution methods which perform integration
     # Sums across integration steps by reshaping tensor to
@@ -311,11 +311,11 @@ def _reshape_and_sum(
 
 
 def _call_custom_attribution_func(
-    custom_attribution_func: Callable[..., Tuple[Tensor, ...]],
-    multipliers: Tuple[Tensor, ...],
-    inputs: Tuple[Tensor, ...],
-    baselines: Tuple[Tensor, ...],
-) -> Tuple[Tensor, ...]:
+    custom_attribution_func: Callable[..., tuple[Tensor, ...]],
+    multipliers: tuple[Tensor, ...],
+    inputs: tuple[Tensor, ...],
+    baselines: tuple[Tensor, ...],
+) -> tuple[Tensor, ...]:
     assert callable(custom_attribution_func), (
         "`custom_attribution_func`"
         " must be a callable function but {} provided".format(
@@ -378,8 +378,8 @@ def _find_output_mode_and_verify(
 
 
 def _construct_default_feature_mask(
-    inputs: Tuple[Tensor, ...],
-) -> Tuple[Tuple[Tensor, ...], int]:
+    inputs: tuple[Tensor, ...],
+) -> tuple[tuple[Tensor, ...], int]:
     feature_mask = []
     current_num_features = 0
     for i in range(len(inputs)):
@@ -398,7 +398,7 @@ def _construct_default_feature_mask(
 
 
 def get_total_features_from_mask(
-    feature_mask: Tuple[Tensor, ...],
+    feature_mask: tuple[Tensor, ...],
 ) -> int:
     """
     Return the numbers of input features based on the total unique

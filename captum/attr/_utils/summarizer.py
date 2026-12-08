@@ -7,7 +7,7 @@
 
 # pyre-strict
 
-from typing import Any, Dict, List, Optional, Tuple, Type, Union
+from typing import Any, Optional, Union
 
 import torch
 from captum.attr._utils.stat import (
@@ -44,26 +44,26 @@ class Summarizer:
     >>>print(summ.summary['mean'])
     """
 
-    _stats: List[Stat]
-    _summary_stats_indicies: List[int]
+    _stats: list[Stat]
+    _summary_stats_indicies: list[int]
 
     @log_usage(part_of_slo=False)
-    def __init__(self, stats: List[Stat]) -> None:
+    def __init__(self, stats: list[Stat]) -> None:
         r"""
         Args:
             stats (List[Stat]):
                 The list of statistics you wish to track
         """
-        self._summarizers: List[SummarizerSingleTensor] = []
+        self._summarizers: list[SummarizerSingleTensor] = []
         self._is_inputs_tuple: Optional[bool] = None
         self._stats, self._summary_stats_indicies = _reorder_stats(stats)
 
-    def _copy_stats(self) -> List[Stat]:
+    def _copy_stats(self) -> list[Stat]:
         import copy
 
         return copy.deepcopy(self._stats)
 
-    def update(self, x: Union[float, Tensor, Tuple[Union[float, Tensor], ...]]) -> None:
+    def update(self, x: Union[float, Tensor, tuple[Union[float, Tensor], ...]]) -> None:
         r"""
         Calls `update` on each `Stat` object within the summarizer
 
@@ -117,7 +117,7 @@ class Summarizer:
         return temp if self._is_inputs_tuple else temp[0]
 
 
-def _reorder_stats(stats: List[Stat]) -> Tuple[List[Stat], List[int]]:
+def _reorder_stats(stats: list[Stat]) -> tuple[list[Stat], list[int]]:
     # We want to want to store two things:
     # 1. A mapping from a Stat to Stat object (self._stat_to_stat):
     #    This is to retrieve an existing Stat object for dependency
@@ -143,7 +143,7 @@ def _reorder_stats(stats: List[Stat]) -> Tuple[List[Stat], List[int]]:
 
     from collections import defaultdict
 
-    stats_by_module: Dict[Type[Stat], List[Stat]] = defaultdict(list)
+    stats_by_module: dict[type[Stat], list[Stat]] = defaultdict(list)
     for stat in stats_set:
         stats_by_module[stat.__class__].append(stat)
 
@@ -163,7 +163,7 @@ def _reorder_stats(stats: List[Stat]) -> Tuple[List[Stat], List[int]]:
 
     # Step 2: get the correct order
     # NOTE: we are sorting via a given topological order
-    sort_order: Dict[Type[Stat], int] = {mod: i for i, mod in enumerate(dep_order)}
+    sort_order: dict[type[Stat], int] = {mod: i for i, mod in enumerate(dep_order)}
     sort_order[Min] = -1
     sort_order[Max] = -1
     sort_order[Sum] = -1
@@ -187,11 +187,11 @@ class SummarizerSingleTensor:
     If possible use `Summarizer` instead.
     """
 
-    _stats: List[Stat]
-    _stat_to_stat: Dict[Stat, Stat]
-    _summary_stats: List[Stat]
+    _stats: list[Stat]
+    _stat_to_stat: dict[Stat, Stat]
+    _summary_stats: list[Stat]
 
-    def __init__(self, stats: List[Stat], summary_stats_indices: List[int]) -> None:
+    def __init__(self, stats: list[Stat], summary_stats_indices: list[int]) -> None:
         r"""
         Args:
             stats (list[Stat]): A list of all the Stat objects that
@@ -245,7 +245,7 @@ class SummarizerSingleTensor:
         return self._stat_to_stat[stat]
 
     @property
-    def summary(self) -> Dict[str, Optional[StatValue]]:
+    def summary(self) -> dict[str, Optional[StatValue]]:
         """
         Returns:
             Optional[Dict[str, Optional[Tensor]]]

@@ -18,7 +18,6 @@ import datetime
 import os
 import re
 import sys
-from typing import List
 
 base_path = os.path.abspath(os.path.join(__file__, "..", "..", ".."))
 # read module from src instead of installation
@@ -233,7 +232,7 @@ _rt = [r"(?<![\.])(\b", r"\b)"]
 
 
 def autodoc_process_docstring(
-    app, what: str, name: str, obj, options, lines: List[str]
+    app, what: str, name: str, obj, options, lines: list[str]
 ) -> None:
     """
     Modify docstrings before creating html files.

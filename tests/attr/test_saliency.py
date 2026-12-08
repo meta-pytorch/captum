@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import cast, Optional, Tuple, Union
+from typing import cast, Optional, Union
 
 import torch
 from captum._utils.typing import TensorOrTupleOfTensorsGeneric
@@ -127,7 +127,7 @@ class Test(BaseTest):
         additional_forward_args: Optional[object] = None,
         nt_type: str = "vanilla",
         n_samples_batch_size: Optional[int] = None,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]:
+    ) -> Union[Tensor, tuple[Tensor, ...]]:
         saliency = Saliency(model)
 
         self.assertFalse(saliency.multiplies_by_inputs)

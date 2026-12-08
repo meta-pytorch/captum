@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Any, Callable, cast, Generic, List, Optional, Tuple, Type, Union
+from typing import Any, Callable, cast, Generic, Optional, Union
 
 import torch
 import torch.nn.functional as F
@@ -164,7 +164,7 @@ class Attribution:
     """
 
     @classmethod
-    def get_name(cls: Type["Attribution"]) -> str:
+    def get_name(cls: type["Attribution"]) -> str:
         r"""
         Create readable class name by inserting a space before any capital
         characters besides the very first.
@@ -206,11 +206,11 @@ class GradientAttribution(Attribution):
     @log_usage(part_of_slo=True)
     def compute_convergence_delta(
         self,
-        attributions: Union[Tensor, Tuple[Tensor, ...]],
+        attributions: Union[Tensor, tuple[Tensor, ...]],
         start_point: Union[
-            None, int, float, Tensor, Tuple[Union[int, float, Tensor], ...]
+            None, int, float, Tensor, tuple[Union[int, float, Tensor], ...]
         ],
-        end_point: Union[Tensor, Tuple[Tensor, ...]],
+        end_point: Union[Tensor, tuple[Tensor, ...]],
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
     ) -> Tensor:
@@ -417,7 +417,7 @@ class InternalAttribution(Attribution, Generic[LayerOrLayers]):  # type: ignore
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         forward_func: Callable,
         layer: LayerOrLayers,
-        device_ids: Union[None, List[int]] = None,
+        device_ids: Union[None, list[int]] = None,
     ) -> None:
         r"""
         Args:
@@ -451,7 +451,7 @@ class LayerAttribution(InternalAttribution[Any]):
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         forward_func: Callable,
         layer: LayerOrLayers,
-        device_ids: Union[None, List[int]] = None,
+        device_ids: Union[None, list[int]] = None,
     ) -> None:
         r"""
         Args:
@@ -472,7 +472,7 @@ class LayerAttribution(InternalAttribution[Any]):
     @staticmethod
     def interpolate(
         layer_attribution: Tensor,
-        interpolate_dims: Union[int, Tuple[int, ...]],
+        interpolate_dims: Union[int, tuple[int, ...]],
         interpolate_mode: str = "nearest",
     ) -> Tensor:
         r"""
@@ -522,7 +522,7 @@ class NeuronAttribution(InternalAttribution[Module]):
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         forward_func: Callable,
         layer: Module,
-        device_ids: Union[None, List[int]] = None,
+        device_ids: Union[None, list[int]] = None,
     ) -> None:
         r"""
         Args:

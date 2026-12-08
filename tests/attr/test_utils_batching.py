@@ -7,7 +7,7 @@
 
 # pyre-strict
 
-from typing import cast, List, Tuple
+from typing import cast
 
 import torch
 from captum.attr._utils.batching import (
@@ -44,11 +44,11 @@ class Test(BaseTest):
 
     def test_batched_generator(self) -> None:
         def sample_operator(
-            inputs: Tuple[Tensor, ...],
-            additional_forward_args: Tuple[Tensor, int],
+            inputs: tuple[Tensor, ...],
+            additional_forward_args: tuple[Tensor, int],
             target_ind: int,
             scale: int,
-        ) -> Tuple[Tensor, Tensor, int]:
+        ) -> tuple[Tensor, Tensor, int]:
             inputs_sum = cast(Tensor, sum(inputs))
             add_args_sum = cast(Tensor, sum(additional_forward_args))
             return (
@@ -81,11 +81,11 @@ class Test(BaseTest):
 
     def test_batched_operator(self) -> None:
         def _sample_operator(
-            inputs: Tuple[Tensor, ...],
-            additional_forward_args: Tuple[Tensor, ...],
-            target_ind: List[int],
+            inputs: tuple[Tensor, ...],
+            additional_forward_args: tuple[Tensor, ...],
+            target_ind: list[int],
             scale: float,
-        ) -> Tuple[Tensor, Tensor]:
+        ) -> tuple[Tensor, Tensor]:
             inputs_sum = cast(Tensor, sum(inputs))
             add_args_sum = cast(Tensor, sum(additional_forward_args))
             return (
