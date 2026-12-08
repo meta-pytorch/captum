@@ -1199,6 +1199,7 @@ class FeatureAblation(PerturbationAttribution):
     ) -> Tuple[List[Tensor], List[Tensor]]:
         try:
             modified_eval = cast(Tensor, eval_futs.value()[1].value())
+            # pyrefly: ignore [invalid-cast]
             initial_eval_tuple = cast(
                 Tuple[
                     List[Tensor],

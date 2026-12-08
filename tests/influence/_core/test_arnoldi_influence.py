@@ -222,6 +222,7 @@ class TestArnoldiInfluence(BaseTest):
                 # use `distill`` to get top-`k` eigenvectors of `H` in the original
                 # basis, and compare with the top-`k` eigenvectors of `A`. need to
                 # flatten those from `distill` to compare
+                # pyrefly: ignore [unreachable]
                 _, ls_H_standard = _parameter_distill(qs, H, k, 0, 0)
                 for l_H_standard, l_A in zip(ls_H_standard, ls_A):
                     # print(l_A)
