@@ -9,7 +9,7 @@
 
 from __future__ import print_function
 
-from typing import Tuple, Union
+from typing import Union
 
 import torch
 from captum._utils.typing import TensorOrTupleOfTensorsGeneric
@@ -172,10 +172,10 @@ class Test(BaseTest):
         expected,
     ) -> None:
         def custom_attr_func(
-            multipliers: Tuple[Tensor, ...],
-            inputs: Tuple[Tensor, ...],
-            baselines: Union[None, Tuple[Union[Tensor, int, float], ...]] = None,
-        ) -> Tuple[Tensor, ...]:
+            multipliers: tuple[Tensor, ...],
+            inputs: tuple[Tensor, ...],
+            baselines: Union[None, tuple[Union[Tensor, int, float], ...]] = None,
+        ) -> tuple[Tensor, ...]:
             return tuple(multiplier * 0.0 for multiplier in multipliers)
 
         attr = attr_method.attribute(

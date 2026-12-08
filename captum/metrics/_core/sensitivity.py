@@ -9,7 +9,7 @@
 
 from copy import deepcopy
 from inspect import signature
-from typing import Any, Callable, cast, Optional, Tuple, Union
+from typing import Any, Callable, cast, Optional, Union
 
 import torch
 from captum._utils.common import (
@@ -28,7 +28,7 @@ from torch import Tensor
 
 def default_perturb_func(
     inputs: TensorOrTupleOfTensorsGeneric, perturb_radius: float = 0.02
-) -> Tuple[Tensor, ...]:
+) -> tuple[Tensor, ...]:
     r"""A default function for generating perturbations of `inputs`
     within perturbation radius of `perturb_radius`.
     This function samples uniformly random from the L_Infinity ball
@@ -69,7 +69,7 @@ def sensitivity_max(
     explanation_func: Callable[..., Tensor | tuple[Tensor, ...]],
     inputs: TensorOrTupleOfTensorsGeneric,
     perturb_func: Callable[
-        ..., Union[Tensor, Tuple[Tensor, ...]]
+        ..., Union[Tensor, tuple[Tensor, ...]]
     ] = default_perturb_func,
     perturb_radius: float = 0.02,
     n_perturb_samples: int = 10,
@@ -208,7 +208,7 @@ def sensitivity_max(
 
     def _generate_perturbations(
         current_n_perturb_samples: int,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]:
+    ) -> Union[Tensor, tuple[Tensor, ...]]:
         r"""
         The perturbations are generated for each example
         `current_n_perturb_samples` times.
@@ -217,7 +217,7 @@ def sensitivity_max(
         on a batch that contains `current_n_perturb_samples` repeated instances
         per example.
         """
-        inputs_expanded: Union[Tensor, Tuple[Tensor, ...]] = tuple(
+        inputs_expanded: Union[Tensor, tuple[Tensor, ...]] = tuple(
             torch.repeat_interleave(input, current_n_perturb_samples, dim=0)
             for input in inputs
         )
@@ -256,14 +256,14 @@ def sensitivity_max(
             if "baselines" in kwargs:
                 baselines = kwargs["baselines"]
                 baselines = _format_baseline(
-                    baselines, cast(Tuple[Tensor, ...], inputs)
+                    baselines, cast(tuple[Tensor, ...], inputs)
                 )
                 if (
                     isinstance(baselines[0], Tensor)
                     and cast(Tensor, baselines[0]).shape == inputs[0].shape
                 ):
                     _expand_and_update_baselines(
-                        cast(Tuple[Tensor, ...], inputs),
+                        cast(tuple[Tensor, ...], inputs),
                         current_n_perturb_samples,
                         kwargs_copy,
                     )
@@ -322,7 +322,7 @@ def sensitivity_max(
     with torch.no_grad():
         expl_inputs: Tensor | tuple[Tensor, ...] = explanation_func(inputs, **kwargs)
         metrics_max = _divide_and_aggregate_metrics(
-            cast(Tuple[Tensor, ...], inputs),
+            cast(tuple[Tensor, ...], inputs),
             n_perturb_samples,
             _next_sensitivity_max,
             max_examples_per_batch=max_examples_per_batch,

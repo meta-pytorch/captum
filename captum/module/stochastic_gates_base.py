@@ -7,7 +7,7 @@
 
 # pyre-strict
 from abc import ABC, abstractmethod
-from typing import Optional, Tuple
+from typing import Optional
 
 import torch
 from torch import Tensor
@@ -90,7 +90,7 @@ class StochasticGatesBase(Module, ABC):
         )
         self.reg_weight = reg_weight
 
-    def forward(self, input_tensor: Tensor) -> Tuple[Tensor, Tensor]:
+    def forward(self, input_tensor: Tensor) -> tuple[Tensor, Tensor]:
         """
         Args:
             input_tensor (Tensor): Tensor to be gated with stochastic gates

@@ -7,7 +7,7 @@
 
 import os
 import tempfile
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Optional
 
 import torch
 import torch.nn as nn
@@ -37,7 +37,7 @@ from torch import Tensor
 class TestTracInRegression(BaseTest):
     def _test_tracin_regression_setup(
         self, tmpdir: str, features: int, use_gpu: bool = False
-    ) -> Tuple[RangeDataset, Dict[str, Any]]:  # fixme (return type)
+    ) -> tuple[RangeDataset, dict[str, Any]]:  # fixme (return type)
         low = 1
         high = 17
         dataset = RangeDataset(low, high, features, use_gpu)
@@ -63,7 +63,7 @@ class TestTracInRegression(BaseTest):
         else [False]
     )
 
-    param_list: List[Tuple[Optional[str], DataInfluenceConstructor, str, int, bool]] = (
+    param_list: list[tuple[Optional[str], DataInfluenceConstructor, str, int, bool]] = (
         []
     )
     for use_gpu in use_gpu_list:
@@ -341,7 +341,7 @@ class TestTracInRegression(BaseTest):
 
     def _test_tracin_identity_regression_setup(
         self, tmpdir: str
-    ) -> Tuple[IdentityDataset, CoefficientNet]:
+    ) -> tuple[IdentityDataset, CoefficientNet]:
         num_features = 7
         dataset = IdentityDataset(num_features)
         net = CoefficientNet()

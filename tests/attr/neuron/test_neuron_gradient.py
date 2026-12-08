@@ -8,7 +8,7 @@
 # pyre-unsafe
 
 import unittest
-from typing import Any, Callable, cast, List, Tuple, Union
+from typing import Any, Callable, cast, Union
 
 import torch
 from captum._utils.gradient import _forward_layer_eval
@@ -119,9 +119,9 @@ class Test(BaseTest):
         model: Module,
         target_layer: Module,
         test_input: TensorOrTupleOfTensorsGeneric,
-        test_neuron_selector: Union[int, Tuple[Union[int, slice], ...], Callable],
+        test_neuron_selector: Union[int, tuple[Union[int, slice], ...], Callable],
         expected_input_gradient: Union[
-            List[List[float]], Tuple[List[List[float]], ...]
+            list[list[float]], tuple[list[list[float]], ...]
         ],
         additional_input: Any = None,
         attribute_to_neuron_input: bool = False,
@@ -143,8 +143,8 @@ class Test(BaseTest):
         out = out[0]
         gradient_attrib = NeuronGradient(model, output_layer)
         self.assertFalse(gradient_attrib.multiplies_by_inputs)
-        for i in range(cast(Tuple[int, ...], out.shape)[1]):
-            neuron: Tuple[int, ...] = (i,)
+        for i in range(cast(tuple[int, ...], out.shape)[1]):
+            neuron: tuple[int, ...] = (i,)
             while len(neuron) < len(out.shape) - 1:
                 neuron = neuron + (0,)
             input_attrib = Saliency(

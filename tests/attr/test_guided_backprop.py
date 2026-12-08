@@ -8,7 +8,7 @@
 # pyre-strict
 
 import unittest
-from typing import Any, List, Tuple, Union
+from typing import Any, Union
 
 import torch
 from captum._utils.typing import (
@@ -118,7 +118,7 @@ class Test(BaseTest):
         self,
         model: Module,
         test_input: TensorOrTupleOfTensorsGeneric,
-        expected: Tuple[TensorLikeList, ...],
+        expected: tuple[TensorLikeList, ...],
         additional_input: Any = None,
     ) -> None:
         guided_backprop = GuidedBackprop(model)
@@ -137,9 +137,9 @@ class Test(BaseTest):
         self,
         model: Module,
         layer: Module,
-        neuron_selector: Union[int, Tuple[Union[int, SliceIntType], ...]],
+        neuron_selector: Union[int, tuple[Union[int, SliceIntType], ...]],
         test_input: TensorOrTupleOfTensorsGeneric,
-        expected: Tuple[List[List[List[List[float]]]], ...],
+        expected: tuple[list[list[list[list[float]]]], ...],
         additional_input: Any = None,
     ) -> None:
         guided_backprop = NeuronGuidedBackprop(model, layer)

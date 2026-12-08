@@ -8,7 +8,7 @@
 # pyre-strict
 
 import typing
-from typing import Any, Callable, cast, Dict, List, Literal, Optional, Tuple, Union
+from typing import Any, Callable, cast, Literal, Optional, Union
 
 import numpy as np
 import torch
@@ -72,7 +72,7 @@ class LayerGradientShap(LayerAttribution, GradientAttribution):
         self,
         forward_func: Callable[..., Tensor],
         layer: Module,
-        device_ids: Union[None, List[int]] = None,
+        device_ids: Union[None, list[int]] = None,
         multiply_by_inputs: bool = True,
     ) -> None:
         r"""
@@ -120,13 +120,13 @@ class LayerGradientShap(LayerAttribution, GradientAttribution):
             TensorOrTupleOfTensorsGeneric, Callable[..., TensorOrTupleOfTensorsGeneric]
         ],
         n_samples: int = 5,
-        stdevs: Union[float, Tuple[float, ...]] = 0.0,
+        stdevs: Union[float, tuple[float, ...]] = 0.0,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         *,
         return_convergence_delta: Literal[True],
         attribute_to_layer_input: bool = False,
-    ) -> Tuple[LayerAttributionOutput, Tensor]: ...
+    ) -> tuple[LayerAttributionOutput, Tensor]: ...
 
     @typing.overload
     @log_usage(part_of_slo=True)
@@ -137,7 +137,7 @@ class LayerGradientShap(LayerAttribution, GradientAttribution):
             TensorOrTupleOfTensorsGeneric, Callable[..., TensorOrTupleOfTensorsGeneric]
         ],
         n_samples: int = 5,
-        stdevs: Union[float, Tuple[float, ...]] = 0.0,
+        stdevs: Union[float, tuple[float, ...]] = 0.0,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         return_convergence_delta: Literal[False] = False,
@@ -152,13 +152,13 @@ class LayerGradientShap(LayerAttribution, GradientAttribution):
             TensorOrTupleOfTensorsGeneric, Callable[..., TensorOrTupleOfTensorsGeneric]
         ],
         n_samples: int = 5,
-        stdevs: Union[float, Tuple[float, ...]] = 0.0,
+        stdevs: Union[float, tuple[float, ...]] = 0.0,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         return_convergence_delta: bool = False,
         attribute_to_layer_input: bool = False,
     ) -> Union[
-        Tensor, Tuple[Tensor, ...], Tuple[Union[Tensor, Tuple[Tensor, ...]], Tensor]
+        Tensor, tuple[Tensor, ...], tuple[Union[Tensor, tuple[Tensor, ...]], Tensor]
     ]:
         r"""
         Args:
@@ -347,7 +347,7 @@ class LayerInputBaselineXGradient(LayerAttribution, GradientAttribution):
         self,
         forward_func: Callable[..., Tensor],
         layer: Module,
-        device_ids: Union[None, List[int]] = None,
+        device_ids: Union[None, list[int]] = None,
         multiply_by_inputs: bool = True,
     ) -> None:
         r"""
@@ -389,40 +389,40 @@ class LayerInputBaselineXGradient(LayerAttribution, GradientAttribution):
     @typing.overload
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
-        baselines: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
+        baselines: Union[Tensor, tuple[Tensor, ...]],
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         *,
         return_convergence_delta: Literal[True],
         attribute_to_layer_input: bool = False,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
-    ) -> Tuple[LayerAttributionOutput, Tensor]: ...
+        grad_kwargs: Optional[dict[str, Any]] = None,
+    ) -> tuple[LayerAttributionOutput, Tensor]: ...
 
     @typing.overload
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
-        baselines: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
+        baselines: Union[Tensor, tuple[Tensor, ...]],
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         return_convergence_delta: Literal[False] = False,
         attribute_to_layer_input: bool = False,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
     ) -> LayerAttributionOutput: ...
 
     @log_usage(part_of_slo=True)
     def attribute(  # type: ignore
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
-        baselines: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
+        baselines: Union[Tensor, tuple[Tensor, ...]],
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         return_convergence_delta: bool = False,
         attribute_to_layer_input: bool = False,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
     ) -> Union[
-        Tensor, Tuple[Tensor, ...], Tuple[Union[Tensor, Tuple[Tensor, ...]], Tensor]
+        Tensor, tuple[Tensor, ...], tuple[Union[Tensor, tuple[Tensor, ...]], Tensor]
     ]:
         inputs, baselines = _format_input_baseline(inputs, baselines)
         rand_coefficient = torch.tensor(
@@ -463,7 +463,7 @@ class LayerInputBaselineXGradient(LayerAttribution, GradientAttribution):
             device_ids=self.device_ids,
             attribute_to_layer_input=attribute_to_layer_input,
         )
-        attributions: Tuple[Tensor, ...]
+        attributions: tuple[Tensor, ...]
         if self.multiplies_by_inputs:
             input_baseline_diffs = tuple(
                 input - baseline for input, baseline in zip(attr_inputs, attr_baselines)

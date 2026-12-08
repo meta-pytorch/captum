@@ -8,7 +8,7 @@
 # pyre-strict
 
 from abc import ABC, abstractmethod
-from typing import Any, Dict, Optional, Union
+from typing import Any, Optional, Union
 
 from captum._utils.typing import TensorOrTupleOfTensorsGeneric
 from torch import Tensor
@@ -28,7 +28,7 @@ class Model(ABC):
         self,
         train_data: DataLoader[Any],
         **kwargs: object,
-    ) -> Optional[Dict[str, Union[int, float, Tensor]]]:
+    ) -> Optional[dict[str, Union[int, float, Tensor]]]:
         r"""
         Override this method to actually train your model.
 

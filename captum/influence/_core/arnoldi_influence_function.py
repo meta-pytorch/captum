@@ -5,7 +5,7 @@
 
 # pyre-strict
 import functools
-from typing import Callable, List, Optional, Tuple, Union
+from typing import Callable, Optional, Union
 
 import torch
 from captum._utils.gradient import _extract_parameters_from_layers
@@ -46,12 +46,12 @@ from tqdm import tqdm
 def _parameter_arnoldi(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     hvp: Callable,
-    b: Tuple[Tensor, ...],
+    b: tuple[Tensor, ...],
     n: int,
     tol: float,
     projection_device: torch.device,
     show_progress: bool,
-) -> Tuple[List[Tuple[Tensor, ...]], Tensor]:
+) -> tuple[list[tuple[Tensor, ...]], Tensor]:
     r"""
     Given `hvp`, a function which computes the Hessian-vector product of an arbitrary
     vector `v` with an implicitly-defined Hessian matrix `A`, performs the Arnoldi
@@ -157,12 +157,12 @@ def _parameter_arnoldi(
 
 
 def _parameter_distill(
-    qs: List[Tuple[Tensor, ...]],
+    qs: list[tuple[Tensor, ...]],
     H: Tensor,
     k: Optional[int],
     hessian_reg: float,
     hessian_inverse_tol: float,
-) -> Tuple[Tensor, List[Tuple[Tensor, ...]]]:
+) -> tuple[Tensor, list[tuple[Tensor, ...]]]:
     """
     This takes the output of `_parameter_arnoldi`, and extracts the top-k eigenvalues
     / eigenvectors of the matrix that `_parameter_arnoldi` found the Krylov subspace
@@ -299,7 +299,7 @@ class ArnoldiInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
         checkpoints_load_func: Callable[
             [Module, str], float
         ] = _load_flexible_state_dict,
-        layers: Optional[List[str]] = None,
+        layers: Optional[list[str]] = None,
         loss_fn: Optional[Union[Module, Callable[[Tensor, Tensor], Tensor]]] = None,
         batch_size: Union[int, None] = 1,
         hessian_dataset: Optional[Union[Dataset, DataLoader]] = None,
@@ -497,7 +497,7 @@ class ArnoldiInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
         # same device
         self.model_device: torch.device = next(model.parameters()).device
 
-        self.R: List[Tuple[Tensor, ...]] = (
+        self.R: list[tuple[Tensor, ...]] = (
             self._retrieve_projections_arnoldi_influence_function(
                 self.hessian_dataloader,
                 projection_on_cpu,
@@ -510,7 +510,7 @@ class ArnoldiInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
         dataloader: DataLoader,
         projection_on_cpu: bool,
         show_progress: bool,
-    ) -> List[Tuple[Tensor, ...]]:
+    ) -> list[tuple[Tensor, ...]]:
         """
 
         Returns the `R` described in the documentation for
@@ -664,7 +664,7 @@ class ArnoldiInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
     # pyrefly: ignore [bad-override]
     def compute_intermediate_quantities(
         self,
-        inputs_dataset: Union[Tuple[Tensor, ...], DataLoader],
+        inputs_dataset: Union[tuple[Tensor, ...], DataLoader],
         aggregate: bool = False,
         show_progress: bool = False,
         return_on_cpu: bool = True,
@@ -758,12 +758,12 @@ class ArnoldiInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
         reduction_type: str = self.test_reduction_type if test else self.reduction_type
 
         # define a helper function that returns the embeddings for a batch
-        def get_batch_embeddings(batch: List[Tensor]) -> Tensor:
+        def get_batch_embeddings(batch: list[Tensor]) -> Tensor:
             # get gradient
             features, labels = tuple(batch[0:-1]), batch[-1]
             # `jacobians`` is a tensor of tuples. unlike parameters, however, the first
             # dimension is a batch dimension
-            jacobians: Tuple[Tensor, ...] = (
+            jacobians: tuple[Tensor, ...] = (
                 _compute_jacobian_sample_wise_grads_per_batch(
                     self, features, labels, loss_fn, reduction_type
                 )
@@ -784,7 +784,7 @@ class ArnoldiInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
             # with `params` to get a 1D tensor whose length is the batch size. however,
             # we can do the same computation without actually creating that list of
             # tuple of tensors by using broadcasting.
-            def get_batch_coordinate(params: Tuple[Tensor, ...]) -> Tensor:
+            def get_batch_coordinate(params: tuple[Tensor, ...]) -> Tensor:
                 batch_coordinate = None
                 for _jacobians, param in zip(jacobians, params):
                     example_coordinate = torch.sum(
@@ -821,7 +821,7 @@ class ArnoldiInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
     @log_usage(part_of_slo=True, skip_self_logging=True)
     def influence(  # type: ignore[override]
         self,
-        inputs: Tuple[Tensor, ...],
+        inputs: tuple[Tensor, ...],
         k: Optional[int] = None,
         proponents: bool = True,
         show_progress: bool = False,
@@ -905,7 +905,7 @@ class ArnoldiInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
 
     def _get_k_most_influential(
         self,
-        inputs: Union[Tuple[Tensor, ...], DataLoader],
+        inputs: Union[tuple[Tensor, ...], DataLoader],
         k: int = 5,
         proponents: bool = True,
         show_progress: bool = False,
@@ -978,7 +978,7 @@ class ArnoldiInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
 
     def _influence(
         self,
-        inputs: Union[Tuple[Tensor, ...], DataLoader],
+        inputs: Union[tuple[Tensor, ...], DataLoader],
         show_progress: bool = False,
     ) -> Tensor:
         r"""
@@ -1017,7 +1017,7 @@ class ArnoldiInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
 
     def self_influence(
         self,
-        inputs_dataset: Optional[Union[Tuple[Tensor, ...], DataLoader]] = None,
+        inputs_dataset: Optional[Union[tuple[Tensor, ...], DataLoader]] = None,
         show_progress: bool = False,
     ) -> Tensor:
         """

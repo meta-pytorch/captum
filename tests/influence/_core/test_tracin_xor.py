@@ -8,7 +8,7 @@
 import os
 import tempfile
 from collections import OrderedDict
-from typing import Callable, cast, List, Optional, Tuple
+from typing import Callable, cast, Optional
 
 import torch
 import torch.nn as nn
@@ -32,7 +32,7 @@ class TestTracInXOR(BaseTest):
     # TODO: Move test setup to use setUp and tearDown method overrides.
     def _test_tracin_xor_setup(
         self, tmpdir: str, use_gpu: bool = False
-    ) -> Tuple[BinaryDataset, ...]:
+    ) -> tuple[BinaryDataset, ...]:
         net = BasicLinearNet(in_features=2, hidden_nodes=2, out_features=1)
 
         state = OrderedDict(
@@ -175,8 +175,8 @@ class TestTracInXOR(BaseTest):
 
         return net_adjusted, dataset  # type: ignore
 
-    parametrized_list: List[
-        Tuple[Optional[str], DataInfluenceConstructor, str, bool]
+    parametrized_list: list[
+        tuple[Optional[str], DataInfluenceConstructor, str, bool]
     ] = [
         (
             "none",

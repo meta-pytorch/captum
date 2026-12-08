@@ -7,7 +7,7 @@
 
 # pyre-strict
 import warnings
-from typing import Any, Callable, cast, Dict, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Optional, Union
 
 import torch
 from captum._utils.common import (
@@ -51,7 +51,7 @@ class NeuronConductance(NeuronAttribution, GradientAttribution):
         self,
         forward_func: Callable[..., Tensor],
         layer: Module,
-        device_ids: Union[None, List[int]] = None,
+        device_ids: Union[None, list[int]] = None,
         multiply_by_inputs: bool = True,
     ) -> None:
         r"""
@@ -105,7 +105,7 @@ class NeuronConductance(NeuronAttribution, GradientAttribution):
         inputs: TensorOrTupleOfTensorsGeneric,
         neuron_selector: Union[
             int,
-            Tuple[Union[int, SliceIntType], ...],
+            tuple[Union[int, SliceIntType], ...],
             Callable[..., Tensor],
         ],
         baselines: BaselineType = None,
@@ -115,7 +115,7 @@ class NeuronConductance(NeuronAttribution, GradientAttribution):
         method: str = "riemann_trapezoid",
         internal_batch_size: Union[None, int] = None,
         attribute_to_neuron_input: bool = False,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
     ) -> TensorOrTupleOfTensorsGeneric:
         r"""
         Args:
@@ -345,21 +345,21 @@ class NeuronConductance(NeuronAttribution, GradientAttribution):
 
     def _attribute(
         self,
-        inputs: Tuple[Tensor, ...],
+        inputs: tuple[Tensor, ...],
         neuron_selector: Union[
             int,
-            Tuple[Union[int, SliceIntType], ...],
+            tuple[Union[int, SliceIntType], ...],
             Callable[..., Tensor],
         ],
-        baselines: Tuple[Union[Tensor, int, float], ...],
+        baselines: tuple[Union[Tensor, int, float], ...],
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         n_steps: int = 50,
         method: str = "riemann_trapezoid",
         attribute_to_neuron_input: bool = False,
-        step_sizes_and_alphas: Union[None, Tuple[List[float], List[float]]] = None,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
-    ) -> Tuple[Tensor, ...]:
+        step_sizes_and_alphas: Union[None, tuple[list[float], list[float]]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
+    ) -> tuple[Tensor, ...]:
 
         num_examples = inputs[0].shape[0]
         total_batch = num_examples * n_steps

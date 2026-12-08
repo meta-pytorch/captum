@@ -7,7 +7,7 @@
 
 # pyre-strict
 
-from typing import cast, List, Tuple
+from typing import cast
 
 import torch
 from captum._utils.common import (
@@ -115,7 +115,7 @@ class Test(BaseTest):
         assertTensorAlmostEqual(
             self,
             _select_targets(
-                output_tensor, cast(List[Tuple[int, ...]], [(0, 1), (2, 0)])
+                output_tensor, cast(list[tuple[int, ...]], [(0, 1), (2, 0)])
             ),
             [2, 3],
         )
@@ -123,7 +123,7 @@ class Test(BaseTest):
         # Verify error is raised if list is longer than number of examples.
         with self.assertRaises(AssertionError):
             _select_targets(
-                output_tensor, cast(List[Tuple[int, ...]], [(0, 1), (2, 0), (3, 2)])
+                output_tensor, cast(list[tuple[int, ...]], [(0, 1), (2, 0), (3, 2)])
             )
 
         # Verify error is raised if too many dimensions are provided.

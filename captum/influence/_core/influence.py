@@ -8,7 +8,7 @@
 # pyre-strict
 
 from abc import ABC, abstractmethod
-from typing import Any, Type
+from typing import Any
 
 from torch.nn import Module
 from torch.utils.data import Dataset
@@ -55,7 +55,7 @@ class DataInfluence(ABC):
         pass
 
     @classmethod
-    def get_name(cls: Type["DataInfluence"]) -> str:
+    def get_name(cls: type["DataInfluence"]) -> str:
         r"""
         Create readable class name.  Due to the nature of the names of `TracInCPBase`
         subclasses, simply returns the class name.  For example, for a class called

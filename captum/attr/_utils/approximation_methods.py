@@ -7,7 +7,7 @@
 
 # pyre-strict
 from enum import Enum
-from typing import Callable, cast, List, Tuple
+from typing import Callable, cast
 
 import torch
 
@@ -26,12 +26,12 @@ SUPPORTED_RIEMANN_METHODS = [
     "riemann_trapezoid",
 ]
 
-SUPPORTED_METHODS: List[str] = SUPPORTED_RIEMANN_METHODS + ["gausslegendre"]
+SUPPORTED_METHODS: list[str] = SUPPORTED_RIEMANN_METHODS + ["gausslegendre"]
 
 
 def approximation_parameters(
     method: str,
-) -> Tuple[Callable[[int], List[float]], Callable[[int], List[float]]]:
+) -> tuple[Callable[[int], list[float]], Callable[[int], list[float]]]:
     r"""Retrieves parameters for the input approximation `method`
 
     Args:
@@ -47,7 +47,7 @@ def approximation_parameters(
 
 def riemann_builders(
     method: Riemann = Riemann.trapezoid,
-) -> Tuple[Callable[[int], List[float]], Callable[[int], List[float]]]:
+) -> tuple[Callable[[int], list[float]], Callable[[int], list[float]]]:
     r"""Step sizes are identical and alphas are scaled in [0, 1]
 
     Args:
@@ -68,7 +68,7 @@ def riemann_builders(
 
     """
 
-    def step_sizes(n: int) -> List[float]:
+    def step_sizes(n: int) -> list[float]:
         assert n > 1, "The number of steps has to be larger than one"
         deltas = [1 / n] * n
         if method == Riemann.trapezoid:
@@ -76,7 +76,7 @@ def riemann_builders(
             deltas[-1] /= 2
         return deltas
 
-    def alphas(n: int) -> List[float]:
+    def alphas(n: int) -> list[float]:
         assert n > 1, "The number of steps has to be larger than one"
         if method == Riemann.trapezoid:
             return torch.linspace(0, 1, n).tolist()
@@ -99,7 +99,7 @@ def riemann_builders(
 
 
 def gauss_legendre_builders() -> (
-    Tuple[Callable[[int], List[float]], Callable[[int], List[float]]]
+    tuple[Callable[[int], list[float]], Callable[[int], list[float]]]
 ):
     r"""Numpy's `np.polynomial.legendre` function helps to compute step sizes
     and alpha coefficients using gauss-legendre quadrature rule.
@@ -128,7 +128,7 @@ def gauss_legendre_builders() -> (
     import numpy as np
     from numpy.typing import NDArray
 
-    def step_sizes(n: int) -> List[float]:
+    def step_sizes(n: int) -> list[float]:
         assert n > 0, "The number of steps has to be larger than zero"
         # Scaling from 2 to 1
         # pyre-ignore[22]: Cast needed for internal Pyre
@@ -136,7 +136,7 @@ def gauss_legendre_builders() -> (
             NDArray[np.float64], 0.5 * np.polynomial.legendre.leggauss(n)[1]
         ).tolist()
 
-    def alphas(n: int) -> List[float]:
+    def alphas(n: int) -> list[float]:
         assert n > 0, "The number of steps has to be larger than zero"
         # Scaling from [-1, 1] to [0, 1]
         # pyre-ignore[22]: Cast needed for internal Pyre

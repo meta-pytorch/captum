@@ -9,7 +9,7 @@
 import copy
 import random
 import unittest
-from typing import Any, Callable, Generator, Tuple, TypeVar, Union
+from typing import Any, Callable, Generator, TypeVar, Union
 
 import numpy as np
 import torch
@@ -129,8 +129,8 @@ def assertTupleOfListOfTensorsAlmostEqual(
 
 def assertAttributionComparision(
     test: unittest.TestCase,
-    attributions1: Union[Tensor, Tuple[Tensor, ...]],
-    attributions2: Union[Tensor, Tuple[Tensor, ...]],
+    attributions1: Union[Tensor, tuple[Tensor, ...]],
+    attributions2: Union[Tensor, tuple[Tensor, ...]],
 ) -> None:
     for attribution1, attribution2 in zip(attributions1, attributions2):
         for attr_row1, attr_row2 in zip(attribution1, attribution2):

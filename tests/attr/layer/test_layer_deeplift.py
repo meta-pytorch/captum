@@ -10,7 +10,7 @@
 from __future__ import print_function
 
 import unittest
-from typing import cast, List, Tuple, Union
+from typing import cast, Union
 
 import torch
 from captum.attr._core.layer.layer_deep_lift import LayerDeepLift, LayerDeepLiftShap
@@ -296,9 +296,9 @@ class TestDeepLift(BaseTest):
     def _relu_custom_attr_func_assert(
         self,
         attr_method: Union[LayerDeepLift, LayerDeepLiftShap],
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
-        baselines: Union[Tensor, Tuple[Tensor, ...]],
-        expected: List[List[float]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
+        baselines: Union[Tensor, tuple[Tensor, ...]],
+        expected: list[list[float]],
     ) -> None:
         def custom_attr_func(multipliers, inputs, baselines):
             return tuple(multiplier * 2 for multiplier in multipliers)

@@ -5,7 +5,7 @@
 
 # pyre-unsafe
 import tempfile
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, Optional
 
 import torch
 import torch.nn as nn
@@ -82,7 +82,7 @@ class TestArnoldiInfluence(BaseTest):
         eigenvalues: Tensor,
         k: int,
         arnoldi_dim: int,
-        params_shapes: List[Tuple],
+        params_shapes: list[tuple],
     ) -> None:
         """
         This performs the tests of https://github.com/google-research/jax-influence/blob/74bd321156b5445bb35b9594568e4eaaec1a76a3/jax_influence/arnoldi_test.py#L96 # noqa: E501
@@ -115,7 +115,7 @@ class TestArnoldiInfluence(BaseTest):
         eigenvalues: Tensor,
         k: int,
         arnoldi_dim: int,
-        params_shapes: List[Tuple],
+        params_shapes: list[tuple],
     ) -> None:
         """
         This performs the tests of https://github.com/google-research/jax-influence/blob/74bd321156b5445bb35b9594568e4eaaec1a76a3/jax_influence/arnoldi_test.py#L116 # noqa: E501
@@ -133,7 +133,7 @@ class TestArnoldiInfluence(BaseTest):
         eigenvalues: Tensor,
         k: int,
         arnoldi_dim: int,
-        param_shape: List[Tuple],
+        param_shape: list[tuple],
     ) -> None:
         """
         This is a helper with 2 modes. For both modes, it first generates a matrix
@@ -167,7 +167,7 @@ class TestArnoldiInfluence(BaseTest):
         # unflattens the result
         _unflatten_params = _unflatten_params_factory(param_shape)
 
-        def _param_matmul(params: Tuple[Tensor]):
+        def _param_matmul(params: tuple[Tensor]):
             return _unflatten_params(torch.matmul(A, _flatten_params(params)))
 
         # generate `b` and call `_parameter_arnoldi`

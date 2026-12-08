@@ -9,19 +9,7 @@
 from enum import Enum
 from functools import reduce
 from inspect import signature
-from typing import (
-    Any,
-    Callable,
-    cast,
-    Dict,
-    List,
-    Literal,
-    Optional,
-    overload,
-    Sequence,
-    Tuple,
-    Union,
-)
+from typing import Any, Callable, cast, Literal, Optional, overload, Sequence, Union
 
 import numpy as np
 import torch
@@ -36,7 +24,7 @@ from torch.futures import Future
 from torch.nn import Module
 
 
-def parse_version(v: str) -> Tuple[int, ...]:
+def parse_version(v: str) -> tuple[int, ...]:
     """
     Parse version strings into tuples for comparison.
 
@@ -84,7 +72,7 @@ def safe_div(
 
 
 @overload
-def _is_tuple(inputs: Tuple[Tensor, ...]) -> Literal[True]: ...
+def _is_tuple(inputs: tuple[Tensor, ...]) -> Literal[True]: ...
 
 
 @overload
@@ -93,11 +81,11 @@ def _is_tuple(inputs: Tensor) -> Literal[False]: ...
 
 @overload
 def _is_tuple(
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    inputs: Union[Tensor, tuple[Tensor, ...]],
 ) -> bool: ...
 
 
-def _is_tuple(inputs: Union[Tensor, Tuple[Tensor, ...]]) -> bool:
+def _is_tuple(inputs: Union[Tensor, tuple[Tensor, ...]]) -> bool:
     return isinstance(inputs, tuple)
 
 
@@ -114,8 +102,8 @@ def _validate_target(num_samples: int, target: TargetType) -> None:
 
 
 def _validate_input(
-    inputs: Tuple[Tensor, ...],
-    baselines: Tuple[Union[Tensor, int, float], ...],
+    inputs: tuple[Tensor, ...],
+    baselines: tuple[Union[Tensor, int, float], ...],
     draw_baseline_from_distrib: bool = False,
 ) -> None:
     assert len(inputs) == len(baselines), (
@@ -151,7 +139,7 @@ def _validate_input(
             )
 
 
-def _zeros(inputs: Tuple[Tensor, ...]) -> Tuple[int, ...]:
+def _zeros(inputs: tuple[Tensor, ...]) -> tuple[int, ...]:
     """
     Takes a tuple of tensors as input and returns a tuple that has the same
     length as `inputs` with each element as the integer 0.
@@ -160,8 +148,8 @@ def _zeros(inputs: Tuple[Tensor, ...]) -> Tuple[int, ...]:
 
 
 def _format_baseline(
-    baselines: BaselineType, inputs: Tuple[Tensor, ...]
-) -> Tuple[Union[Tensor, int, float], ...]:
+    baselines: BaselineType, inputs: tuple[Tensor, ...]
+) -> tuple[Union[Tensor, int, float], ...]:
     """
     Converts baselines to tuple format, returning zeros if None,
     or wrapping single values in a tuple.
@@ -198,10 +186,10 @@ def _is_mask_valid(mask: Tensor, inp: Tensor) -> bool:
 
 
 def _format_feature_mask(
-    feature_mask: Union[None, Tensor, Tuple[Tensor, ...]],
-    inputs: Tuple[Tensor, ...],
+    feature_mask: Union[None, Tensor, tuple[Tensor, ...]],
+    inputs: tuple[Tensor, ...],
     start_idx: int = 0,
-) -> Tuple[Tensor, ...]:
+) -> tuple[Tensor, ...]:
     """
     Converts feature mask to tuple format, auto-generating default mask
     from start_idx if None.
@@ -236,13 +224,13 @@ def _format_tensor_into_tuples(inputs: None) -> None: ...
 
 @overload
 def _format_tensor_into_tuples(
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
-) -> Tuple[Tensor, ...]: ...
+    inputs: Union[Tensor, tuple[Tensor, ...]],
+) -> tuple[Tensor, ...]: ...
 
 
 def _format_tensor_into_tuples(
-    inputs: Union[None, Tensor, Tuple[Tensor, ...]],
-) -> Union[None, Tuple[Tensor, ...]]:
+    inputs: Union[None, Tensor, tuple[Tensor, ...]],
+) -> Union[None, tuple[Tensor, ...]]:
     """
     Converts tensor inputs to tuple format, returning None unchanged if None.
     """
@@ -270,8 +258,8 @@ def _format_inputs(inputs: Any, unpack_inputs: bool = True) -> Any:
 
 
 def _format_float_or_tensor_into_tuples(
-    inputs: Union[float, Tensor, Tuple[Union[float, Tensor], ...]],
-) -> Tuple[Union[float, Tensor], ...]:
+    inputs: Union[float, Tensor, tuple[Union[float, Tensor], ...]],
+) -> tuple[Union[float, Tensor], ...]:
     """
     Converts float or tensor inputs to tuple format, wrapping single values in a tuple.
     """
@@ -287,8 +275,8 @@ def _format_float_or_tensor_into_tuples(
 
 @overload
 def _format_additional_forward_args(
-    additional_forward_args: Union[Tensor, Tuple[Any, ...]],
-) -> Tuple[Any, ...]: ...
+    additional_forward_args: Union[Tensor, tuple[Any, ...]],
+) -> tuple[Any, ...]: ...
 
 
 @overload
@@ -300,12 +288,12 @@ def _format_additional_forward_args(
 @overload
 def _format_additional_forward_args(
     additional_forward_args: Optional[object],
-) -> Optional[Tuple[Any, ...]]: ...
+) -> Optional[tuple[Any, ...]]: ...
 
 
 def _format_additional_forward_args(
     additional_forward_args: Optional[object],
-) -> Optional[Tuple[Any, ...]]:
+) -> Optional[tuple[Any, ...]]:
     """
     Converts additional forward args to tuple format, returning None unchanged if None.
     """
@@ -318,11 +306,11 @@ def _format_additional_forward_args(
 
 def _expand_additional_forward_args(
     # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-    additional_forward_args: Union[None, Tuple],
+    additional_forward_args: Union[None, tuple],
     n_steps: int,
     expansion_type: ExpansionTypes = ExpansionTypes.repeat,
     # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-) -> Union[None, Tuple]:
+) -> Union[None, tuple]:
     def _expand_tensor_forward_arg(
         additional_forward_arg: Tensor,
         n_steps: int,
@@ -365,7 +353,7 @@ def _expand_target(
             expanded_target = []
             for i in target:
                 expanded_target.extend([i] * n_steps)
-            return cast(Union[List[Tuple[int, ...]], List[int]], expanded_target)
+            return cast(Union[list[tuple[int, ...]], list[int]], expanded_target)
         else:
             raise NotImplementedError(
                 "Currently only `repeat` and `repeat_interleave`"
@@ -387,8 +375,8 @@ def _expand_target(
 
 
 def _expand_feature_mask(
-    feature_mask: Union[Tensor, Tuple[Tensor, ...]], n_samples: int
-) -> Tuple[Tensor, ...]:
+    feature_mask: Union[Tensor, tuple[Tensor, ...]], n_samples: int
+) -> tuple[Tensor, ...]:
     is_feature_mask_tuple = _is_tuple(feature_mask)
     feature_mask = _format_tensor_into_tuples(feature_mask)
     feature_mask_new = tuple(
@@ -403,7 +391,7 @@ def _expand_feature_mask(
 
 
 def _expand_and_update_baselines(
-    inputs: Tuple[Tensor, ...],
+    inputs: tuple[Tensor, ...],
     n_samples: int,
     # pyre-fixme[24]: Generic type `dict` expects 2 type parameters, use
     #  `typing.Dict[<key type>, <value type>]` to avoid runtime subscripting errors.
@@ -499,26 +487,26 @@ def _expand_and_update_feature_mask(n_samples: int, kwargs: dict) -> None:
 @overload
 def _format_output(
     is_inputs_tuple: Literal[True],
-    output: Tuple[Tensor, ...],
-) -> Tuple[Tensor, ...]: ...
+    output: tuple[Tensor, ...],
+) -> tuple[Tensor, ...]: ...
 
 
 @overload
 def _format_output(
     is_inputs_tuple: Literal[False],
-    output: Tuple[Tensor, ...],
+    output: tuple[Tensor, ...],
 ) -> Tensor: ...
 
 
 @overload
 def _format_output(
-    is_inputs_tuple: bool, output: Tuple[Tensor, ...]
-) -> Union[Tensor, Tuple[Tensor, ...]]: ...
+    is_inputs_tuple: bool, output: tuple[Tensor, ...]
+) -> Union[Tensor, tuple[Tensor, ...]]: ...
 
 
 def _format_output(
-    is_inputs_tuple: bool, output: Tuple[Tensor, ...]
-) -> Union[Tensor, Tuple[Tensor, ...]]:
+    is_inputs_tuple: bool, output: tuple[Tensor, ...]
+) -> Union[Tensor, tuple[Tensor, ...]]:
     """
     In case input is a tensor and the output is returned in form of a
     tuple we take the first element of the output's tuple to match the
@@ -537,26 +525,26 @@ def _format_output(
 @overload
 def _format_outputs(
     is_multiple_inputs: Literal[False],
-    outputs: List[Tuple[Tensor, ...]],
-) -> Union[Tensor, Tuple[Tensor, ...]]: ...
+    outputs: list[tuple[Tensor, ...]],
+) -> Union[Tensor, tuple[Tensor, ...]]: ...
 
 
 @overload
 def _format_outputs(
     is_multiple_inputs: Literal[True],
-    outputs: List[Tuple[Tensor, ...]],
-) -> List[Union[Tensor, Tuple[Tensor, ...]]]: ...
+    outputs: list[tuple[Tensor, ...]],
+) -> list[Union[Tensor, tuple[Tensor, ...]]]: ...
 
 
 @overload
 def _format_outputs(
-    is_multiple_inputs: bool, outputs: List[Tuple[Tensor, ...]]
-) -> Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]]: ...
+    is_multiple_inputs: bool, outputs: list[tuple[Tensor, ...]]
+) -> Union[Tensor, tuple[Tensor, ...], list[Union[Tensor, tuple[Tensor, ...]]]]: ...
 
 
 def _format_outputs(
-    is_multiple_inputs: bool, outputs: List[Tuple[Tensor, ...]]
-) -> Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]]:
+    is_multiple_inputs: bool, outputs: list[tuple[Tensor, ...]]
+) -> Union[Tensor, tuple[Tensor, ...], list[Union[Tensor, tuple[Tensor, ...]]]]:
     """
     Formats list of output tuples: returns list if is_multiple_inputs is True,
     otherwise single formatted output.
@@ -684,7 +672,7 @@ def _select_targets(output: Tensor, target: TargetType) -> Tensor:
                 [
                     # pyre-fixme[24]: Generic type `tuple` expects at least 1 type
                     #  parameter.
-                    output[(i,) + cast(Tuple, targ_elem)]
+                    output[(i,) + cast(tuple, targ_elem)]
                     for i, targ_elem in enumerate(target)
                 ]
             )
@@ -697,7 +685,7 @@ def _select_targets(output: Tensor, target: TargetType) -> Tensor:
 
 
 # pyre-fixme[24]: Generic type `slice` expects 3 type parameters.
-def _contains_slice(target: Union[int, Tuple[Union[int, slice], ...]]) -> bool:
+def _contains_slice(target: Union[int, tuple[Union[int, slice], ...]]) -> bool:
     if isinstance(target, tuple):
         for index in target:
             if isinstance(index, slice):
@@ -709,7 +697,7 @@ def _contains_slice(target: Union[int, Tuple[Union[int, slice], ...]]) -> bool:
 def _verify_select_column(
     output: Tensor,
     # pyre-fixme[24]: Generic type `slice` expects 3 type parameters.
-    target: Union[int, Tuple[Union[int, slice], ...]],
+    target: Union[int, tuple[Union[int, slice], ...]],
 ) -> Tensor:
     target = (target,) if isinstance(target, int) else target
     assert (
@@ -719,9 +707,9 @@ def _verify_select_column(
 
 
 def _verify_select_neuron(
-    layer_output: Tuple[Tensor, ...],
+    layer_output: tuple[Tensor, ...],
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
-    selector: Union[int, Tuple[Union[int, slice], ...], Callable],
+    selector: Union[int, tuple[Union[int, slice], ...], Callable],
 ) -> Tensor:
     if callable(selector):
         # pyre-fixme[7]: Expected `Tensor` but got `object`.
@@ -740,8 +728,8 @@ def _verify_select_neuron(
 
 def _extract_device(
     module: Module,
-    hook_inputs: Union[None, Tensor, Tuple[Tensor, ...]],
-    hook_outputs: Union[None, Tensor, Tuple[Tensor, ...]],
+    hook_inputs: Union[None, Tensor, tuple[Tensor, ...]],
+    hook_outputs: Union[None, Tensor, tuple[Tensor, ...]],
 ) -> device:
     params = list(module.parameters())
     if (
@@ -770,7 +758,7 @@ def _reduce_list(
     val_list: Sequence[TupleOrTensorOrBoolGeneric],
     # pyre-fixme[24]: Generic type `list` expects 1 type parameter, use
     #  `typing.List[<element type>]` to avoid runtime subscripting errors.
-    red_func: Callable[[List], Any] = torch.cat,
+    red_func: Callable[[list], Any] = torch.cat,
 ) -> TupleOrTensorOrBoolGeneric:
     """
     Applies reduction function to given list. If each element in the list is
@@ -786,7 +774,7 @@ def _reduce_list(
     if isinstance(val_list[0], torch.Tensor):
         first_device = cast(Tensor, val_list[0]).device
         return red_func(
-            [elem.to(first_device) for elem in cast(List[Tensor], val_list)]
+            [elem.to(first_device) for elem in cast(list[Tensor], val_list)]
         )
     elif isinstance(val_list[0], bool):
         # pyre-fixme[7]: Expected `TupleOrTensorOrBoolGeneric` but got `bool`.
@@ -810,8 +798,8 @@ def _reduce_list(
 
 
 def _sort_key_list(
-    keys: List[device], device_ids: Union[None, List[int]] = None
-) -> List[device]:
+    keys: list[device], device_ids: Union[None, list[int]] = None
+) -> list[device]:
     """
     Sorts list of torch devices (keys) by given index list, device_ids. If keys
     contains only one device, then the list is returned unchanged. If keys
@@ -821,7 +809,7 @@ def _sort_key_list(
     """
     if len(keys) == 1:
         return keys
-    id_dict: Dict[int, device] = {}
+    id_dict: dict[int, device] = {}
     assert device_ids is not None, "Device IDs must be provided with multiple devices."
     for key in keys:
         if key.index in id_dict:
@@ -865,12 +853,12 @@ def _register_backward_hook(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     hook: Callable,
     attr_obj: Union[object, None],
-) -> List[torch.utils.hooks.RemovableHandle]:
-    grad_out: Dict[device, Tensor] = {}
+) -> list[torch.utils.hooks.RemovableHandle]:
+    grad_out: dict[device, Tensor] = {}
 
     def backward_pre_hook(
         module: Module,
-        grad_output: Union[Tensor, Tuple[Tensor, ...]],
+        grad_output: Union[Tensor, tuple[Tensor, ...]],
     ) -> None:
         if isinstance(grad_output, tuple):
             assert (
@@ -882,8 +870,8 @@ def _register_backward_hook(
 
     def forward_hook(
         module: Module,
-        inp: Union[Tensor, Tuple[Tensor, ...]],
-        out: Union[Tensor, Tuple[Tensor, ...]],
+        inp: Union[Tensor, tuple[Tensor, ...]],
+        out: Union[Tensor, tuple[Tensor, ...]],
     ) -> None:
 
         def output_tensor_hook(output_grad: Tensor) -> None:
@@ -897,10 +885,10 @@ def _register_backward_hook(
         else:
             out.register_hook(output_tensor_hook)
 
-    def pre_hook(module: Module, inp: Union[Tensor, Tuple[Tensor, ...]]) -> Tensor:
+    def pre_hook(module: Module, inp: Union[Tensor, tuple[Tensor, ...]]) -> Tensor:
         def input_tensor_hook(
             input_grad: Tensor,
-        ) -> Union[None, Tensor, Tuple[Tensor, ...]]:
+        ) -> Union[None, Tensor, tuple[Tensor, ...]]:
             if len(grad_out) == 0:
                 return None
             hook_out = hook(module, input_grad, grad_out[input_grad.device])
@@ -928,7 +916,7 @@ def _register_backward_hook(
     return hooks
 
 
-def _get_max_feature_index(feature_mask: Tuple[Tensor, ...]) -> int:
+def _get_max_feature_index(feature_mask: tuple[Tensor, ...]) -> int:
     """
     Returns the max feature mask index
     The feature mask should be formatted to tuple of tensors at first.
@@ -941,13 +929,13 @@ def _get_max_feature_index(feature_mask: Tuple[Tensor, ...]) -> int:
 
 
 def _get_feature_idx_to_tensor_idx(
-    formatted_feature_mask: Tuple[Tensor, ...],
-) -> Dict[int, List[int]]:
+    formatted_feature_mask: tuple[Tensor, ...],
+) -> dict[int, list[int]]:
     """
     For a given tuple of tensors, return dict of tensor values to list of tensor
     indices they appear in.
     """
-    feature_idx_to_tensor_idx: Dict[int, List[int]] = {}
+    feature_idx_to_tensor_idx: dict[int, list[int]] = {}
     for i, mask in enumerate(formatted_feature_mask):
         for feature_idx in torch.unique(mask):
             if feature_idx.item() not in feature_idx_to_tensor_idx:
@@ -958,12 +946,12 @@ def _get_feature_idx_to_tensor_idx(
 
 def _maybe_expand_parameters(
     perturbations_per_eval: int,
-    formatted_inputs: Tuple[Tensor, ...],
+    formatted_inputs: tuple[Tensor, ...],
     # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-    formatted_additional_forward_args: Union[None, Tuple],
+    formatted_additional_forward_args: Union[None, tuple],
     target: TargetType,
     # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-) -> Tuple[Tuple[Tensor, ...], Union[None, Tuple], TargetType]:
+) -> tuple[tuple[Tensor, ...], Union[None, tuple], TargetType]:
     """
     When passing in multiple perturbed inputs in one forward pass, we also
     need to expand additional forward args and target.

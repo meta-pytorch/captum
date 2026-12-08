@@ -7,7 +7,7 @@
 
 # pyre-strict
 from collections import defaultdict
-from typing import Any, cast, Dict, Generic, List, Union
+from typing import Any, cast, Generic, Union
 
 from captum._utils.common import _format_tensor_into_tuples
 from captum._utils.typing import TargetType, TensorOrTupleOfTensorsGeneric
@@ -29,9 +29,9 @@ class ClassSummarizer(Summarizer, Generic[KeyType]):
     """
 
     @log_usage(part_of_slo=False)
-    def __init__(self, stats: List[Stat]) -> None:
+    def __init__(self, stats: list[Stat]) -> None:
         Summarizer.__init__.__wrapped__(self, stats)
-        self.summaries: Dict[KeyType, Summarizer] = defaultdict(
+        self.summaries: dict[KeyType, Summarizer] = defaultdict(
             lambda: Summarizer(stats=stats)
         )
 
@@ -66,7 +66,7 @@ class ClassSummarizer(Summarizer, Generic[KeyType]):
 
         num_labels = 1
 
-        labels_typed: Union[List[Any], Tensor]
+        labels_typed: Union[list[Any], Tensor]
         if isinstance(labels, list) or isinstance(labels, Tensor):
             labels_typed = labels
             num_labels = len(labels)  # = labels.size(0) if tensor

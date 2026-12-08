@@ -8,7 +8,7 @@
 # pyre-strict
 
 from enum import Enum
-from typing import Any, Callable, cast, Dict, Optional, Tuple, Type
+from typing import Any, Callable, cast, Optional
 
 import torch
 from captum.attr._core.noise_tunnel import NoiseTunnel
@@ -69,9 +69,9 @@ class HookRemovalMeta(type):
     """
 
     def __new__(
-        cls, name: str, bases: Tuple[Type[Any], ...], attrs: Dict[str, Any]
+        cls, name: str, bases: tuple[type[Any], ...], attrs: dict[str, Any]
     ) -> "HookRemovalMeta":
-        created_tests: Dict[Tuple[Type[Attribution], HookRemovalMode], bool] = {}
+        created_tests: dict[tuple[type[Attribution], HookRemovalMode], bool] = {}
         for test_config in config:
             (
                 algorithms,
@@ -122,10 +122,10 @@ class HookRemovalMeta(type):
     @deep_copy_args
     def make_single_hook_removal_test(
         cls,
-        algorithm: Type[Attribution],
+        algorithm: type[Attribution],
         model: Module,
         layer: Optional[str],
-        args: Dict[str, Any],
+        args: dict[str, Any],
         noise_tunnel: bool,
         mode: HookRemovalMode,
     ) -> Callable[..., None]:
@@ -145,7 +145,7 @@ class HookRemovalMeta(type):
                     else:
                         _set_deep_layer_value(model, layer, ErrorModule())
                 target_layer = get_target_layer(model, layer)
-                internal_algorithm = cast(Type[InternalAttribution[Module]], algorithm)
+                internal_algorithm = cast(type[InternalAttribution[Module]], algorithm)
                 attr_method = internal_algorithm(model, target_layer)
             else:
                 attr_method = algorithm(model)

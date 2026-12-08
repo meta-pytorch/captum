@@ -8,7 +8,7 @@
 import logging
 import os
 from abc import ABC, abstractmethod
-from typing import Any, List, Optional
+from typing import Any, Optional
 
 from captum._utils.typing import TokenizerLike
 
@@ -39,7 +39,7 @@ class RemoteLLMProvider(ABC):
         input_prompt: str,
         target_str: str,
         tokenizer: Optional[TokenizerLike] = None,
-    ) -> List[float]:
+    ) -> list[float]:
         """
         Get the log probabilities for all tokens in the target string.
 
@@ -167,7 +167,7 @@ class VLLMProvider(RemoteLLMProvider):
         input_prompt: str,
         target_str: str,
         tokenizer: Optional[TokenizerLike] = None,
-    ) -> List[float]:
+    ) -> list[float]:
         """
         Get the log probabilities for all tokens in the target string.
 

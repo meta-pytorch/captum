@@ -6,18 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import (
-    Any,
-    Callable,
-    cast,
-    Dict,
-    Generic,
-    List,
-    Optional,
-    overload,
-    Tuple,
-    Union,
-)
+from typing import Any, Callable, cast, Generic, Optional, overload, Union
 
 from captum._utils.common import (
     _format_additional_forward_args,
@@ -74,7 +63,7 @@ class LayerGradientXActivation(
         self,
         forward_func: Callable[..., Tensor],
         layer: Any,
-        device_ids: Union[None, List[int]] = None,
+        device_ids: Union[None, list[int]] = None,
         multiply_by_inputs: bool = True,
         memory_efficient: bool = False,
     ) -> None:
@@ -158,11 +147,11 @@ class LayerGradientXActivation(
     @log_usage(part_of_slo=True)
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         attribute_to_layer_input: bool = False,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
     ) -> LayerAttributionOutput:
         r"""
         Args:
@@ -271,8 +260,8 @@ class LayerGradientXActivation(
             return _format_output(
                 len(layer_evals) > 1,
                 self.multiply_gradient_acts(
-                    cast(Tuple[Tensor, ...], layer_gradients),
-                    cast(Tuple[Tensor, ...], layer_evals),
+                    cast(tuple[Tensor, ...], layer_gradients),
+                    cast(tuple[Tensor, ...], layer_evals),
                 ),
             )
         else:
@@ -289,8 +278,8 @@ class LayerGradientXActivation(
             return results
 
     def multiply_gradient_acts(
-        self, gradients: Tuple[Tensor, ...], evals: Tuple[Tensor, ...]
-    ) -> Tuple[Tensor, ...]:
+        self, gradients: tuple[Tensor, ...], evals: tuple[Tensor, ...]
+    ) -> tuple[Tensor, ...]:
         return tuple(
             (
                 single_gradient * single_eval

@@ -7,7 +7,7 @@
 
 # pyre-strict
 import math
-from typing import Callable, cast, Dict, List, Optional, Tuple, Union
+from typing import Callable, cast, Optional, Union
 from unittest.mock import Mock, patch
 
 import torch
@@ -167,16 +167,16 @@ class Test(BaseTest):
 
     def test_dl_attr_with_reduce_and_to_metric(self) -> None:
         forward = sum_forward
-        func_call_counts: Dict[str, int] = {
+        func_call_counts: dict[str, int] = {
             "reduce": 0,
             "to_metric": 0,
         }
 
         def reduce(
-            accum: Optional[Dict[str, Union[int, Tensor]]],
+            accum: Optional[dict[str, Union[int, Tensor]]],
             cur_output: Tensor,
-            cur_inputs: Tuple[Tensor, ...],
-        ) -> Dict[str, Union[int, Tensor]]:
+            cur_inputs: tuple[Tensor, ...],
+        ) -> dict[str, Union[int, Tensor]]:
             func_call_counts["reduce"] += 1
 
             if accum is None:
@@ -187,7 +187,7 @@ class Test(BaseTest):
 
             return accum
 
-        def to_metric(accum: Dict[str, Union[int, Tensor]]) -> Tensor:
+        def to_metric(accum: dict[str, Union[int, Tensor]]) -> Tensor:
             func_call_counts["to_metric"] += 1
 
             self.assertEqual(isinstance(accum, dict), True)
@@ -237,13 +237,13 @@ class Test(BaseTest):
             ([0, 2, 2],),
         ]
     )
-    def test_dl_attr_with_input_roles(self, input_roles: List[int]) -> None:
+    def test_dl_attr_with_input_roles(self, input_roles: list[int]) -> None:
         n_inputs: int = len(input_roles)
         n_forward_inputs: int = sum(1 for r in input_roles if r != InputRole.no_forward)
         n_attr_inputs: int = sum(1 for r in input_roles if r == InputRole.need_attr)
 
         def reduce(
-            accum: Optional[Tensor], cur_output: Tensor, cur_inputs: Tuple[Tensor, ...]
+            accum: Optional[Tensor], cur_output: Tensor, cur_inputs: tuple[Tensor, ...]
         ) -> Tensor:
             # all inputs from dataloader should be given to reduce
             self.assertEqual(len(cur_inputs), n_inputs)

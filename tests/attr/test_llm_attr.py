@@ -10,18 +10,7 @@
 import copy
 from collections import UserDict
 from dataclasses import dataclass
-from typing import (
-    Any,
-    cast,
-    Dict,
-    List,
-    Literal,
-    Optional,
-    overload,
-    Tuple,
-    Type,
-    Union,
-)
+from typing import Any, cast, Literal, Optional, overload, Union
 from unittest.mock import MagicMock, patch
 
 import torch
@@ -55,12 +44,12 @@ class DummyTokenizer:
     eos_token_id: int = sos
     unk: int = 1
     sos_str: str = "<sos>"
-    special_tokens: Dict[int, str] = {sos: sos_str, unk: "<unk>"}
+    special_tokens: dict[int, str] = {sos: sos_str, unk: "<unk>"}
 
     @overload
     def encode(
         self, text: str, add_special_tokens: bool = ..., return_tensors: None = ...
-    ) -> List[int]: ...
+    ) -> list[int]: ...
 
     @overload
     def encode(
@@ -75,10 +64,10 @@ class DummyTokenizer:
         text: str,
         add_special_tokens: bool = True,
         return_tensors: Optional[str] = None,
-    ) -> Union[List[int], Tensor]:
+    ) -> Union[list[int], Tensor]:
         tokens = text.split(" ")
 
-        tokens_ids: Union[List[int], Tensor] = [
+        tokens_ids: Union[list[int], Tensor] = [
             ord(s[0]) if len(s) == 1 else (self.sos if s == self.sos_str else self.unk)
             for s in tokens
         ]
@@ -92,13 +81,13 @@ class DummyTokenizer:
         return tokens_ids
 
     @overload
-    def convert_ids_to_tokens(self, token_ids: List[int]) -> List[str]: ...
+    def convert_ids_to_tokens(self, token_ids: list[int]) -> list[str]: ...
     @overload
     def convert_ids_to_tokens(self, token_ids: int) -> str: ...
 
     def convert_ids_to_tokens(
-        self, token_ids: Union[List[int], int]
-    ) -> Union[List[str], str]:
+        self, token_ids: Union[list[int], int]
+    ) -> Union[list[str], str]:
         if isinstance(token_ids, int):
             return (
                 self.special_tokens[token_ids]
@@ -113,11 +102,11 @@ class DummyTokenizer:
     @overload
     def convert_tokens_to_ids(self, tokens: str) -> int: ...
     @overload
-    def convert_tokens_to_ids(self, tokens: List[str]) -> List[int]: ...
+    def convert_tokens_to_ids(self, tokens: list[str]) -> list[int]: ...
 
     def convert_tokens_to_ids(
-        self, tokens: Union[List[str], str]
-    ) -> Union[List[int], int]:
+        self, tokens: Union[list[str], str]
+    ) -> Union[list[int], int]:
         raise NotImplementedError
 
     def decode(self, token_ids: Tensor) -> str:
@@ -126,7 +115,7 @@ class DummyTokenizer:
 
     def __call__(
         self,
-        text: Optional[Union[str, List[str], List[List[str]]]] = None,
+        text: Optional[Union[str, list[str], list[list[str]]]] = None,
         add_special_tokens: bool = True,
         return_offsets_mapping: bool = False,
     ) -> BatchEncodingType:
@@ -215,8 +204,8 @@ class DummyLLM(nn.Module):
         )
 
     def _update_model_kwargs_for_generation(
-        self, outputs: Result, model_kwargs: Dict[str, Any]
-    ) -> Dict[str, Any]:
+        self, outputs: Result, model_kwargs: dict[str, Any]
+    ) -> dict[str, Any]:
         new_kwargs = copy.deepcopy(model_kwargs)
         if hasattr(outputs, "past_key_values"):
             new_kwargs["past_key_values"] = outputs.past_key_values
@@ -224,7 +213,7 @@ class DummyLLM(nn.Module):
 
     def prepare_inputs_for_generation(
         self, input_ids: Tensor, **model_kwargs: Any
-    ) -> Dict[str, Tensor]:
+    ) -> dict[str, Tensor]:
         # mock the api as hf
         # https://github.com/huggingface/transformers/blob/main/src/transformers/generation/utils.py#L592
 
@@ -318,7 +307,7 @@ class TestLLMAttr(BaseTest):
     )
     def test_llm_attr(
         self,
-        AttrClass: Type[PerturbationAttribution],
+        AttrClass: type[PerturbationAttribution],
         delta: float,
         n_samples: Optional[int],
         true_seq_attr: Tensor,
@@ -327,7 +316,7 @@ class TestLLMAttr(BaseTest):
         # Set random seed for reproducibility across forward_in_tokens modes
         torch.manual_seed(42)
 
-        attr_kws: Dict[str, Any] = {}
+        attr_kws: dict[str, Any] = {}
         if n_samples is not None:
             attr_kws["n_samples"] = n_samples
 
@@ -392,7 +381,7 @@ class TestLLMAttr(BaseTest):
 
     def test_llm_attr_generation_uses_attention_mask(self) -> None:
         class RecordingLLM(DummyLLM):
-            generate_kwargs: Dict[str, Any]
+            generate_kwargs: dict[str, Any]
 
             def generate(
                 self,
@@ -469,7 +458,7 @@ class TestLLMAttr(BaseTest):
     )
     def test_llm_attr_without_token(
         self,
-        AttrClass: Type[PerturbationAttribution],
+        AttrClass: type[PerturbationAttribution],
         delta: float,
         n_samples: int,
         true_seq_attr: Tensor,
@@ -481,7 +470,7 @@ class TestLLMAttr(BaseTest):
         init_kws = {}
         if interpretable_model is not None:
             init_kws["interpretable_model"] = interpretable_model
-        attr_kws: Dict[str, int] = {}
+        attr_kws: dict[str, int] = {}
         if n_samples is not None:
             attr_kws["n_samples"] = n_samples
 
@@ -589,7 +578,7 @@ class TestLLMGradAttr(BaseTest):
         ]
     )
     def test_llm_attr(
-        self, AttrClass: Type[GradientAttribution], baselines: Optional[Tuple[Tensor]]
+        self, AttrClass: type[GradientAttribution], baselines: Optional[tuple[Tensor]]
     ) -> None:
         llm = DummyLLM()
         llm.to(self.device)
@@ -597,7 +586,7 @@ class TestLLMGradAttr(BaseTest):
         attr = AttrClass(llm, llm.emb)  # type: ignore[call-arg]
         llm_attr = LLMGradientAttribution(attr, tokenizer)
 
-        attr_kws: Dict[str, Any] = {}
+        attr_kws: dict[str, Any] = {}
         if baselines is not None:
             attr_kws["baselines"] = tuple(
                 baseline.to(self.device) for baseline in baselines
@@ -627,7 +616,7 @@ class TestLLMGradAttr(BaseTest):
         ]
     )
     def test_llm_attr_without_target(
-        self, AttrClass: Type[GradientAttribution], baselines: Optional[Tuple[Tensor]]
+        self, AttrClass: type[GradientAttribution], baselines: Optional[tuple[Tensor]]
     ) -> None:
         llm = DummyLLM()
         llm.to(self.device)
@@ -635,7 +624,7 @@ class TestLLMGradAttr(BaseTest):
         attr = AttrClass(llm, llm.emb)  # type: ignore[call-arg]
         llm_attr = LLMGradientAttribution(attr, tokenizer)
 
-        attr_kws: Dict[str, Any] = {}
+        attr_kws: dict[str, Any] = {}
         if baselines is not None:
             attr_kws["baselines"] = tuple(
                 baseline.to(self.device) for baseline in baselines
@@ -664,7 +653,7 @@ class TestLLMGradAttr(BaseTest):
         ]
     )
     def test_llm_attr_with_skip_tokens_in_input(
-        self, AttrClass: Type[GradientAttribution], baselines: Optional[Tuple[Tensor]]
+        self, AttrClass: type[GradientAttribution], baselines: Optional[tuple[Tensor]]
     ) -> None:
         llm = DummyLLM()
         llm.to(self.device)
@@ -672,7 +661,7 @@ class TestLLMGradAttr(BaseTest):
         attr = AttrClass(llm, llm.emb)  # type: ignore[call-arg]
         llm_attr = LLMGradientAttribution(attr, tokenizer)
 
-        attr_kws: Dict[str, Any] = {}
+        attr_kws: dict[str, Any] = {}
         if baselines is not None:
             attr_kws["baselines"] = tuple(
                 baseline.to(self.device) for baseline in baselines
@@ -701,7 +690,7 @@ class TestLLMGradAttr(BaseTest):
         attr = LayerIntegratedGradients(llm, llm.emb)  # type: ignore[call-arg]
         llm_attr = LLMGradientAttribution(attr, tokenizer)
 
-        attr_kws: Dict[str, Any] = {}
+        attr_kws: dict[str, Any] = {}
         inp = TextTokenInput("a b c", tokenizer)
         res = llm_attr.attribute(inp, "m n o p q", **attr_kws)
 
@@ -721,7 +710,7 @@ class TestLLMGradAttr(BaseTest):
         attr = LayerIntegratedGradients(llm, llm.emb)  # type: ignore[call-arg]
         llm_attr = LLMGradientAttribution(attr, tokenizer)
 
-        attr_kws: Dict[str, Any] = {}
+        attr_kws: dict[str, Any] = {}
         inp = TextTokenInput("a b c", tokenizer)
         res = llm_attr.attribute(
             inp,
@@ -916,7 +905,7 @@ class TestVLLMProvider(BaseTest):
         num_target_tokens = len(target_token_ids)
 
         # Create mock vLLM response with prompt_logprobs
-        prompt_logprobs: List[Dict[str, Dict[str, Any]]] = []
+        prompt_logprobs: list[dict[str, dict[str, Any]]] = []
         for i in range(num_input_tokens):
             token_probs = {
                 str(input_token_ids[i]): {
@@ -1009,7 +998,7 @@ class TestVLLMProvider(BaseTest):
     def test_get_logprobs_empty_probs(self) -> None:
         """Test get_logprobs with empty probability data."""
         # Create mock response with empty probs
-        prompt_logprobs: List[Dict[str, Dict[str, Any]]] = [
+        prompt_logprobs: list[dict[str, dict[str, Any]]] = [
             {}
         ]  # Empty dict for token probabilities
         mock_choices = MagicMock()
@@ -1030,7 +1019,7 @@ class TestVLLMProvider(BaseTest):
     def test_get_logprobs_keyerror(self) -> None:
         """Test get_logprobs with missing 'logprob' key in response."""
         # Create mock response with invalid token prob structure
-        prompt_logprobs: List[Dict[str, Dict[str, Any]]] = [
+        prompt_logprobs: list[dict[str, dict[str, Any]]] = [
             {"1": {"wrong_logprob_key": 0.1, "rank": 1, "decoded_token": "a"}},
             {"2": {"wrong_logprob_key": 0.2, "rank": 1, "decoded_token": "b"}},
         ]
@@ -1107,7 +1096,7 @@ class DummyRemoteLLMProvider(RemoteLLMProvider):
         input_prompt: str,
         target_str: str,
         tokenizer: Optional[TokenizerLike] = None,
-    ) -> List[float]:
+    ) -> list[float]:
         assert tokenizer is not None, "Tokenizer is required"
         prompt = input_prompt + target_str
         tokens = tokenizer.encode(prompt, add_special_tokens=False)
@@ -1199,13 +1188,13 @@ class TestRemoteLLMAttr(BaseTest):
     )
     def test_remote_llm_attr(
         self,
-        AttrClass: Type[PerturbationAttribution],
+        AttrClass: type[PerturbationAttribution],
         delta: float,
         n_samples: Optional[int],
         true_seq_attr: Tensor,
         true_tok_attr: Tensor,
     ) -> None:
-        attr_kws: Dict[str, Any] = {}
+        attr_kws: dict[str, Any] = {}
         if n_samples is not None:
             attr_kws["n_samples"] = n_samples
 
@@ -1326,7 +1315,7 @@ class TestRemoteLLMAttr(BaseTest):
     )
     def test_remote_llm_attr_without_token(
         self,
-        AttrClass: Type[PerturbationAttribution],
+        AttrClass: type[PerturbationAttribution],
         delta: float,
         n_samples: int,
         true_seq_attr: Tensor,
@@ -1335,7 +1324,7 @@ class TestRemoteLLMAttr(BaseTest):
         init_kws = {}
         if interpretable_model is not None:
             init_kws["interpretable_model"] = interpretable_model
-        attr_kws: Dict[str, int] = {}
+        attr_kws: dict[str, int] = {}
         if n_samples is not None:
             attr_kws["n_samples"] = n_samples
 

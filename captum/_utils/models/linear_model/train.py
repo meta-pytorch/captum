@@ -8,7 +8,7 @@ import time
 import warnings
 from functools import reduce
 from types import ModuleType
-from typing import Any, Callable, cast, Dict, List, Optional, Tuple, Type
+from typing import Any, Callable, cast, Optional
 
 import torch
 import torch.nn as nn
@@ -53,7 +53,7 @@ class ConvergenceTracker:
 
 class LossWindow:
     def __init__(self, window_size: int) -> None:
-        self.loss_window: List[torch.Tensor] = []
+        self.loss_window: list[torch.Tensor] = []
         self.window_size = window_size
 
     def append(self, loss: torch.Tensor) -> None:
@@ -82,9 +82,9 @@ def _init_linear_model(model: LinearModel, init_scheme: Optional[str] = None) ->
 
 
 def _get_point(
-    datapoint: Tuple[torch.Tensor, ...],
+    datapoint: tuple[torch.Tensor, ...],
     device: Optional[str] = None,
-) -> Tuple[torch.Tensor, torch.Tensor, Optional[torch.Tensor]]:
+) -> tuple[torch.Tensor, torch.Tensor, Optional[torch.Tensor]]:
     if len(datapoint) == 2:
         x, y = datapoint
         w = None
@@ -103,7 +103,7 @@ def _get_point(
 def sgd_train_linear_model(
     model: LinearModel,
     dataloader: DataLoader,
-    construct_kwargs: Dict[str, Any],
+    construct_kwargs: dict[str, Any],
     max_epoch: int = 100,
     reduce_lr: bool = True,
     initial_lr: float = 0.01,
@@ -118,7 +118,7 @@ def sgd_train_linear_model(
     device: Optional[str] = None,
     init_scheme: str = "zeros",
     debug: bool = False,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     r"""
     Trains a linear model with SGD. This will continue to iterate your
     dataloader until we converged to a solution or alternatively until we have
@@ -319,11 +319,11 @@ def _import_numpy() -> ModuleType:
 def sklearn_train_linear_model(
     model: LinearModel,
     dataloader: DataLoader,
-    construct_kwargs: Dict[str, Any],
+    construct_kwargs: dict[str, Any],
     sklearn_trainer: str = "Lasso",
     norm_input: bool = False,
     **fit_kwargs: Any,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     r"""
     Alternative method to train with sklearn. This does introduce some slight
     overhead as we convert the tensors to numpy and then convert the resulting
@@ -387,7 +387,7 @@ def sklearn_train_linear_model(
     t1 = time.time()
     # Start with the sklearn module and navigate through the attribute path
     sklearn_cls = cast(
-        Type[Any],
+        type[Any],
         reduce(
             lambda obj, attr: getattr(obj, attr),
             sklearn_trainer.split("."),

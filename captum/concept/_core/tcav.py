@@ -7,7 +7,7 @@
 
 
 from collections import defaultdict
-from typing import Any, cast, Dict, List, Optional, Set, Tuple, Union
+from typing import Any, cast, Optional, Union
 
 import numpy as np
 import torch
@@ -33,7 +33,7 @@ class LabelledDataset(Dataset):
     It is used to train a classifier in train_tcav
     """
 
-    def __init__(self, datasets: List[AV.AVDataset], labels: List[int]) -> None:
+    def __init__(self, datasets: list[AV.AVDataset], labels: list[int]) -> None:
         """
         Creates the LabelledDataset given a list of K Datasets, and a length K
         list of integer labels representing K different concepts.
@@ -62,8 +62,8 @@ class LabelledDataset(Dataset):
         self.length: int = offsets[-1]
         self.datasets = datasets
         self.labels = labels
-        self.lowers: List[int] = offsets[:-1]
-        self.uppers: List[int] = offsets[1:]
+        self.lowers: list[int] = offsets[:-1]
+        self.uppers: list[int] = offsets[1:]
 
     def _i_to_k(self, i: int) -> int:
 
@@ -79,7 +79,7 @@ class LabelledDataset(Dataset):
         return -1
 
     # pyrefly: ignore [bad-override-param-name]
-    def __getitem__(self, i: int) -> Tuple[Union[Tensor, Tuple[Tensor, ...]], Tensor]:
+    def __getitem__(self, i: int) -> tuple[Union[Tensor, tuple[Tensor, ...]], Tensor]:
         """
         Returns a batch of activation vectors, as well as a batch of labels
         indicating which concept the batch of activation vectors is associated
@@ -117,12 +117,12 @@ class LabelledDataset(Dataset):
 
 def train_cav(
     model_id: str,
-    concepts: List[Concept],
-    layers: Union[str, List[str]],
+    concepts: list[Concept],
+    layers: Union[str, list[str]],
     classifier: Classifier,
     save_path: str,
-    classifier_kwargs: Dict[str, Any],
-) -> Dict[str, Dict[str, Optional[CAV]]]:
+    classifier_kwargs: dict[str, Any],
+) -> dict[str, dict[str, Optional[CAV]]]:
     r"""
     A helper function for parallel CAV computations that can be called
     from a python process.
@@ -160,7 +160,7 @@ def train_cav(
     """
 
     concepts_key = concepts_to_str(concepts)
-    cavs: Dict[str, Dict[str, Optional[CAV]]] = defaultdict()
+    cavs: dict[str, dict[str, Optional[CAV]]] = defaultdict()
     cavs[concepts_key] = defaultdict()
     layers = [layers] if isinstance(layers, str) else layers
     for layer in layers:
@@ -176,7 +176,7 @@ def train_cav(
         labelled_dataset = LabelledDataset(datasets, labels)
 
         # pyre-fixme[2]: Parameter must be annotated.
-        def batch_collate(batch) -> Tuple[Tensor, Tensor]:
+        def batch_collate(batch) -> tuple[Tensor, Tensor]:
             inputs, labels = zip(*batch)
             return torch.cat(inputs), torch.cat(labels)
 
@@ -261,7 +261,7 @@ class TCAV(ConceptInterpreter):
     def __init__(
         self,
         model: Module,
-        layers: Union[str, List[str]],
+        layers: Union[str, list[str]],
         model_id: str = "default_model_id",
         classifier: Optional[Classifier] = None,
         layer_attr_method: LayerAttribution | None = None,
@@ -323,14 +323,14 @@ class TCAV(ConceptInterpreter):
             For more thorough examples, please check out TCAV tutorial and test cases.
         """
         ConceptInterpreter.__init__(self, model)
-        self.layers: List[str] = [layers] if isinstance(layers, str) else layers
+        self.layers: list[str] = [layers] if isinstance(layers, str) else layers
         self.model_id = model_id
-        self.concepts: Set[Concept] = set()
+        self.concepts: set[Concept] = set()
         self.classifier: Classifier | None = classifier
         self.classifier_kwargs: Any = classifier_kwargs
         # pyre-fixme[8]: Attribute has type `Dict[str, Dict[str, CAV]]`; used as
         #  `DefaultDict[Variable[_KT], DefaultDict[Variable[_KT], Variable[_VT]]]`.
-        self.cavs: Dict[str, Dict[str, CAV]] = defaultdict(lambda: defaultdict())
+        self.cavs: dict[str, dict[str, CAV]] = defaultdict(lambda: defaultdict())
         if self.classifier is None:
             self.classifier = DefaultClassifier()
         if layer_attr_method is None:
@@ -371,7 +371,7 @@ class TCAV(ConceptInterpreter):
             self.generate_activation(self.layers, concept)
 
     def generate_activation(
-        self, layers: Union[str, List[str]], concept: Concept
+        self, layers: Union[str, list[str]], concept: Concept
     ) -> None:
         r"""
         Computes layer activations for the specified `concept` and
@@ -410,7 +410,7 @@ class TCAV(ConceptInterpreter):
                     str(i),
                 )
 
-    def generate_activations(self, concept_layers: Dict[Concept, List[str]]) -> None:
+    def generate_activations(self, concept_layers: dict[Concept, list[str]]) -> None:
         r"""
         Computes layer activations for the concepts and layers specified in
         `concept_layers` dictionary.
@@ -425,8 +425,8 @@ class TCAV(ConceptInterpreter):
             self.generate_activation(concept_layers[concept], concept)
 
     def load_cavs(
-        self, concepts: List[Concept]
-    ) -> Tuple[List[str], Dict[Concept, List[str]]]:
+        self, concepts: list[Concept]
+    ) -> tuple[list[str], dict[Concept, list[str]]]:
         r"""
         This function load CAVs as a dictionary of concept ids and
         layers. CAVs are stored in a directory located under
@@ -482,10 +482,10 @@ class TCAV(ConceptInterpreter):
 
     def compute_cavs(
         self,
-        experimental_sets: List[List[Concept]],
+        experimental_sets: list[list[Concept]],
         force_train: bool = False,
         processes: Optional[int] = None,
-    ) -> Dict[str, Dict[str, CAV]]:
+    ) -> dict[str, dict[str, CAV]]:
         r"""
         This method computes CAVs for given `experiments_sets` and layers
         specified in `self.layers` instance variable. Internally, it
@@ -597,12 +597,12 @@ class TCAV(ConceptInterpreter):
     def interpret(
         self,
         inputs: TensorOrTupleOfTensorsGeneric,
-        experimental_sets: List[List[Concept]],
+        experimental_sets: list[list[Concept]],
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         processes: Optional[int] = None,
         **kwargs: Any,
-    ) -> Dict[str, Dict[str, Dict[str, Tensor]]]:
+    ) -> dict[str, dict[str, dict[str, Tensor]]]:
         r"""
         This method computes magnitude and sign-based TCAV scores for each
         experimental sets in `experimental_sets` list.
@@ -697,7 +697,7 @@ class TCAV(ConceptInterpreter):
         # pyre-fixme[9]: scores has type `Dict[str, Dict[str, Dict[str, Tensor]]]`;
         #  used as `DefaultDict[Variable[_KT], DefaultDict[Variable[_KT],
         #  Variable[_VT]]]`.
-        scores: Dict[str, Dict[str, Dict[str, Tensor]]] = defaultdict(
+        scores: dict[str, dict[str, dict[str, Tensor]]] = defaultdict(
             lambda: defaultdict()
         )
 
@@ -750,7 +750,7 @@ class TCAV(ConceptInterpreter):
             classes = []
             for concepts in experimental_sets:
                 concepts_key = concepts_to_str(concepts)
-                cavs_stats = cast(Dict[str, Any], self.cavs[concepts_key][layer].stats)
+                cavs_stats = cast(dict[str, Any], self.cavs[concepts_key][layer].stats)
                 cavs.append(cavs_stats["weights"].float().detach().tolist())
                 classes.append(cavs_stats["classes"])
 
@@ -790,7 +790,7 @@ class TCAV(ConceptInterpreter):
 
         # Preserve the caller-provided experimental set order in the returned
         # mapping, even though computation batches sets by concept count.
-        ordered_scores: Dict[str, Dict[str, Dict[str, Tensor]]] = {
+        ordered_scores: dict[str, dict[str, dict[str, Tensor]]] = {
             concepts_to_str(concepts): scores[concepts_to_str(concepts)]
             for concepts in experimental_sets
         }
@@ -798,12 +798,12 @@ class TCAV(ConceptInterpreter):
 
     def _tcav_sub_computation(
         self,
-        scores: Dict[str, Dict[str, Dict[str, Tensor]]],
+        scores: dict[str, dict[str, dict[str, Tensor]]],
         layer: str,
         attribs: Tensor,
         cavs: Tensor,
-        classes: List[List[int]],
-        experimental_sets: List[List[Concept]],
+        classes: list[list[int]],
+        experimental_sets: list[list[Concept]],
     ) -> None:
         # n_inputs x n_concepts
         tcav_score = torch.matmul(attribs.float(), torch.transpose(cavs, 1, 2))

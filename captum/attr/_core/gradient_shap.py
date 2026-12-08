@@ -7,7 +7,7 @@
 
 # pyre-strict
 import typing
-from typing import Any, Callable, cast, Literal, Optional, Tuple, Union
+from typing import Any, Callable, cast, Literal, Optional, Union
 
 import numpy as np
 import torch
@@ -94,12 +94,12 @@ class GradientShap(GradientAttribution):
             TensorOrTupleOfTensorsGeneric, Callable[..., TensorOrTupleOfTensorsGeneric]
         ],
         n_samples: int = 5,
-        stdevs: Union[float, Tuple[float, ...]] = 0.0,
+        stdevs: Union[float, tuple[float, ...]] = 0.0,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         *,
         return_convergence_delta: Literal[True],
-    ) -> Tuple[TensorOrTupleOfTensorsGeneric, Tensor]: ...
+    ) -> tuple[TensorOrTupleOfTensorsGeneric, Tensor]: ...
 
     @typing.overload
     def attribute(
@@ -109,7 +109,7 @@ class GradientShap(GradientAttribution):
             TensorOrTupleOfTensorsGeneric, Callable[..., TensorOrTupleOfTensorsGeneric]
         ],
         n_samples: int = 5,
-        stdevs: Union[float, Tuple[float, ...]] = 0.0,
+        stdevs: Union[float, tuple[float, ...]] = 0.0,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         return_convergence_delta: Literal[False] = False,
@@ -125,12 +125,12 @@ class GradientShap(GradientAttribution):
             TensorOrTupleOfTensorsGeneric, Callable[..., TensorOrTupleOfTensorsGeneric]
         ],
         n_samples: int = 5,
-        stdevs: Union[float, Tuple[float, ...]] = 0.0,
+        stdevs: Union[float, tuple[float, ...]] = 0.0,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         return_convergence_delta: bool = False,
     ) -> Union[
-        TensorOrTupleOfTensorsGeneric, Tuple[TensorOrTupleOfTensorsGeneric, Tensor]
+        TensorOrTupleOfTensorsGeneric, tuple[TensorOrTupleOfTensorsGeneric, Tensor]
     ]:
         r"""
         Args:
@@ -344,7 +344,7 @@ class InputBaselineXGradient(GradientAttribution):
         additional_forward_args: Optional[object] = None,
         *,
         return_convergence_delta: Literal[True],
-    ) -> Tuple[TensorOrTupleOfTensorsGeneric, Tensor]: ...
+    ) -> tuple[TensorOrTupleOfTensorsGeneric, Tensor]: ...
 
     @typing.overload
     def attribute(
@@ -365,7 +365,7 @@ class InputBaselineXGradient(GradientAttribution):
         additional_forward_args: Optional[object] = None,
         return_convergence_delta: bool = False,
     ) -> Union[
-        TensorOrTupleOfTensorsGeneric, Tuple[TensorOrTupleOfTensorsGeneric, Tensor]
+        TensorOrTupleOfTensorsGeneric, tuple[TensorOrTupleOfTensorsGeneric, Tensor]
     ]:
         # Keeps track whether original input is a tuple or not before
         # converting it into a tuple.

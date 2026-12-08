@@ -8,14 +8,14 @@
 # pyre-strict
 
 import warnings
-from typing import Callable, Optional, Tuple
+from typing import Callable, Optional
 
 import torch
 from torch import Tensor
 
 
 def _divide_and_aggregate_metrics(
-    inputs: Tuple[Tensor, ...],
+    inputs: tuple[Tensor, ...],
     n_perturb_samples: int,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     metric_func: Callable,

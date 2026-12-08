@@ -8,7 +8,7 @@
 # pyre-unsafe
 
 import unittest
-from typing import Any, Dict, Optional, Tuple, Union
+from typing import Any, Optional, Union
 
 import torch
 from captum._utils.typing import TensorLikeList
@@ -117,18 +117,18 @@ class Test(BaseTest):
         self,
         model: Module,
         target_layer: Module,
-        test_input: Union[Tensor, Tuple[Tensor, ...]],
+        test_input: Union[Tensor, tuple[Tensor, ...]],
         expected_activation: Union[
             TensorLikeList,
-            Tuple[TensorLikeList, ...],
+            tuple[TensorLikeList, ...],
             Tensor,
-            Tuple[Tensor, ...],
+            tuple[Tensor, ...],
         ],
         additional_input: Any = None,
         attribute_to_layer_input: bool = False,
         relu_attributions: bool = False,
         attr_dim_summation: bool = True,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
     ) -> None:
         layer_gc = LayerGradCam(model, target_layer)
         self.assertFalse(layer_gc.multiplies_by_inputs)

@@ -9,7 +9,7 @@
 
 import logging
 import math
-from typing import Any, Callable, cast, Dict, Iterable, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Iterable, Optional, Union
 
 import torch
 from captum._utils.common import (
@@ -62,7 +62,7 @@ def process_initial_eval(
     initial_eval: Tensor,
     inputs: Iterable[Tensor],
     use_weights: bool = False,
-) -> Tuple[List[Tensor], List[Tensor], Tensor, Tensor, int, dtype]:
+) -> tuple[list[Tensor], list[Tensor], Tensor, Tensor, int, dtype]:
 
     # number of elements in the output of forward_func
     n_outputs = initial_eval.numel()
@@ -105,11 +105,11 @@ def process_initial_eval(
 
 
 def format_result(
-    total_attrib: List[Tensor],
-    weights: List[Tensor],
+    total_attrib: list[Tensor],
+    weights: list[Tensor],
     is_inputs_tuple: bool,
     use_weights: bool,
-) -> Union[Tensor, Tuple[Tensor, ...]]:
+) -> Union[Tensor, tuple[Tensor, ...]]:
     """
     Normalizes attributions by weights if enabled and
     formats output as single tensor or tuple.
@@ -194,9 +194,9 @@ def check_output_shape_valid(
 
 
 def _should_skip_inputs_and_warn(
-    current_feature_idxs: List[int],
-    feature_idx_to_tensor_idx: Dict[int, List[int]],
-    formatted_inputs: Tuple[Tensor, ...],
+    current_feature_idxs: list[int],
+    feature_idx_to_tensor_idx: dict[int, list[int]],
+    formatted_inputs: tuple[Tensor, ...],
     min_examples_per_batch_grouped: Optional[int] = None,
 ) -> bool:
     """
@@ -378,7 +378,7 @@ class FeatureAblation(PerturbationAttribution):
         baselines: BaselineType = None,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
-        feature_mask: Union[None, Tensor, Tuple[Tensor, ...]] = None,
+        feature_mask: Union[None, Tensor, tuple[Tensor, ...]] = None,
         perturbations_per_eval: int = 1,
         show_progress: bool = False,
         run_forward_on_skip: bool = False,
@@ -613,8 +613,8 @@ class FeatureAblation(PerturbationAttribution):
 
             attr_progress.update()
 
-            total_attrib: List[Tensor] = []
-            weights: List[Tensor] = []
+            total_attrib: list[Tensor] = []
+            weights: list[Tensor] = []
             flattened_initial_eval: Tensor
             n_outputs: int
             attrib_type: dtype
@@ -665,22 +665,22 @@ class FeatureAblation(PerturbationAttribution):
 
     def _attribute_with_cross_tensor_feature_masks(
         self,
-        formatted_inputs: Tuple[Tensor, ...],
-        formatted_additional_forward_args: Optional[Tuple[object, ...]],
+        formatted_inputs: tuple[Tensor, ...],
+        formatted_additional_forward_args: Optional[tuple[object, ...]],
         target: TargetType,
         baselines: BaselineType,
-        formatted_feature_mask: Tuple[Tensor, ...],
+        formatted_feature_mask: tuple[Tensor, ...],
         attr_progress: Progress,
         flattened_initial_eval: Tensor,
         initial_eval: Tensor,
         n_outputs: int,
-        total_attrib: List[Tensor],
-        weights: List[Tensor],
+        total_attrib: list[Tensor],
+        weights: list[Tensor],
         attrib_type: dtype,
         perturbations_per_eval: int,
         run_forward_on_skip: bool = False,
         **kwargs: Any,
-    ) -> Tuple[List[Tensor], List[Tensor]]:
+    ) -> tuple[list[Tensor], list[Tensor]]:
         feature_idx_to_tensor_idx = self._get_feature_idx_to_tensor_idx(
             formatted_feature_mask, **kwargs
         )
@@ -803,15 +803,15 @@ class FeatureAblation(PerturbationAttribution):
         return total_attrib, weights
 
     def _get_feature_idx_to_tensor_idx(
-        self, formatted_feature_mask: Tuple[Tensor, ...], **kwargs: Any
-    ) -> Dict[int, List[int]]:
+        self, formatted_feature_mask: tuple[Tensor, ...], **kwargs: Any
+    ) -> dict[int, list[int]]:
         return _get_feature_idx_to_tensor_idx(formatted_feature_mask)
 
     def _should_skip_inputs_and_warn(
         self,
-        current_feature_idxs: List[int],
-        feature_idx_to_tensor_idx: Dict[int, List[int]],
-        formatted_inputs: Tuple[Tensor, ...],
+        current_feature_idxs: list[int],
+        feature_idx_to_tensor_idx: dict[int, list[int]],
+        formatted_inputs: tuple[Tensor, ...],
     ) -> bool:
         return _should_skip_inputs_and_warn(
             current_feature_idxs=current_feature_idxs,
@@ -822,16 +822,16 @@ class FeatureAblation(PerturbationAttribution):
 
     def _construct_ablated_input_across_tensors(
         self,
-        inputs: Tuple[Tensor, ...],
-        input_mask: Tuple[Tensor, ...],
+        inputs: tuple[Tensor, ...],
+        input_mask: tuple[Tensor, ...],
         baselines: BaselineType,
-        feature_idxs: List[int],
-        feature_idx_to_tensor_idx: Dict[int, List[int]],
+        feature_idxs: list[int],
+        feature_idx_to_tensor_idx: dict[int, list[int]],
         current_num_ablated_features: int,
         **kwargs: Any,
-    ) -> Tuple[Tuple[Tensor, ...], Tuple[Optional[Tensor], ...]]:
+    ) -> tuple[tuple[Tensor, ...], tuple[Optional[Tensor], ...]]:
         ablated_inputs = []
-        current_masks: List[Optional[Tensor]] = []
+        current_masks: list[Optional[Tensor]] = []
         tensor_idxs = {
             tensor_idx
             for sublist in (
@@ -872,8 +872,8 @@ class FeatureAblation(PerturbationAttribution):
         return tuple(ablated_inputs), tuple(current_masks)
 
     def _initial_eval_to_processed_initial_eval_fut(
-        self, initial_eval: Future[Tensor], formatted_inputs: Tuple[Tensor, ...]
-    ) -> Tuple[List[Tensor], List[Tensor], Tensor, Tensor, int, dtype]:
+        self, initial_eval: Future[Tensor], formatted_inputs: tuple[Tensor, ...]
+    ) -> tuple[list[Tensor], list[Tensor], Tensor, Tensor, int, dtype]:
         try:
             initial_eval_processed = initial_eval.value()
             if not isinstance(initial_eval_processed, Tensor):
@@ -899,7 +899,7 @@ class FeatureAblation(PerturbationAttribution):
         baselines: BaselineType = None,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
-        feature_mask: Union[None, Tensor, Tuple[Tensor, ...]] = None,
+        feature_mask: Union[None, Tensor, tuple[Tensor, ...]] = None,
         perturbations_per_eval: int = 1,
         show_progress: bool = False,
         **kwargs: Any,
@@ -946,7 +946,7 @@ class FeatureAblation(PerturbationAttribution):
             attr_progress.update()
 
             processed_initial_eval_fut: Optional[
-                Future[Tuple[List[Tensor], List[Tensor], Tensor, Tensor, int, dtype]]
+                Future[tuple[list[Tensor], list[Tensor], Tensor, Tensor, int, dtype]]
             ] = None
 
             if not isinstance(initial_eval, torch.Future):
@@ -979,19 +979,19 @@ class FeatureAblation(PerturbationAttribution):
 
     def _attribute_with_cross_tensor_feature_masks_future(
         self,
-        formatted_inputs: Tuple[Tensor, ...],
-        formatted_additional_forward_args: Optional[Tuple[object, ...]],
+        formatted_inputs: tuple[Tensor, ...],
+        formatted_additional_forward_args: Optional[tuple[object, ...]],
         target: TargetType,
         baselines: BaselineType,
-        formatted_feature_mask: Tuple[Tensor, ...],
+        formatted_feature_mask: tuple[Tensor, ...],
         attr_progress: Progress,
         processed_initial_eval_fut: Future[
-            Tuple[List[Tensor], List[Tensor], Tensor, Tensor, int, dtype]
+            tuple[list[Tensor], list[Tensor], Tensor, Tensor, int, dtype]
         ],
         is_inputs_tuple: bool,
         perturbations_per_eval: int,
         **kwargs: Any,
-    ) -> Future[Union[Tensor, Tuple[Tensor, ...]]]:
+    ) -> Future[Union[Tensor, tuple[Tensor, ...]]]:
         feature_idx_to_tensor_idx = self._get_feature_idx_to_tensor_idx(
             formatted_feature_mask, **kwargs
         )
@@ -1021,7 +1021,7 @@ class FeatureAblation(PerturbationAttribution):
                     reshaped_baselines.append(baseline)
             baselines = tuple(reshaped_baselines) if reshaped else baselines
 
-        all_modified_eval_futures: List[Future[Tuple[List[Tensor], List[Tensor]]]] = []
+        all_modified_eval_futures: list[Future[tuple[list[Tensor], list[Tensor]]]] = []
         for i in range(0, len(all_feature_idxs), perturbations_per_eval):
             current_feature_idxs = all_feature_idxs[i : i + perturbations_per_eval]
             current_num_ablated_features = min(
@@ -1088,12 +1088,12 @@ class FeatureAblation(PerturbationAttribution):
 
             # Need to collect both initial eval and modified_eval
             eval_futs: Future[
-                List[
+                list[
                     Future[
                         Union[
-                            Tuple[
-                                List[Tensor],
-                                List[Tensor],
+                            tuple[
+                                list[Tensor],
+                                list[Tensor],
                                 Tensor,
                                 Tensor,
                                 int,
@@ -1110,7 +1110,7 @@ class FeatureAblation(PerturbationAttribution):
                 ]
             )
 
-            ablated_out_fut: Future[Tuple[List[Tensor], List[Tensor]]] = eval_futs.then(
+            ablated_out_fut: Future[tuple[list[Tensor], list[Tensor]]] = eval_futs.then(
                 lambda eval_futs, current_inputs=current_inputs, current_mask=current_masks, i=i: self._eval_fut_to_ablated_out_fut_cross_tensor(  # type: ignore # noqa: E501 line too long
                     # pyrefly: ignore [bad-argument-type]
                     eval_futs=eval_futs,
@@ -1132,9 +1132,9 @@ class FeatureAblation(PerturbationAttribution):
 
     def _fut_tuple_to_accumulate_fut_list_cross_tensor(
         self,
-        total_attrib: List[Tensor],
-        weights: List[Tensor],
-        fut_tuple: Future[Tuple[List[Tensor], List[Tensor]]],
+        total_attrib: list[Tensor],
+        weights: list[Tensor],
+        fut_tuple: Future[tuple[list[Tensor], list[Tensor]]],
     ) -> None:
         try:
             # process_ablated_out_* already accumlates the total attribution.
@@ -1149,8 +1149,8 @@ class FeatureAblation(PerturbationAttribution):
 
     def _attribute_progress_setup(
         self,
-        formatted_inputs: Tuple[Tensor, ...],
-        feature_mask: Tuple[Tensor, ...],
+        formatted_inputs: tuple[Tensor, ...],
+        feature_mask: tuple[Tensor, ...],
         perturbations_per_eval: int,
         **kwargs: Any,
     ) -> Progress:
@@ -1165,12 +1165,12 @@ class FeatureAblation(PerturbationAttribution):
 
     def _generate_async_result_cross_tensor(
         self,
-        futs: List[Future[Tuple[List[Tensor], List[Tensor]]]],
+        futs: list[Future[tuple[list[Tensor], list[Tensor]]]],
         is_inputs_tuple: bool,
-    ) -> Future[Union[Tensor, Tuple[Tensor, ...]]]:
-        accumulate_fut_list: List[Future[None]] = []
-        total_attrib: List[Tensor] = []
-        weights: List[Tensor] = []
+    ) -> Future[Union[Tensor, tuple[Tensor, ...]]]:
+        accumulate_fut_list: list[Future[None]] = []
+        total_attrib: list[Tensor] = []
+        weights: list[Tensor] = []
 
         for fut_tuple in futs:
             accumulate_fut_list.append(
@@ -1191,18 +1191,18 @@ class FeatureAblation(PerturbationAttribution):
 
     def _eval_fut_to_ablated_out_fut_cross_tensor(
         self,
-        eval_futs: Future[List[Future[List[object]]]],
-        current_inputs: Tuple[Tensor, ...],
-        current_mask: Tuple[Optional[Tensor], ...],
+        eval_futs: Future[list[Future[list[object]]]],
+        current_inputs: tuple[Tensor, ...],
+        current_mask: tuple[Optional[Tensor], ...],
         perturbations_per_eval: int,
         num_examples: int,
-    ) -> Tuple[List[Tensor], List[Tensor]]:
+    ) -> tuple[list[Tensor], list[Tensor]]:
         try:
             modified_eval = cast(Tensor, eval_futs.value()[1].value())
             initial_eval_tuple = cast(
-                Tuple[
-                    List[Tensor],
-                    List[Tensor],
+                tuple[
+                    list[Tensor],
+                    list[Tensor],
                     Tensor,
                     Tensor,
                     int,
@@ -1261,14 +1261,14 @@ class FeatureAblation(PerturbationAttribution):
     def _process_ablated_out_full(
         self,
         modified_eval: Tensor,
-        current_mask: Tuple[Optional[Tensor], ...],
+        current_mask: tuple[Optional[Tensor], ...],
         flattened_initial_eval: Tensor,
         inputs: TensorOrTupleOfTensorsGeneric,
         n_outputs: int,
-        total_attrib: List[Tensor],
-        weights: List[Tensor],
+        total_attrib: list[Tensor],
+        weights: list[Tensor],
         attrib_type: dtype,
-    ) -> Tuple[List[Tensor], List[Tensor]]:
+    ) -> tuple[list[Tensor], list[Tensor]]:
         # reshape the leading dim for n_feature_perturbed
         # flatten each feature's eval outputs into 1D of (n_outputs)
         modified_eval = modified_eval.reshape(-1, n_outputs)

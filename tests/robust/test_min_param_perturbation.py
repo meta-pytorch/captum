@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-unsafe
-from typing import cast, List
+from typing import cast
 
 import torch
 from captum.robust import MinParamPerturbation
@@ -22,21 +22,21 @@ def inp_subtract(inp: Tensor, ind: int = 0, add_arg: int = 0) -> Tensor:
     return inp_repeat
 
 
-def add_char(inp: List[str], ind: int = 0, char_val: int = 0) -> List[str]:
+def add_char(inp: list[str], ind: int = 0, char_val: int = 0) -> list[str]:
     list_copy = list(inp)
     list_copy[ind] = chr(122 - char_val) + list_copy[ind]
     return list_copy
 
 
-def add_char_batch(inp: List[List[str]], ind: int, char_val: int) -> List[List[str]]:
+def add_char_batch(inp: list[list[str]], ind: int, char_val: int) -> list[list[str]]:
     return [add_char(elem, ind, char_val) for elem in inp]
 
 
-def text_preproc_fn(inp: List[str]) -> Tensor:
+def text_preproc_fn(inp: list[str]) -> Tensor:
     return torch.tensor([float(ord(elem[0])) for elem in inp]).unsqueeze(0)
 
 
-def batch_text_preproc_fn(inp: List[List[str]]) -> Tensor:
+def batch_text_preproc_fn(inp: list[list[str]]) -> Tensor:
     return torch.cat([text_preproc_fn(elem) for elem in inp])
 
 

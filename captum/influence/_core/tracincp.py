@@ -11,18 +11,7 @@ import glob
 import warnings
 from abc import abstractmethod
 from os.path import join
-from typing import (
-    Any,
-    Callable,
-    cast,
-    Iterable,
-    Iterator,
-    List,
-    Optional,
-    Tuple,
-    Type,
-    Union,
-)
+from typing import Any, Callable, cast, Iterable, Iterator, Optional, Union
 
 import torch
 from captum._utils.av import AV
@@ -87,7 +76,7 @@ class TracInCPBase(DataInfluence):
         self,
         model: Module,
         train_dataset: Union[Dataset[Any], DataLoader[Any]],
-        checkpoints: Union[str, List[str], Iterator[str]],
+        checkpoints: Union[str, list[str], Iterator[str]],
         checkpoints_load_func: Callable[
             [Module, str], float
         ] = _load_flexible_state_dict,
@@ -162,7 +151,7 @@ class TracInCPBase(DataInfluence):
 
         self.model: Module = model
         self.checkpoints = checkpoints  # type: ignore
-        self._checkpoints: List[str] = self.checkpoints
+        self._checkpoints: list[str] = self.checkpoints
         self.checkpoints_load_func = checkpoints_load_func
         self.loss_fn = loss_fn
         # If test_loss_fn not provided, it's assumed to be same as loss_fn
@@ -199,14 +188,14 @@ class TracInCPBase(DataInfluence):
             )
 
     @property
-    def checkpoints(self) -> List[str]:
+    def checkpoints(self) -> list[str]:
         return self._checkpoints
 
     @checkpoints.setter
-    def checkpoints(self, checkpoints: Union[str, List[str], Iterator[str]]) -> None:
+    def checkpoints(self, checkpoints: Union[str, list[str], Iterator[str]]) -> None:
         if isinstance(checkpoints, str):
             self._checkpoints = AV.sort_files(glob.glob(join(checkpoints, "*")))
-        elif isinstance(checkpoints, List) and isinstance(checkpoints[0], str):
+        elif isinstance(checkpoints, list) and isinstance(checkpoints[0], str):
             self._checkpoints = AV.sort_files(checkpoints)
         else:
             self._checkpoints = list(checkpoints)  # cast to avoid mypy error
@@ -219,7 +208,7 @@ class TracInCPBase(DataInfluence):
     @abstractmethod
     def self_influence(
         self,
-        inputs: Optional[Union[Tuple[Any, ...], DataLoader[Any]]] = None,
+        inputs: Optional[Union[tuple[Any, ...], DataLoader[Any]]] = None,
         show_progress: bool = False,
     ) -> Tensor:
         """
@@ -279,7 +268,7 @@ class TracInCPBase(DataInfluence):
     @abstractmethod
     def _get_k_most_influential(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
+        inputs: Union[tuple[Any, ...], DataLoader[Any]],
         k: int = 5,
         proponents: bool = True,
         show_progress: bool = False,
@@ -330,7 +319,7 @@ class TracInCPBase(DataInfluence):
     @abstractmethod
     def _influence(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
+        inputs: Union[tuple[Any, ...], DataLoader[Any]],
         show_progress: bool = False,
     ) -> Tensor:
         r"""
@@ -365,7 +354,7 @@ class TracInCPBase(DataInfluence):
     @abstractmethod
     def influence(  # type: ignore[override]
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
+        inputs: Union[tuple[Any, ...], DataLoader[Any]],
         k: Optional[int] = None,
         proponents: bool = True,
         unpack_inputs: bool = True,
@@ -448,7 +437,7 @@ class TracInCPBase(DataInfluence):
         pass
 
     @classmethod
-    def get_name(cls: Type["TracInCPBase"]) -> str:
+    def get_name(cls: type["TracInCPBase"]) -> str:
         r"""
         Create readable class name.  Due to the nature of the names of `TracInCPBase`
         subclasses, simplies returns the class name.  For example, for a class called
@@ -465,11 +454,11 @@ class TracInCP(TracInCPBase):
         self,
         model: Module,
         train_dataset: Union[Dataset[Any], DataLoader[Any]],
-        checkpoints: Union[str, List[str], Iterator[str]],
+        checkpoints: Union[str, list[str], Iterator[str]],
         checkpoints_load_func: Callable[
             [Module, str], float
         ] = _load_flexible_state_dict,
-        layers: Optional[List[str]] = None,
+        layers: Optional[list[str]] = None,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         loss_fn: Optional[Union[Module, Callable]] = None,
         batch_size: Union[int, None] = 1,
@@ -616,14 +605,14 @@ class TracInCP(TracInCPBase):
         within influence to restore after every influence call)? or make a copy so that
         changes to grad_requires aren't persistent after using TracIn.
         """
-        self.layer_modules: Optional[List[Module]] = None
+        self.layer_modules: Optional[list[Module]] = None
         if layers is not None:
             self.layer_modules = _set_active_parameters(model, layers)
 
     @log_usage(part_of_slo=True)
     def influence(  # type: ignore[override]
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
+        inputs: Union[tuple[Any, ...], DataLoader[Any]],
         k: Optional[int] = None,
         proponents: bool = True,
         show_progress: bool = False,
@@ -762,7 +751,7 @@ class TracInCP(TracInCPBase):
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         loss_fn: Optional[Union[Module, Callable]] = None,
         reduction_type: Optional[str] = None,
-    ) -> Tuple[Tensor, ...]:
+    ) -> tuple[Tensor, ...]:
         """
         sums the jacobians of all examples in `inputs`. result is of the
         same format as layer_jacobians, but the batch dimension has size 1
@@ -771,7 +760,7 @@ class TracInCP(TracInCPBase):
 
         inputs_batch = next(inputs_iter)
 
-        def get_batch_contribution(inputs_batch: Tuple[Any, ...]) -> Tuple[Tensor, ...]:
+        def get_batch_contribution(inputs_batch: tuple[Any, ...]) -> tuple[Tensor, ...]:
             _input_jacobians = self._basic_computation_tracincp(
                 inputs_batch[0:-1],
                 inputs_batch[-1],
@@ -804,7 +793,7 @@ class TracInCP(TracInCPBase):
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         loss_fn: Optional[Union[Module, Callable]] = None,
         reduction_type: Optional[str] = None,
-    ) -> Tuple[Tensor, ...]:
+    ) -> tuple[Tensor, ...]:
         all_inputs_batch_jacobians = [
             self._basic_computation_tracincp(
                 inputs_batch[0:-1],
@@ -823,7 +812,7 @@ class TracInCP(TracInCPBase):
     @log_usage(part_of_slo=True)
     def compute_intermediate_quantities(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
+        inputs: Union[tuple[Any, ...], DataLoader[Any]],
         aggregate: bool = False,
     ) -> Tensor:
         """
@@ -919,8 +908,8 @@ class TracInCP(TracInCPBase):
 
     def _influence_batch_tracincp(
         self,
-        input_checkpoint_jacobians: List[Tuple[Any, ...]],
-        train_batch: Tuple[Any, ...],
+        input_checkpoint_jacobians: list[tuple[Any, ...]],
+        train_batch: tuple[Any, ...],
     ) -> Tensor:
         """
         computes influence scores for a single training batch.
@@ -930,7 +919,7 @@ class TracInCP(TracInCPBase):
         """
 
         def get_checkpoint_contribution(
-            input_jacobians: Tuple[Tensor, ...], checkpoint: str
+            input_jacobians: tuple[Tensor, ...], checkpoint: str
         ) -> Tensor:
 
             assert (
@@ -971,7 +960,7 @@ class TracInCP(TracInCPBase):
         aggregate: bool,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         loss_fn: Optional[Union[Module, Callable]] = None,
-    ) -> List[Tuple[Tensor, ...]]:
+    ) -> list[tuple[Tensor, ...]]:
         """
         computes the jacobians of all examples in `inputs_dataset`, for all
         checkpoints. if `aggregate` is True, the jacobians for examples are summed.
@@ -994,7 +983,7 @@ class TracInCP(TracInCPBase):
 
     def _influence(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
+        inputs: Union[tuple[Any, ...], DataLoader[Any]],
         show_progress: bool = False,
         aggregate: bool = False,
     ) -> Tensor:
@@ -1044,12 +1033,12 @@ class TracInCP(TracInCPBase):
         inputs = _format_inputs_dataset(inputs)
 
         train_dataloader = self.train_dataloader
-        data_iterable: Union[Iterable[Tuple[object, ...]], DataLoader] = (
+        data_iterable: Union[Iterable[tuple[object, ...]], DataLoader] = (
             train_dataloader
         )
         if show_progress:
             data_iterable = progress(
-                cast(Iterable[Tuple[object, ...]], train_dataloader),
+                cast(Iterable[tuple[object, ...]], train_dataloader),
                 desc=(
                     f"Using {self.get_name()} to compute "
                     "influence for training batches"
@@ -1073,7 +1062,7 @@ class TracInCP(TracInCPBase):
 
     def _get_k_most_influential(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
+        inputs: Union[tuple[Any, ...], DataLoader[Any]],
         k: int = 5,
         proponents: bool = True,
         show_progress: bool = False,
@@ -1163,7 +1152,7 @@ class TracInCP(TracInCPBase):
 
     def _self_influence_by_checkpoints(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
+        inputs: Union[tuple[Any, ...], DataLoader[Any]],
         show_progress: bool = False,
     ) -> Tensor:
         """
@@ -1260,7 +1249,7 @@ class TracInCP(TracInCPBase):
             # the same)
             checkpoint_contribution = []
 
-            _inputs: Union[DataLoader[Any], Iterable[Tuple[Tensor, ...]]] = inputs
+            _inputs: Union[DataLoader[Any], Iterable[tuple[Tensor, ...]]] = inputs
             # If `show_progress` is true, create an inner progress bar that keeps track
             # of how many batches have been processed for the current checkpoint
             if show_progress:
@@ -1276,8 +1265,8 @@ class TracInCP(TracInCPBase):
             for batch in _inputs:
 
                 layer_jacobians = self._basic_computation_tracincp(
-                    cast(Tuple[Tensor, ...], batch)[0:-1],
-                    cast(Tuple[Tensor, ...], batch)[-1],
+                    cast(tuple[Tensor, ...], batch)[0:-1],
+                    cast(tuple[Tensor, ...], batch)[-1],
                     self.loss_fn,
                     self.reduction_type,
                 )
@@ -1338,7 +1327,7 @@ class TracInCP(TracInCPBase):
     @log_usage(part_of_slo=True)
     def self_influence(
         self,
-        inputs: Optional[Union[Tuple[Any, ...], DataLoader[Any]]] = None,
+        inputs: Optional[Union[tuple[Any, ...], DataLoader[Any]]] = None,
         show_progress: bool = False,
         outer_loop_by_checkpoints: bool = False,
     ) -> Tensor:
@@ -1413,12 +1402,12 @@ class TracInCP(TracInCPBase):
 
     def _basic_computation_tracincp(
         self,
-        inputs: Tuple[Any, ...],
+        inputs: tuple[Any, ...],
         targets: Optional[Tensor] = None,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         loss_fn: Optional[Union[Module, Callable]] = None,
         reduction_type: Optional[str] = None,
-    ) -> Tuple[Tensor, ...]:
+    ) -> tuple[Tensor, ...]:
         """
         For instances of TracInCP, computation of influence scores or self influence
         scores repeatedly calls this function for different checkpoints

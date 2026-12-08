@@ -8,7 +8,7 @@
 import functools
 from abc import abstractmethod
 from operator import add
-from typing import Any, Callable, List, Optional, Tuple, Union
+from typing import Any, Callable, Optional, Union
 
 import torch
 import torch.nn as nn
@@ -73,7 +73,7 @@ class InfluenceFunctionBase(DataInfluence):
         checkpoints_load_func: Callable[
             [Module, str], float
         ] = _load_flexible_state_dict,
-        layers: Optional[List[str]] = None,
+        layers: Optional[list[str]] = None,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         loss_fn: Optional[Union[Module, Callable]] = None,
         batch_size: Union[int, None] = 1,
@@ -258,14 +258,14 @@ class InfluenceFunctionBase(DataInfluence):
         else:
             self.test_reduction_type = self.reduction_type
 
-        self.layer_modules: Optional[List[Module]] = None
+        self.layer_modules: Optional[list[Module]] = None
         if not (layers is None):
             self.layer_modules = _set_active_parameters(model, layers)
 
     @abstractmethod
     def self_influence(
         self,
-        inputs_dataset: Optional[Union[Tuple[Any, ...], DataLoader[Any]]] = None,
+        inputs_dataset: Optional[Union[tuple[Any, ...], DataLoader[Any]]] = None,
         show_progress: bool = False,
     ) -> Tensor:
         """
@@ -316,7 +316,7 @@ class InfluenceFunctionBase(DataInfluence):
     @abstractmethod
     def _get_k_most_influential(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
+        inputs: Union[tuple[Any, ...], DataLoader[Any]],
         k: int = 5,
         proponents: bool = True,
         show_progress: bool = False,
@@ -367,7 +367,7 @@ class InfluenceFunctionBase(DataInfluence):
     @abstractmethod
     def _influence(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
+        inputs: Union[tuple[Any, ...], DataLoader[Any]],
         show_progress: bool = False,
     ) -> Tensor:
         r"""
@@ -394,7 +394,7 @@ class InfluenceFunctionBase(DataInfluence):
     def influence(  # type: ignore[override]
         self,
         # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-        inputs: Tuple[Any, ...],
+        inputs: tuple[Any, ...],
         k: Optional[int] = None,
         proponents: bool = True,
         show_progress: bool = False,
@@ -484,7 +484,7 @@ class IntermediateQuantitiesInfluenceFunction(InfluenceFunctionBase):
     @abstractmethod
     def compute_intermediate_quantities(
         self,
-        inputs_dataset: Union[Tuple[Any, ...], DataLoader[Any]],
+        inputs_dataset: Union[tuple[Any, ...], DataLoader[Any]],
         aggregate: bool = False,
         show_progress: bool = False,
         return_on_cpu: bool = True,
@@ -501,7 +501,7 @@ def _flatten_forward_factory(
     reduction_type: str,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     unflatten_fn: Callable,
-    param_names: List[str],
+    param_names: list[str],
 ):
     """
     Given a model, loss function, reduction type of the loss, function that unflattens
@@ -550,12 +550,12 @@ def _flatten_forward_factory(
 
 # pyre-fixme[3]: Return type must be annotated.
 def _compute_dataset_func(
-    inputs_dataset: Union[Tuple[Tensor, ...], DataLoader[Any]],
+    inputs_dataset: Union[tuple[Tensor, ...], DataLoader[Any]],
     model: Module,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     loss_fn: Optional[Union[Module, Callable]],
     reduction_type: str,
-    layer_modules: Optional[List[Module]],
+    layer_modules: Optional[list[Module]],
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     f: Callable,
     show_progress: bool,
@@ -703,7 +703,7 @@ class NaiveInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
         checkpoints_load_func: Callable[
             [Module, str], float
         ] = _load_flexible_state_dict,
-        layers: Optional[List[str]] = None,
+        layers: Optional[list[str]] = None,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         loss_fn: Optional[Union[Module, Callable]] = None,
         batch_size: Union[int, None] = 1,
@@ -960,7 +960,7 @@ class NaiveInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
     # pyrefly: ignore [bad-override]
     def compute_intermediate_quantities(
         self,
-        inputs_dataset: Union[Tuple[Any, ...], DataLoader[Any]],
+        inputs_dataset: Union[tuple[Any, ...], DataLoader[Any]],
         aggregate: bool = False,
         show_progress: bool = False,
         return_on_cpu: bool = True,
@@ -1052,7 +1052,7 @@ class NaiveInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
 
         # define a helper function that returns the embeddings for a batch
         # pyre-fixme[53]: Captured variable `loss_fn` is not annotated.
-        def get_batch_embeddings(batch: Tuple[Tensor, ...]) -> Tensor:
+        def get_batch_embeddings(batch: tuple[Tensor, ...]) -> Tensor:
             # if `self.R` is on cpu, and `self.model_device` was not cpu, this implies
             # `self.R` was too large to fit in gpu memory, and we should do the matrix
             # multiplication of the batch jacobians with `self.R` separately for each
@@ -1087,7 +1087,7 @@ class NaiveInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
     def influence(  # type: ignore[override]
         self,
         # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-        inputs: Tuple[Any, ...],
+        inputs: tuple[Any, ...],
         k: Optional[int] = None,
         proponents: bool = True,
         show_progress: bool = False,
@@ -1172,7 +1172,7 @@ class NaiveInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
 
     def _get_k_most_influential(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
+        inputs: Union[tuple[Any, ...], DataLoader[Any]],
         k: int = 5,
         proponents: bool = True,
         show_progress: bool = False,
@@ -1245,7 +1245,7 @@ class NaiveInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
 
     def _influence(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
+        inputs: Union[tuple[Any, ...], DataLoader[Any]],
         show_progress: bool = False,
     ) -> Tensor:
         r"""
@@ -1285,7 +1285,7 @@ class NaiveInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
     @log_usage(part_of_slo=True, skip_self_logging=True)
     def self_influence(
         self,
-        inputs_dataset: Optional[Union[Tuple[Any, ...], DataLoader[Any]]] = None,
+        inputs_dataset: Optional[Union[tuple[Any, ...], DataLoader[Any]]] = None,
         show_progress: bool = False,
     ) -> Tensor:
         """
@@ -1330,7 +1330,7 @@ class NaiveInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
 
 def _basic_computation_naive_influence_function(
     influence_inst: InfluenceFunctionBase,
-    inputs: Tuple[Any, ...],
+    inputs: tuple[Any, ...],
     targets: Optional[Tensor] = None,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     loss_fn: Optional[Union[Module, Callable]] = None,

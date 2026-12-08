@@ -8,7 +8,7 @@
 # pyre-unsafe
 
 import unittest
-from typing import Any, List, Tuple, Union
+from typing import Any, Union
 
 import torch
 from captum._utils.typing import BaselineType
@@ -153,11 +153,11 @@ class Test(BaseTest):
         self,
         model: Module,
         layer: Module,
-        test_input: Union[Tensor, Tuple[Tensor, ...]],
-        expected_ablation: Union[List, Tuple],
-        layer_mask: Union[None, Tensor, Tuple[Tensor, ...]] = None,
+        test_input: Union[Tensor, tuple[Tensor, ...]],
+        expected_ablation: Union[list, tuple],
+        layer_mask: Union[None, Tensor, tuple[Tensor, ...]] = None,
         additional_input: Any = None,
-        perturbations_per_eval: Tuple[int, ...] = (1,),
+        perturbations_per_eval: tuple[int, ...] = (1,),
         baselines: BaselineType = None,
         target: Union[None, int] = 0,
         attribute_to_layer_input: bool = False,

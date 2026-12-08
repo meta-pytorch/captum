@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Any, Callable, cast, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Optional, Union
 
 import torch
 from captum._utils.common import _verify_select_neuron
@@ -42,7 +42,7 @@ class NeuronFeatureAblation(NeuronAttribution, PerturbationAttribution):
         self,
         forward_func: Callable[..., Union[int, float, Tensor]],
         layer: Module,
-        device_ids: Union[None, List[int]] = None,
+        device_ids: Union[None, list[int]] = None,
     ) -> None:
         r"""
         Args:
@@ -72,7 +72,7 @@ class NeuronFeatureAblation(NeuronAttribution, PerturbationAttribution):
         inputs: TensorOrTupleOfTensorsGeneric,
         neuron_selector: Union[
             int,
-            Tuple[Union[int, SliceIntType], ...],
+            tuple[Union[int, SliceIntType], ...],
             Callable[..., Tensor],
         ],
         baselines: BaselineType = None,
@@ -272,7 +272,7 @@ class NeuronFeatureAblation(NeuronAttribution, PerturbationAttribution):
                     attribute_to_layer_input=attribute_to_neuron_input,
                 )
                 return _verify_select_neuron(
-                    cast(Tuple[Tensor, ...], layer_eval), neuron_selector
+                    cast(tuple[Tensor, ...], layer_eval), neuron_selector
                 )
 
         ablator = FeatureAblation(neuron_forward_func)

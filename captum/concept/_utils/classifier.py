@@ -9,7 +9,7 @@
 import random
 import warnings
 from abc import ABC, abstractmethod
-from typing import Any, List, Tuple
+from typing import Any
 
 import torch
 from captum._utils.models.linear_model import model
@@ -109,7 +109,7 @@ class Classifier(ABC):
         pass
 
     @abstractmethod
-    def classes(self) -> List[int]:
+    def classes(self) -> list[int]:
         r"""
         This function returns the list of all classes that are used by the
         classifier to train the model in the `train_and_eval` method.
@@ -225,7 +225,7 @@ class DefaultClassifier(Classifier):
         else:
             return weights
 
-    def classes(self) -> List[int]:
+    def classes(self) -> list[int]:
         r"""
         This function returns the list of all classes that are used by the
         classifier to train the model in the `train_and_eval` method.
@@ -247,7 +247,7 @@ def _predict_classes(predict: Tensor, classes: Tensor) -> Tensor:
 
 def _train_test_split(
     x_list: Tensor, y_list: Tensor, test_split: float = 0.33
-) -> Tuple[Tensor, Tensor, Tensor, Tensor]:
+) -> tuple[Tensor, Tensor, Tensor, Tensor]:
     # Shuffle
     z_list = list(zip(x_list, y_list))
     random.shuffle(z_list)
