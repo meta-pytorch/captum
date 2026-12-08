@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Any, Callable, cast, Dict, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Optional, Union
 
 import torch
 from captum._utils.common import (
@@ -433,15 +433,15 @@ class FeaturePermutation(FeatureAblation):
 
     def _construct_ablated_input_across_tensors(
         self,
-        inputs: Tuple[Tensor, ...],
-        input_mask: Tuple[Tensor, ...],
+        inputs: tuple[Tensor, ...],
+        input_mask: tuple[Tensor, ...],
         baselines: BaselineType,
-        feature_idxs: List[int],
-        feature_idx_to_tensor_idx: Dict[int, List[int]],
+        feature_idxs: list[int],
+        feature_idx_to_tensor_idx: dict[int, list[int]],
         current_num_ablated_features: int,
         **kwargs: Any,
-    ) -> Tuple[Tuple[Tensor, ...], Tuple[Optional[Tensor], ...]]:
-        current_masks: List[Optional[Tensor]] = []
+    ) -> tuple[tuple[Tensor, ...], tuple[Optional[Tensor], ...]]:
+        current_masks: list[Optional[Tensor]] = []
         tensor_idxs = {
             tensor_idx
             for sublist in (

@@ -7,7 +7,7 @@
 
 # pyre-strict
 
-from typing import Dict, List, Literal, Optional, overload, Tuple, Union
+from typing import Literal, Optional, overload, Union
 
 import numpy as np
 import PIL.Image
@@ -26,11 +26,11 @@ from torch import Tensor
 
 
 class DummyTokenizer:
-    token_to_id: Dict[str, int]
-    id_to_token: List[str]
+    token_to_id: dict[str, int]
+    id_to_token: list[str]
     unk_idx: int
 
-    def __init__(self, vocab_list: List[str]) -> None:
+    def __init__(self, vocab_list: list[str]) -> None:
         self.token_to_id = {v: i for i, v in enumerate(vocab_list)}
         self.id_to_token = vocab_list
         self.unk_idx = len(vocab_list) + 1
@@ -39,7 +39,7 @@ class DummyTokenizer:
     # pyrefly: ignore [inconsistent-overload-default]
     def encode(
         self, text: str, add_special_tokens: bool = ..., return_tensors: None = ...
-    ) -> List[int]: ...
+    ) -> list[int]: ...
 
     @overload
     def encode(
@@ -54,18 +54,18 @@ class DummyTokenizer:
         text: str,
         add_special_tokens: bool = True,
         return_tensors: Optional[str] = "pt",
-    ) -> Union[List[int], Tensor]:
+    ) -> Union[list[int], Tensor]:
         assert return_tensors == "pt"
         return torch.tensor([self.convert_tokens_to_ids(text.split(" "))])
 
     @overload
-    def convert_ids_to_tokens(self, token_ids: List[int]) -> List[str]: ...
+    def convert_ids_to_tokens(self, token_ids: list[int]) -> list[str]: ...
     @overload
     def convert_ids_to_tokens(self, token_ids: int) -> str: ...
 
     def convert_ids_to_tokens(
-        self, token_ids: Union[List[int], int]
-    ) -> Union[List[str], str]:
+        self, token_ids: Union[list[int], int]
+    ) -> Union[list[str], str]:
         if isinstance(token_ids, int):
             return (
                 self.id_to_token[token_ids]
@@ -80,11 +80,11 @@ class DummyTokenizer:
     @overload
     def convert_tokens_to_ids(self, tokens: str) -> int: ...
     @overload
-    def convert_tokens_to_ids(self, tokens: List[str]) -> List[int]: ...
+    def convert_tokens_to_ids(self, tokens: list[str]) -> list[int]: ...
 
     def convert_tokens_to_ids(
-        self, tokens: Union[List[str], str]
-    ) -> Union[List[int], int]:
+        self, tokens: Union[list[str], str]
+    ) -> Union[list[int], int]:
         if isinstance(tokens, str):
             return (
                 self.token_to_id[tokens] if tokens in self.token_to_id else self.unk_idx
@@ -99,7 +99,7 @@ class DummyTokenizer:
 
     def __call__(
         self,
-        text: Optional[Union[str, List[str], List[List[str]]]] = None,
+        text: Optional[Union[str, list[str], list[list[str]]]] = None,
         add_special_tokens: bool = True,
         return_offsets_mapping: bool = False,
     ) -> BatchEncodingType:
@@ -118,7 +118,7 @@ class TestTextTemplateInput(BaseTest):
         ]
     )
     def test_input(
-        self, template: str, values: Union[List[str], Dict[str, str]]
+        self, template: str, values: Union[list[str], dict[str, str]]
     ) -> None:
         tt_input = TextTemplateInput(template, values)
 
@@ -143,8 +143,8 @@ class TestTextTemplateInput(BaseTest):
     def test_input_with_baselines(
         self,
         template: str,
-        values: Union[List[str], Dict[str, str]],
-        baselines: Union[List[str], Dict[str, str]],
+        values: Union[list[str], dict[str, str]],
+        baselines: Union[list[str], dict[str, str]],
     ) -> None:
         perturbed_tensor = torch.tensor([[1.0, 0.0, 1.0, 0.0]])
 
@@ -165,8 +165,8 @@ class TestTextTemplateInput(BaseTest):
     def test_input_with_mask(
         self,
         template: str,
-        values: Union[List[str], Dict[str, str]],
-        mask: Union[List[int], Dict[str, int]],
+        values: Union[list[str], dict[str, str]],
+        mask: Union[list[int], dict[str, int]],
     ) -> None:
         tt_input = TextTemplateInput(template, values, mask=mask)
 
@@ -191,8 +191,8 @@ class TestTextTemplateInput(BaseTest):
     def test_format_attr(
         self,
         template: str,
-        values: Union[List[str], Dict[str, str]],
-        mask: Union[List[int], Dict[str, int]],
+        values: Union[list[str], dict[str, str]],
+        mask: Union[list[int], dict[str, int]],
     ) -> None:
         tt_input = TextTemplateInput(template, values, mask=mask)
 
@@ -463,13 +463,13 @@ class TestImageMaskInput(BaseTest):
         self,
         width: int = 10,
         height: int = 10,
-        color: Tuple[int, int, int] = (255, 0, 0),
+        color: tuple[int, int, int] = (255, 0, 0),
     ) -> PIL.Image.Image:
         """Helper method to create a test PIL image."""
         img_array = np.full((height, width, 3), color, dtype=np.uint8)
         return PIL.Image.fromarray(img_array)
 
-    def _simple_processor(self, image: PIL.Image.Image) -> Dict[str, Tensor]:
+    def _simple_processor(self, image: PIL.Image.Image) -> dict[str, Tensor]:
         """Simple test processor that converts image to tensor."""
         img_array = np.array(image)
         return {"pixel_values": torch.from_numpy(img_array).float()}

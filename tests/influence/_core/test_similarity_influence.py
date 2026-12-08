@@ -6,7 +6,6 @@
 # pyre-strict
 
 import tempfile
-from typing import List
 
 import torch
 import torch.nn as nn
@@ -72,7 +71,7 @@ class Test(BaseTest):
             for name, _module in mymodel.named_modules():
                 layers.append(name)
             # pyre-fixme[35]: Target cannot be annotated.
-            layers: List[str] = list(filter(None, layers))
+            layers: list[str] = list(filter(None, layers))
             testlayers = layers[1:]
 
             sim = SimilarityInfluence(
@@ -111,7 +110,7 @@ class Test(BaseTest):
             for name, _module in mymodel.named_modules():
                 layers.append(name)
             # pyre-fixme[35]: Target cannot be annotated.
-            layers: List[str] = list(filter(None, layers))
+            layers: list[str] = list(filter(None, layers))
             testlayers = layers[1:]
 
             sim = SimilarityInfluence(
@@ -150,7 +149,7 @@ class Test(BaseTest):
             for name, _module in mymodel.named_modules():
                 layers.append(name)
             # pyre-fixme[35]: Target cannot be annotated.
-            layers: List[str] = list(filter(None, layers))
+            layers: list[str] = list(filter(None, layers))
             testlayers = layers[1:]
 
             sim = SimilarityInfluence(
@@ -189,7 +188,7 @@ class Test(BaseTest):
             for name, _module in mymodel.named_modules():
                 layers.append(name)
             # pyre-fixme[35]: Target cannot be annotated.
-            layers: List[str] = list(filter(None, layers))
+            layers: list[str] = list(filter(None, layers))
             testlayers = layers[1:]
 
             sim1 = SimilarityInfluence(

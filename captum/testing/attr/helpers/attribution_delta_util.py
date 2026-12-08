@@ -4,7 +4,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Tuple, Union
+from typing import Union
 
 import torch
 from captum.testing.helpers import BaseTest
@@ -13,8 +13,8 @@ from torch import Tensor
 
 def assert_attribution_delta(
     test: BaseTest,
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
-    attributions: Union[Tensor, Tuple[Tensor, ...]],
+    inputs: Union[Tensor, tuple[Tensor, ...]],
+    attributions: Union[Tensor, tuple[Tensor, ...]],
     n_samples: int,
     delta: Tensor,
     delta_thresh: Union[float, Tensor] = 0.0006,

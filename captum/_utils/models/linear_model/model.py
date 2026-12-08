@@ -4,7 +4,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Any, Callable, cast, List, Optional
+from typing import Any, Callable, cast, Optional
 
 import torch.nn as nn
 from captum._utils.models.model import Model
@@ -13,7 +13,7 @@ from torch.utils.data import DataLoader
 
 
 class LinearModel(nn.Module, Model):
-    SUPPORTED_NORMS: List[Optional[str]] = [None, "batch_norm", "layer_norm"]
+    SUPPORTED_NORMS: list[Optional[str]] = [None, "batch_norm", "layer_norm"]
 
     def __init__(self, train_fn: Callable[..., Any], **kwargs: Any) -> None:
         r"""

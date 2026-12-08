@@ -10,7 +10,7 @@
 import io
 import unittest
 import unittest.mock
-from typing import Any, Callable, List, Tuple, Union
+from typing import Any, Callable, Union
 
 import torch
 from captum._utils.typing import BaselineType, TensorOrTupleOfTensorsGeneric
@@ -352,7 +352,7 @@ class Test(BaseTest):
         inp2 = torch.tensor([[]])  # empty input
         mask1 = torch.tensor([[0, 1, 2, 3, 4, 5, 6]])
         mask2 = torch.tensor([[]], dtype=torch.long)  # empty mask
-        expected: Tuple[List[List[float]], ...] = (
+        expected: tuple[list[list[float]], ...] = (
             [[-8.0, 0.0, 0.0, -2.0, 0.0, 0.0, -8.0]],
             [[]],
         )
@@ -532,16 +532,16 @@ class Test(BaseTest):
         model: Callable[..., Union[int, float, Tensor]],
         test_input: TensorOrTupleOfTensorsGeneric,
         expected_attr: Union[
-            List[List[float]], Tuple[List[List[float]], ...], List[List[List[float]]]
+            list[list[float]], tuple[list[list[float]], ...], list[list[list[float]]]
         ],
         feature_mask: Union[None, TensorOrTupleOfTensorsGeneric] = None,
         additional_input: Any = None,
-        perturbations_per_eval: Tuple[int, ...] = (1,),
+        perturbations_per_eval: tuple[int, ...] = (1,),
         baselines: BaselineType = None,
         target: Union[None, int] = 0,
         n_samples: int = 100,
         delta: float = 1.0,
-        expected_coefs: Union[None, List[float], List[List[float]]] = None,
+        expected_coefs: Union[None, list[float], list[list[float]]] = None,
         show_progress: bool = False,
     ) -> None:
         for batch_size in perturbations_per_eval:

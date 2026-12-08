@@ -11,18 +11,7 @@ from collections.abc import Mapping
 from copy import copy
 from dataclasses import dataclass
 from textwrap import dedent, shorten
-from typing import (
-    Any,
-    Callable,
-    cast,
-    Dict,
-    List,
-    Optional,
-    Tuple,
-    Type,
-    TYPE_CHECKING,
-    Union,
-)
+from typing import Any, Callable, cast, Optional, TYPE_CHECKING, Union
 
 import matplotlib.colors as mcolors
 import numpy as np
@@ -54,7 +43,7 @@ if TYPE_CHECKING:
     from matplotlib.pyplot import Axes, Figure
 from torch import nn, Tensor
 
-DEFAULT_GEN_ARGS: Dict[str, Any] = {
+DEFAULT_GEN_ARGS: dict[str, Any] = {
     "max_new_tokens": 25,
     "do_sample": False,
     "temperature": None,
@@ -70,8 +59,8 @@ class LLMAttributionResult:
     It also provides utilities to help present and plot the result in different forms.
     """
 
-    input_tokens: List[str]
-    output_tokens: List[str]
+    input_tokens: list[str]
+    output_tokens: list[str]
     # pyre-ignore[13]: initialized via a property setter
     _seq_attr: Tensor
     _token_attr: Optional[Tensor] = None
@@ -81,8 +70,8 @@ class LLMAttributionResult:
     def __init__(
         self,
         *,
-        input_tokens: List[str],
-        output_tokens: List[str],
+        input_tokens: list[str],
+        output_tokens: list[str],
         seq_attr: npt.ArrayLike,
         token_attr: Optional[npt.ArrayLike] = None,
         output_probs: Optional[npt.ArrayLike] = None,
@@ -166,12 +155,12 @@ class LLMAttributionResult:
             ), "seq_attr and input_tokens must have the same length"
 
     @property
-    def seq_attr_dict(self) -> Dict[str, float]:
+    def seq_attr_dict(self) -> dict[str, float]:
         return {k: v for v, k in zip(self.seq_attr.cpu().tolist(), self.input_tokens)}
 
     def plot_token_attr(
         self, show: bool = False
-    ) -> Union[None, Tuple["Figure", "Axes"]]:
+    ) -> Union[None, tuple["Figure", "Axes"]]:
         """
         Generate a matplotlib plot for visualising the attribution
         of the output tokens.
@@ -265,7 +254,7 @@ class LLMAttributionResult:
         else:
             return fig, ax
 
-    def plot_seq_attr(self, show: bool = False) -> Union[None, Tuple["Figure", "Axes"]]:
+    def plot_seq_attr(self, show: bool = False) -> Union[None, tuple["Figure", "Axes"]]:
         """
         Generate a matplotlib plot for visualising the attribution
         of the output sequence.
@@ -335,7 +324,7 @@ class LLMAttributionResult:
         target_token_pos: Union[int, tuple[int, int], None] = None,
         border_width: int = 2,
         show_legends: bool = True,
-    ) -> Union[None, Tuple["Figure", "Axes"]]:
+    ) -> Union[None, tuple["Figure", "Axes"]]:
         """
         Plot the image in the input with the overlay of salience based on
         the attribution. Only available for certain multi-modality input types.
@@ -458,15 +447,15 @@ def _encode_with_offsets(
     tokenizer: TokenizerLike,
     add_special_tokens: bool = True,
     **kwargs: Any,
-) -> Tuple[List[int], List[Tuple[int, int]]]:
+) -> tuple[list[int], list[tuple[int, int]]]:
     enc = tokenizer(
         txt,
         return_offsets_mapping=True,
         add_special_tokens=add_special_tokens,
         **kwargs,
     )
-    input_ids = cast(List[int], enc["input_ids"])
-    offset_mapping = cast(List[Tuple[int, int]], enc["offset_mapping"])
+    input_ids = cast(list[int], enc["input_ids"])
+    offset_mapping = cast(list[tuple[int, int]], enc["offset_mapping"])
     assert len(input_ids) == len(offset_mapping), (
         f"{len(input_ids)} != {len(offset_mapping)}: {txt} -> "
         f"{input_ids}, {offset_mapping}"
@@ -488,7 +477,7 @@ def _encode_with_offsets(
 def _convert_ids_to_pretty_tokens(
     ids: Tensor,
     tokenizer: TokenizerLike,
-) -> List[str]:
+) -> list[str]:
     """
     Convert ids to tokens without ugly unicode characters (e.g., Ġ). See:
     https://github.com/huggingface/transformers/issues/4786 and
@@ -503,7 +492,7 @@ def _convert_ids_to_pretty_tokens(
     > used spaces in its process
     """
     txt = tokenizer.decode(ids)
-    input_ids: Optional[List[int]] = None
+    input_ids: Optional[list[int]] = None
     # Don't add special tokens (they're either already there, or we don't want them)
     input_ids, offset_mapping = _encode_with_offsets(
         txt, tokenizer, add_special_tokens=False
@@ -544,7 +533,7 @@ def _convert_ids_to_pretty_tokens(
 
 def _convert_ids_to_pretty_tokens_fallback(
     ids: Tensor, tokenizer: TokenizerLike
-) -> List[str]:
+) -> list[str]:
     """
     Fallback function that naively handles logic when multiple ids map to one string.
     """
@@ -580,8 +569,8 @@ def _convert_ids_to_pretty_tokens_fallback(
 class BaseLLMAttribution(Attribution, ABC):
     """Base class for LLM Attribution methods"""
 
-    SUPPORTED_INPUTS: Tuple[Type[InterpretableInput], ...]
-    SUPPORTED_METHODS: Tuple[Type[Attribution], ...]
+    SUPPORTED_INPUTS: tuple[type[InterpretableInput], ...]
+    SUPPORTED_METHODS: tuple[type[Attribution], ...]
 
     model: nn.Module
     tokenizer: TokenizerLike
@@ -614,7 +603,7 @@ class BaseLLMAttribution(Attribution, ABC):
         self,
         inp: InterpretableInput,
         target: Union[str, torch.Tensor, None] = None,
-        gen_args: Optional[Dict[str, Any]] = None,
+        gen_args: Optional[dict[str, Any]] = None,
     ) -> Tensor:
         assert isinstance(
             inp, self.SUPPORTED_INPUTS
@@ -657,7 +646,7 @@ class BaseLLMAttribution(Attribution, ABC):
         return target_tokens
 
     def _update_model_input_for_generation(
-        self, model_inp: Dict[str, Any], gen_args: Dict[str, Any]
+        self, model_inp: dict[str, Any], gen_args: dict[str, Any]
     ) -> None:
         input_ids = model_inp.get("input_ids")
         if isinstance(input_ids, Tensor) and "attention_mask" not in model_inp:
@@ -831,7 +820,7 @@ class LLMAttribution(BaseLLMAttribution):
         inp: InterpretableInput,
         target_tokens: Tensor,
         use_cached_outputs: bool = False,
-        _inspect_forward: Optional[Callable[[str, str, List[float]], None]] = None,
+        _inspect_forward: Optional[Callable[[str, str, list[float]], None]] = None,
     ) -> Tensor:
         """
         LLM wrapper's forward function that decode token one by one.
@@ -866,7 +855,7 @@ class LLMAttribution(BaseLLMAttribution):
         else:
             model_inp["use_cache"] = False
 
-        log_prob_list: List[Tensor] = []
+        log_prob_list: list[Tensor] = []
         outputs = None
         for target_token in target_tokens:
             if use_cached_outputs:
@@ -874,7 +863,7 @@ class LLMAttribution(BaseLLMAttribution):
                     # nn.Module typing suggests non-base attributes are modules or
                     # tensors
                     _update_model_kwargs_for_generation = cast(
-                        Callable[..., Dict[str, object]],
+                        Callable[..., dict[str, object]],
                         self.model._update_model_kwargs_for_generation,
                     )
                     model_inp = _update_model_kwargs_for_generation(  # type: ignore
@@ -882,7 +871,7 @@ class LLMAttribution(BaseLLMAttribution):
                     )
                 # nn.Module typing suggests non-base attributes are modules or tensors
                 prep_inputs_for_generation = cast(
-                    Callable[..., Dict[str, object]],
+                    Callable[..., dict[str, object]],
                     self.model.prepare_inputs_for_generation,
                 )
                 model_inputs = prep_inputs_for_generation(**model_inp)  # type: ignore
@@ -946,7 +935,7 @@ class LLMAttribution(BaseLLMAttribution):
         inp: InterpretableInput,
         target_tokens: Tensor,
         use_cached_outputs: bool = False,
-        _inspect_forward: Optional[Callable[[str, str, List[float]], None]] = None,
+        _inspect_forward: Optional[Callable[[str, str, list[float]], None]] = None,
         forward_in_tokens: bool = True,
     ) -> Tensor:
         if forward_in_tokens:
@@ -969,10 +958,10 @@ class LLMAttribution(BaseLLMAttribution):
         inp: InterpretableInput,
         target: Union[str, torch.Tensor, None] = None,
         num_trials: int = 1,
-        gen_args: Optional[Dict[str, Any]] = None,
+        gen_args: Optional[dict[str, Any]] = None,
         use_cached_outputs: bool = True,
         # internal callback hook can be used for logging
-        _inspect_forward: Optional[Callable[[str, str, List[float]], None]] = None,
+        _inspect_forward: Optional[Callable[[str, str, list[float]], None]] = None,
         forward_in_tokens: bool = True,
         **kwargs: Any,
     ) -> LLMAttributionResult:
@@ -1113,7 +1102,7 @@ class LLMGradientAttribution(BaseLLMAttribution):
         self,
         inp: InterpretableInput,
         target: Union[str, torch.Tensor, None] = None,
-        gen_args: Optional[Dict[str, Any]] = None,
+        gen_args: Optional[dict[str, Any]] = None,
         **kwargs: Any,
     ) -> LLMAttributionResult:
         """
@@ -1299,7 +1288,7 @@ class RemoteLLMAttribution(LLMAttribution):
         self,
         inp: InterpretableInput,
         target: Union[str, torch.Tensor, None] = None,
-        gen_args: Optional[Dict[str, Any]] = None,
+        gen_args: Optional[dict[str, Any]] = None,
     ) -> Tensor:
         """
         Get the target tokens for the remote LLM provider.
@@ -1349,7 +1338,7 @@ class RemoteLLMAttribution(LLMAttribution):
         inp: InterpretableInput,
         target_tokens: Tensor,
         use_cached_outputs: bool = False,
-        _inspect_forward: Optional[Callable[[str, str, List[float]], None]] = None,
+        _inspect_forward: Optional[Callable[[str, str, list[float]], None]] = None,
         # forward_in_tokens here is for compatibility only
         # for remote, depend on the underlying LLM API
         # may not be able to support generate the exact
@@ -1382,7 +1371,7 @@ class RemoteLLMAttribution(LLMAttribution):
                 f"token length ({target_tokens.size()[0]})"
             )
 
-        log_prob_list: List[Tensor] = list(map(torch.tensor, target_token_probs))
+        log_prob_list: list[Tensor] = list(map(torch.tensor, target_token_probs))
 
         total_log_prob = torch.sum(torch.stack(log_prob_list), dim=0)
         # 1st element is the total prob, rest are the target tokens

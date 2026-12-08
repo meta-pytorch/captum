@@ -11,7 +11,7 @@ import glob
 import os
 import re
 import warnings
-from typing import Any, List, Optional, Tuple, Union
+from typing import Any, Optional, Union
 
 import captum._utils.common as common
 import torch
@@ -84,7 +84,7 @@ class AV:
             self.files = AV.sort_files(files)
 
         # pyrefly: ignore [bad-override-param-name]
-        def __getitem__(self, idx: int) -> Union[Tensor, Tuple[Tensor, ...]]:
+        def __getitem__(self, idx: int) -> Union[Tensor, tuple[Tensor, ...]]:
             assert idx < len(self.files), "Layer index is out of bounds!"
             fl = self.files[idx]
             av = torch.load(fl, weights_only=True)
@@ -198,8 +198,8 @@ class AV:
         path: str,
         model_id: str,
         identifier: str,
-        layers: Union[str, List[str]],
-        act_tensors: Union[Tensor, List[Tensor]],
+        layers: Union[str, list[str]],
+        act_tensors: Union[Tensor, list[Tensor]],
         num_id: str,
     ) -> None:
         r"""
@@ -296,11 +296,11 @@ class AV:
     def _manage_loading_layers(
         path: str,
         model_id: str,
-        layers: Union[str, List[str]],
+        layers: Union[str, list[str]],
         load_from_disk: bool = True,
         identifier: Optional[str] = None,
         num_id: Optional[str] = None,
-    ) -> List[str]:
+    ) -> list[str]:
         r"""
         Returns unsaved layers, and deletes saved layers if load_from_disk is False.
 
@@ -353,8 +353,8 @@ class AV:
         path: str,
         model: Module,
         model_id: str,
-        layers: Union[str, List[str]],
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        layers: Union[str, list[str]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         identifier: str,
         num_id: str,
         additional_forward_args: Optional[object] = None,
@@ -406,7 +406,7 @@ class AV:
             AV.save(path, model_id, identifier, unsaved_layers, new_activations, num_id)
 
     @staticmethod
-    def _unpack_data(data: Union[Any, Tuple[Any, Any]]) -> Any:
+    def _unpack_data(data: Union[Any, tuple[Any, Any]]) -> Any:
         r"""
         Helper to extract input from labels when getting items from a Dataset. Assumes
         that data is either a single value, or a tuple containing two elements.
@@ -428,12 +428,12 @@ class AV:
         path: str,
         model: Module,
         model_id: str,
-        layers: Union[str, List[str]],
+        layers: Union[str, list[str]],
         dataloader: DataLoader,
         identifier: str = "default",
         load_from_disk: bool = True,
         return_activations: bool = False,
-    ) -> Optional[Union[AVDataset, List[AVDataset]]]:
+    ) -> Optional[Union[AVDataset, list[AVDataset]]]:
         r"""
         Computes layer activations for a source dataset and specified `layers`. Assumes
         that the dataset returns a single value, or a tuple containing two elements
@@ -495,7 +495,7 @@ class AV:
             return [AV.load(path, model_id, identifier, layer) for layer in layers]
 
     @staticmethod
-    def sort_files(files: List[str]) -> List[str]:
+    def sort_files(files: list[str]) -> list[str]:
         r"""
         Utility for sorting files based on natural sorting instead of the default
         lexigraphical sort.

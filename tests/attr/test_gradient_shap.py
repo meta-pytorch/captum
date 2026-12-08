@@ -7,7 +7,7 @@
 
 # pyre-strict
 
-from typing import cast, Tuple
+from typing import cast
 
 import numpy as np
 import numpy.typing as npt
@@ -53,7 +53,7 @@ class Test(BaseTest):
         gradient_shap = GradientShap(model)
         n_samples = 50
         attributions, delta = cast(
-            Tuple[Tuple[Tensor, ...], Tensor],
+            tuple[tuple[Tensor, ...], Tensor],
             gradient_shap.attribute(
                 inputs, baselines, n_samples=n_samples, return_convergence_delta=True
             ),
@@ -101,7 +101,7 @@ class Test(BaseTest):
         )
         n_samples = 50
         attributions = cast(
-            Tuple[Tuple[Tensor, ...], Tensor],
+            tuple[tuple[Tensor, ...], Tensor],
             gradient_shap.attribute(
                 inputs,
                 baselines,
@@ -110,7 +110,7 @@ class Test(BaseTest):
             ),
         )
         attributions_wo_mutliplying_by_inputs = cast(
-            Tuple[Tuple[Tensor, ...], Tensor],
+            tuple[tuple[Tensor, ...], Tensor],
             gradient_shap_wo_mutliplying_by_inputs.attribute(
                 inputs,
                 baselines,
@@ -137,7 +137,7 @@ class Test(BaseTest):
             return torch.arange(0.0, num_in * 4.0).reshape(4, num_in)
 
         def generate_baselines_with_inputs(inputs: Tensor) -> Tensor:
-            inp_shape = cast(Tuple[int, ...], inputs.shape)
+            inp_shape = cast(tuple[int, ...], inputs.shape)
             return torch.arange(0.0, inp_shape[1] * 2.0).reshape(2, inp_shape[1])
 
         def generate_baselines_returns_array() -> npt.NDArray:
@@ -240,7 +240,7 @@ class Test(BaseTest):
         gs = GradientShap(model)
         n_samples = 20000
         attributions, delta = cast(
-            Tuple[Tuple[Tensor, ...], Tensor],
+            tuple[tuple[Tensor, ...], Tensor],
             gs.attribute(
                 inputs,
                 baselines=baselines,
@@ -267,7 +267,7 @@ class Test(BaseTest):
         self.assertEqual(attributions, None)
 
     def _assert_shap_ig_comparision(
-        self, attributions1: Tuple[Tensor, ...], attributions2: Tuple[Tensor, ...]
+        self, attributions1: tuple[Tensor, ...], attributions2: tuple[Tensor, ...]
     ) -> None:
         for attribution1, attribution2 in zip(attributions1, attributions2):
             for attr_row1, attr_row2 in zip(attribution1, attribution2):

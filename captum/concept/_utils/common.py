@@ -6,12 +6,10 @@
 # LICENSE file in the root directory of this source tree.
 
 
-from typing import List
-
 from captum.concept._core.concept import Concept
 
 
-def concepts_to_str(concepts: List[Concept]) -> str:
+def concepts_to_str(concepts: list[Concept]) -> str:
     r"""
     Returns a string of hyphen("-") concatenated concept names.
     Example output: "striped-random_0-random_1"

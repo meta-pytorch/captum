@@ -6,7 +6,7 @@
 # pyre-strict
 from collections import defaultdict
 from enum import Enum
-from typing import cast, DefaultDict, Iterable, List, Optional, Tuple, Union
+from typing import cast, Iterable, Optional, Union
 
 import torch
 from captum._utils.common import _format_tensor_into_tuples, _register_backward_hook
@@ -68,10 +68,10 @@ def conv2d_param_grads(
     batch_size = cast(int, activation.shape[0])
     unfolded_act = torch.nn.functional.unfold(
         activation,
-        cast(Union[int, Tuple[int, ...]], module.kernel_size),
-        dilation=cast(Union[int, Tuple[int, ...]], module.dilation),
-        padding=cast(Union[int, Tuple[int, ...]], module.padding),
-        stride=cast(Union[int, Tuple[int, ...]], module.stride),
+        cast(Union[int, tuple[int, ...]], module.kernel_size),
+        dilation=cast(Union[int, tuple[int, ...]], module.dilation),
+        padding=cast(Union[int, tuple[int, ...]], module.padding),
+        stride=cast(Union[int, tuple[int, ...]], module.stride),
     )
     reshaped_grad = gradient_out.reshape(batch_size, -1, unfolded_act.shape[-1])
     grad1 = torch.einsum("ijk,ilk->ijl", reshaped_grad, unfolded_act)
@@ -108,15 +108,15 @@ class SampleGradientWrapper:
     """
 
     # pyre-fixme[2]: Parameter must be annotated.
-    def __init__(self, model, layer_modules: Optional[List[Module]] = None) -> None:
+    def __init__(self, model, layer_modules: Optional[list[Module]] = None) -> None:
         # pyre-fixme[4]: Attribute must be annotated.
         self.model = model
         self.hooks_added = False
-        self.activation_dict: DefaultDict[Module, List[Tensor]] = defaultdict(list)
-        self.gradient_dict: DefaultDict[Module, List[Tensor]] = defaultdict(list)
-        self.forward_hooks: List[torch.utils.hooks.RemovableHandle] = []
-        self.backward_hooks: List[torch.utils.hooks.RemovableHandle] = []
-        self.layer_modules: Optional[List[Module]] = layer_modules
+        self.activation_dict: defaultdict[Module, list[Tensor]] = defaultdict(list)
+        self.gradient_dict: defaultdict[Module, list[Tensor]] = defaultdict(list)
+        self.forward_hooks: list[torch.utils.hooks.RemovableHandle] = []
+        self.backward_hooks: list[torch.utils.hooks.RemovableHandle] = []
+        self.layer_modules: Optional[list[Module]] = layer_modules
 
     def add_hooks(self) -> None:
         self.hooks_added = True
@@ -136,8 +136,8 @@ class SampleGradientWrapper:
     def _forward_hook_fn(
         self,
         module: Module,
-        module_input: Union[Tensor, Tuple[Tensor, ...]],
-        module_output: Union[Tensor, Tuple[Tensor, ...]],
+        module_input: Union[Tensor, tuple[Tensor, ...]],
+        module_output: Union[Tensor, tuple[Tensor, ...]],
     ) -> None:
         inp_tuple = _format_tensor_into_tuples(module_input)
         self.activation_dict[module].append(inp_tuple[0].clone().detach())
@@ -145,8 +145,8 @@ class SampleGradientWrapper:
     def _backward_hook_fn(
         self,
         module: Module,
-        grad_input: Union[Tensor, Tuple[Tensor, ...]],
-        grad_output: Union[Tensor, Tuple[Tensor, ...]],
+        grad_input: Union[Tensor, tuple[Tensor, ...]],
+        grad_output: Union[Tensor, tuple[Tensor, ...]],
     ) -> None:
         grad_output_tuple = _format_tensor_into_tuples(grad_output)
         self.gradient_dict[module].append(grad_output_tuple[0].clone().detach())

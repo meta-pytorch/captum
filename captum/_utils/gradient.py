@@ -10,18 +10,7 @@ import threading
 import typing
 import warnings
 from collections import defaultdict
-from typing import (
-    Any,
-    Callable,
-    cast,
-    Dict,
-    List,
-    Literal,
-    Optional,
-    Sequence,
-    Tuple,
-    Union,
-)
+from typing import Any, Callable, cast, Literal, Optional, Sequence, Union
 
 import torch
 from captum._utils.common import (
@@ -42,8 +31,8 @@ from torch.nn import Module
 
 
 def apply_gradient_requirements(
-    inputs: Tuple[Tensor, ...], warn: bool = True
-) -> List[bool]:
+    inputs: tuple[Tensor, ...], warn: bool = True
+) -> list[bool]:
     """
     Iterates through tuple on input tensors and sets requires_grad to be true on
     each Tensor, and ensures all grads are set to zero. To ensure that the input
@@ -80,7 +69,7 @@ def apply_gradient_requirements(
 
 
 def undo_gradient_requirements(
-    inputs: Tuple[Tensor, ...], grad_required: List[bool]
+    inputs: tuple[Tensor, ...], grad_required: list[bool]
 ) -> None:
     """
     Iterates through list of tensors, zeros each gradient, and sets required
@@ -105,10 +94,10 @@ def undo_gradient_requirements(
 def compute_gradients(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     forward_fn: Callable,
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    inputs: Union[Tensor, tuple[Tensor, ...]],
     target_ind: TargetType = None,
     additional_forward_args: Optional[object] = None,
-) -> Tuple[Tensor, ...]:
+) -> tuple[Tensor, ...]:
     r"""
     Computes gradients of the output with respect to inputs for an
     arbitrary forward function.
@@ -145,12 +134,12 @@ def compute_gradients(
 
 
 def _neuron_gradients(
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
-    saved_layer: Dict[device, Tuple[Tensor, ...]],
-    key_list: List[device],
+    inputs: Union[Tensor, tuple[Tensor, ...]],
+    saved_layer: dict[device, tuple[Tensor, ...]],
+    key_list: list[device],
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
-    gradient_neuron_selector: Union[int, Tuple[Union[int, slice], ...], Callable],
-) -> Tuple[Tensor, ...]:
+    gradient_neuron_selector: Union[int, tuple[Union[int, slice], ...], Callable],
+) -> tuple[Tensor, ...]:
     with torch.autograd.set_grad_enabled(True):
         gradient_tensors = []
         for key in key_list:
@@ -177,13 +166,13 @@ def _neuron_gradients(
 def _forward_layer_eval(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     forward_fn: Callable,
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
-    layer: List[Module],
+    inputs: Union[Tensor, tuple[Tensor, ...]],
+    layer: list[Module],
     additional_forward_args: Optional[object] = None,
-    device_ids: Union[None, List[int]] = None,
+    device_ids: Union[None, list[int]] = None,
     attribute_to_layer_input: bool = False,
     grad_enabled: bool = False,
-) -> List[Tuple[Tensor, ...]]: ...
+) -> list[tuple[Tensor, ...]]: ...
 
 
 @typing.overload
@@ -192,25 +181,25 @@ def _forward_layer_eval(
 def _forward_layer_eval(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     forward_fn: Callable,
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    inputs: Union[Tensor, tuple[Tensor, ...]],
     layer: Module,
     additional_forward_args: Optional[object] = None,
-    device_ids: Union[None, List[int]] = None,
+    device_ids: Union[None, list[int]] = None,
     attribute_to_layer_input: bool = False,
     grad_enabled: bool = False,
-) -> Tuple[Tensor, ...]: ...
+) -> tuple[Tensor, ...]: ...
 
 
 def _forward_layer_eval(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     forward_fn: Callable,
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    inputs: Union[Tensor, tuple[Tensor, ...]],
     layer: ModuleOrModuleList,
     additional_forward_args: Optional[object] = None,
-    device_ids: Union[None, List[int]] = None,
+    device_ids: Union[None, list[int]] = None,
     attribute_to_layer_input: bool = False,
     grad_enabled: bool = False,
-) -> Union[Tuple[Tensor, ...], List[Tuple[Tensor, ...]]]:
+) -> Union[tuple[Tensor, ...], list[tuple[Tensor, ...]]]:
     # pyrefly: ignore [no-matching-overload]
     return _forward_layer_eval_with_neuron_grads(
         forward_fn,
@@ -239,7 +228,7 @@ def _forward_layer_distributed_eval(
     attribute_to_layer_input: bool = False,
     forward_hook_with_return: Literal[False] = False,
     require_layer_grads: bool = False,
-) -> Dict[Module, Dict[device, Tuple[Tensor, ...]]]: ...
+) -> dict[Module, dict[device, tuple[Tensor, ...]]]: ...
 
 
 @typing.overload
@@ -256,7 +245,7 @@ def _forward_layer_distributed_eval(
     *,
     forward_hook_with_return: Literal[True],
     require_layer_grads: bool = False,
-) -> Tuple[Dict[Module, Dict[device, Tuple[Tensor, ...]]], Tensor]: ...
+) -> tuple[dict[Module, dict[device, tuple[Tensor, ...]]], Tensor]: ...
 
 
 def _forward_layer_distributed_eval(
@@ -270,8 +259,8 @@ def _forward_layer_distributed_eval(
     forward_hook_with_return: bool = False,
     require_layer_grads: bool = False,
 ) -> Union[
-    Tuple[Dict[Module, Dict[device, Tuple[Tensor, ...]]], Tensor],
-    Dict[Module, Dict[device, Tuple[Tensor, ...]]],
+    tuple[dict[Module, dict[device, tuple[Tensor, ...]]], Tensor],
+    dict[Module, dict[device, tuple[Tensor, ...]]],
 ]:
     r"""
     A helper function that allows to set a hook on model's `layer`, run the forward
@@ -283,12 +272,12 @@ def _forward_layer_distributed_eval(
     This is especially useful when we execute forward pass in a distributed setting,
     using `DataParallel`s for example.
     """
-    saved_layer: Dict[Module, Dict[device, Tuple[Tensor, ...]]] = defaultdict(dict)
+    saved_layer: dict[Module, dict[device, tuple[Tensor, ...]]] = defaultdict(dict)
     lock = threading.Lock()
     # pyre-fixme[9]: all_layers has type `List[Module]`; used as
     #  `Union[List[Variable[ModuleOrModuleList <: [Module, List[Module]]]],
     #  Variable[ModuleOrModuleList <: [Module, List[Module]]]]`.
-    all_layers: List[Module] = [layer] if isinstance(layer, Module) else layer
+    all_layers: list[Module] = [layer] if isinstance(layer, Module) else layer
 
     # Set a forward hook on specified module and run forward pass to
     # get layer output tensor(s).
@@ -390,10 +379,10 @@ def _forward_layer_distributed_eval(
 
 
 def _gather_distributed_tensors(
-    saved_layer: Dict[device, Tuple[Tensor, ...]],
-    device_ids: Union[None, List[int]] = None,
-    key_list: Union[None, List[device]] = None,
-) -> Tuple[Tensor, ...]:
+    saved_layer: dict[device, tuple[Tensor, ...]],
+    device_ids: Union[None, list[int]] = None,
+    key_list: Union[None, list[device]] = None,
+) -> tuple[Tensor, ...]:
     r"""
     A helper function to concatenate intermediate layer results stored on
     different devices in `saved_layer`. `saved_layer` is a dictionary that
@@ -413,9 +402,9 @@ def _gather_distributed_tensors(
 def _extract_device_ids(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     forward_fn: Callable,
-    saved_layer: Dict[Module, Dict[device, Tuple[Tensor, ...]]],
-    device_ids: Union[None, List[int]],
-) -> Union[None, List[int]]:
+    saved_layer: dict[Module, dict[device, tuple[Tensor, ...]]],
+    device_ids: Union[None, list[int]],
+) -> Union[None, list[int]]:
     r"""
     A helper function to extract device_ids from `forward_function` in case it is
     provided as part of a `DataParallel` model or if is accessible from
@@ -451,30 +440,30 @@ def _extract_device_ids(
 def _forward_layer_eval_with_neuron_grads(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     forward_fn: Callable,
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    inputs: Union[Tensor, tuple[Tensor, ...]],
     layer: Module,
     additional_forward_args: Optional[object] = None,
     *,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
-    gradient_neuron_selector: Union[int, Tuple[Union[int, slice], ...], Callable],
+    gradient_neuron_selector: Union[int, tuple[Union[int, slice], ...], Callable],
     grad_enabled: bool = False,
-    device_ids: Union[None, List[int]] = None,
+    device_ids: Union[None, list[int]] = None,
     attribute_to_layer_input: bool = False,
-) -> Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...]]: ...
+) -> tuple[tuple[Tensor, ...], tuple[Tensor, ...]]: ...
 
 
 @typing.overload
 def _forward_layer_eval_with_neuron_grads(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     forward_fn: Callable,
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
-    layer: List[Module],
+    inputs: Union[Tensor, tuple[Tensor, ...]],
+    layer: list[Module],
     additional_forward_args: Optional[object] = None,
     gradient_neuron_selector: None = None,
     grad_enabled: bool = False,
-    device_ids: Union[None, List[int]] = None,
+    device_ids: Union[None, list[int]] = None,
     attribute_to_layer_input: bool = False,
-) -> List[Tuple[Tensor, ...]]: ...
+) -> list[tuple[Tensor, ...]]: ...
 
 
 @typing.overload
@@ -483,32 +472,32 @@ def _forward_layer_eval_with_neuron_grads(
 def _forward_layer_eval_with_neuron_grads(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     forward_fn: Callable,
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    inputs: Union[Tensor, tuple[Tensor, ...]],
     layer: Module,
     additional_forward_args: Optional[object] = None,
     gradient_neuron_selector: None = None,
     grad_enabled: bool = False,
-    device_ids: Union[None, List[int]] = None,
+    device_ids: Union[None, list[int]] = None,
     attribute_to_layer_input: bool = False,
-) -> Tuple[Tensor, ...]: ...
+) -> tuple[Tensor, ...]: ...
 
 
 def _forward_layer_eval_with_neuron_grads(
     forward_fn: Callable[..., object],
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    inputs: Union[Tensor, tuple[Tensor, ...]],
     layer: ModuleOrModuleList,
     additional_forward_args: Optional[object] = None,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     gradient_neuron_selector: Union[
-        None, int, Tuple[Union[int, slice], ...], Callable
+        None, int, tuple[Union[int, slice], ...], Callable
     ] = None,
     grad_enabled: bool = False,
-    device_ids: Union[None, List[int]] = None,
+    device_ids: Union[None, list[int]] = None,
     attribute_to_layer_input: bool = False,
 ) -> Union[
-    Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...]],
-    Tuple[Tensor, ...],
-    List[Tuple[Tensor, ...]],
+    tuple[tuple[Tensor, ...], tuple[Tensor, ...]],
+    tuple[Tensor, ...],
+    list[tuple[Tensor, ...]],
 ]:
     """
     This method computes forward evaluation for a particular layer using a
@@ -569,19 +558,19 @@ def compute_layer_gradients_and_eval(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     forward_fn: Callable,
     layer: Module,
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    inputs: Union[Tensor, tuple[Tensor, ...]],
     target_ind: TargetType = None,
     additional_forward_args: Optional[object] = None,
     *,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
-    gradient_neuron_selector: Union[int, Tuple[Union[int, slice], ...], Callable],
-    device_ids: Union[None, List[int]] = None,
+    gradient_neuron_selector: Union[int, tuple[Union[int, slice], ...], Callable],
+    device_ids: Union[None, list[int]] = None,
     attribute_to_layer_input: bool = False,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     output_fn: Union[None, Callable] = None,
-    grad_kwargs: Optional[Dict[str, Any]] = None,
+    grad_kwargs: Optional[dict[str, Any]] = None,
     offload_to_cpu: bool = False,
-) -> Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...], Tuple[Tensor, ...]]: ...
+) -> tuple[tuple[Tensor, ...], tuple[Tensor, ...], tuple[Tensor, ...]]: ...
 
 
 @typing.overload
@@ -590,18 +579,18 @@ def compute_layer_gradients_and_eval(
 def compute_layer_gradients_and_eval(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     forward_fn: Callable,
-    layer: List[Module],
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    layer: list[Module],
+    inputs: Union[Tensor, tuple[Tensor, ...]],
     target_ind: TargetType = None,
     additional_forward_args: Optional[object] = None,
     gradient_neuron_selector: None = None,
-    device_ids: Union[None, List[int]] = None,
+    device_ids: Union[None, list[int]] = None,
     attribute_to_layer_input: bool = False,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     output_fn: Union[None, Callable] = None,
-    grad_kwargs: Optional[Dict[str, Any]] = None,
+    grad_kwargs: Optional[dict[str, Any]] = None,
     offload_to_cpu: bool = False,
-) -> Tuple[List[Tuple[Tensor, ...]], List[Tuple[Tensor, ...]]]: ...
+) -> tuple[list[tuple[Tensor, ...]], list[tuple[Tensor, ...]]]: ...
 
 
 @typing.overload
@@ -611,40 +600,40 @@ def compute_layer_gradients_and_eval(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     forward_fn: Callable,
     layer: Module,
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    inputs: Union[Tensor, tuple[Tensor, ...]],
     target_ind: TargetType = None,
     additional_forward_args: Optional[object] = None,
     gradient_neuron_selector: None = None,
-    device_ids: Union[None, List[int]] = None,
+    device_ids: Union[None, list[int]] = None,
     attribute_to_layer_input: bool = False,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     output_fn: Union[None, Callable] = None,
-    grad_kwargs: Optional[Dict[str, Any]] = None,
+    grad_kwargs: Optional[dict[str, Any]] = None,
     offload_to_cpu: bool = False,
-) -> Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...]]: ...
+) -> tuple[tuple[Tensor, ...], tuple[Tensor, ...]]: ...
 
 
 def compute_layer_gradients_and_eval(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     forward_fn: Callable,
     layer: Module | list[Module],
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    inputs: Union[Tensor, tuple[Tensor, ...]],
     target_ind: TargetType = None,
     additional_forward_args: Optional[object] = None,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     gradient_neuron_selector: Union[
-        None, int, Tuple[Union[int, slice], ...], Callable
+        None, int, tuple[Union[int, slice], ...], Callable
     ] = None,
-    device_ids: Union[None, List[int]] = None,
+    device_ids: Union[None, list[int]] = None,
     attribute_to_layer_input: bool = False,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     output_fn: Union[None, Callable] = None,
-    grad_kwargs: Optional[Dict[str, Any]] = None,
+    grad_kwargs: Optional[dict[str, Any]] = None,
     offload_to_cpu: bool = False,
 ) -> Union[
-    Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...]],
-    Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...], Tuple[Tensor, ...]],
-    Tuple[List[Tuple[Tensor, ...]], List[Tuple[Tensor, ...]]],
+    tuple[tuple[Tensor, ...], tuple[Tensor, ...]],
+    tuple[tuple[Tensor, ...], tuple[Tensor, ...], tuple[Tensor, ...]],
+    tuple[list[tuple[Tensor, ...]], list[tuple[Tensor, ...]]],
 ]:
     r"""
     Computes gradients of the output with respect to a given layer as well
@@ -695,12 +684,12 @@ def compute_layer_gradients_and_eval(
         - **evals**:
             Target layer output for given input.
     """
-    all_layers: List[Module] = [layer] if isinstance(layer, Module) else layer
+    all_layers: list[Module] = [layer] if isinstance(layer, Module) else layer
 
     with torch.autograd.set_grad_enabled(True):
         # saved_layer is a dictionary mapping device to a tuple of
         # layer evaluations on that device.
-        saved_layer: Dict[Module, Dict[device, Tuple[Tensor, ...]]]
+        saved_layer: dict[Module, dict[device, tuple[Tensor, ...]]]
         saved_layer, output = _forward_layer_distributed_eval(
             forward_fn,
             inputs,
@@ -724,11 +713,11 @@ def compute_layer_gradients_and_eval(
         key_list = _sort_key_list(
             list(next(iter(saved_layer.values())).keys()), device_ids
         )
-        all_outputs: Union[Tuple[Tensor, ...], List[Tuple[Tensor, ...]]]
+        all_outputs: Union[tuple[Tensor, ...], list[tuple[Tensor, ...]]]
 
         def _get_layer_output(
             single_layer: Module, device_id: device
-        ) -> Tuple[Tensor, ...]:
+        ) -> tuple[Tensor, ...]:
             layer_out = saved_layer[single_layer][device_id]
             if output_fn is not None:
                 layer_out = output_fn(layer_out)
@@ -784,7 +773,7 @@ def compute_layer_gradients_and_eval(
             )
 
         offset = 0
-        all_grads: List[Tuple[Tensor, ...]] = []
+        all_grads: list[tuple[Tensor, ...]] = []
         for single_layer in all_layers:
             num_tensors = len(next(iter(saved_layer[single_layer].values())))
             curr_saved_grads = [
@@ -807,7 +796,7 @@ def compute_layer_gradients_and_eval(
                 reduced = tuple(t.cpu() for t in reduced)
             all_grads.append(reduced)
 
-        layer_grads: Union[Tuple[Tensor, ...], List[Tuple[Tensor, ...]]]
+        layer_grads: Union[tuple[Tensor, ...], list[tuple[Tensor, ...]]]
         layer_grads = all_grads
         if isinstance(layer, Module):
             layer_grads = all_grads[0]
@@ -820,8 +809,8 @@ def compute_layer_gradients_and_eval(
                 inputs, saved_layer[layer], key_list, gradient_neuron_selector
             )
             return (
-                cast(Tuple[Tensor, ...], layer_grads),
-                cast(Tuple[Tensor, ...], all_outputs),
+                cast(tuple[Tensor, ...], layer_grads),
+                cast(tuple[Tensor, ...], all_outputs),
                 inp_grads,
             )
     return layer_grads, all_outputs  # type: ignore
@@ -831,10 +820,10 @@ def construct_neuron_grad_fn(
     layer: Module,
     neuron_selector: Union[
         int,
-        Tuple[Union[int, SliceIntType], ...],
+        tuple[Union[int, SliceIntType], ...],
         Callable[..., Tensor],
     ],
-    device_ids: Union[None, List[int]] = None,
+    device_ids: Union[None, list[int]] = None,
     attribute_to_neuron_input: bool = False,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
 ) -> Callable:
@@ -844,7 +833,7 @@ def construct_neuron_grad_fn(
         inputs: TensorOrTupleOfTensorsGeneric,
         target_ind: TargetType = None,
         additional_forward_args: Optional[object] = None,
-    ) -> Tuple[Tensor, ...]:
+    ) -> tuple[Tensor, ...]:
         _, grads = _forward_layer_eval_with_neuron_grads(
             forward_fn,
             inputs,
@@ -877,12 +866,12 @@ def _extract_parameters_from_layers(layer_modules):
 
 def _compute_jacobian_wrt_params(
     model: Module,
-    inputs: Tuple[Any, ...],
+    inputs: tuple[Any, ...],
     labels: Optional[Tensor] = None,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     loss_fn: Optional[Union[Module, Callable]] = None,
-    layer_modules: Optional[List[Module]] = None,
-) -> Tuple[Tensor, ...]:
+    layer_modules: Optional[list[Module]] = None,
+) -> tuple[Tensor, ...]:
     r"""
     Computes the Jacobian of a batch of test examples given a model, and optional
     loss function and target labels. This method is equivalent to calculating the
@@ -951,13 +940,13 @@ def _compute_jacobian_wrt_params(
 
 def _compute_jacobian_wrt_params_with_sample_wise_trick(
     model: Module,
-    inputs: Tuple[Any, ...],
+    inputs: tuple[Any, ...],
     labels: Optional[Tensor] = None,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     loss_fn: Optional[Union[Module, Callable]] = None,
     reduction_type: Optional[str] = "sum",
-    layer_modules: Optional[List[Module]] = None,
-) -> Tuple[Any, ...]:
+    layer_modules: Optional[list[Module]] = None,
+) -> tuple[Any, ...]:
     r"""
     Computes the Jacobian of a batch of test examples given a model, and optional
     loss function and target labels. This method uses sample-wise gradients per

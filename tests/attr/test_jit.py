@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import unittest
 from enum import Enum
-from typing import Any, Callable, cast, Dict, Tuple, Type
+from typing import Any, Callable, cast
 
 import torch
 from captum._utils.common import (
@@ -90,8 +90,8 @@ class JITMeta(type):
     def __new__(
         metacls,
         name: str,
-        bases: Tuple[Type[Any], ...],
-        attrs: Dict[str, Callable[..., None]],
+        bases: tuple[type[Any], ...],
+        attrs: dict[str, Callable[..., None]],
     ) -> JITMeta:
         for test_config in config:
             (
@@ -133,9 +133,9 @@ class JITMeta(type):
     @deep_copy_args
     def make_single_jit_test(
         metacls,
-        algorithm: Type[Attribution],
+        algorithm: type[Attribution],
         model: Module,
-        args: Dict[str, Any],
+        args: dict[str, Any],
         noise_tunnel: bool,
         baseline_distr: bool,
         mode: JITCompareMode,
@@ -181,7 +181,7 @@ class JITMeta(type):
                 or JITCompareMode.data_parallel_jit_trace
             ):
                 formatted_inputs = _format_tensor_into_tuples(args["inputs"])
-                additional_args: Tuple[Any, ...] = (
+                additional_args: tuple[Any, ...] = (
                     # pyrefly: ignore [bad-assignment]
                     _format_additional_forward_args(args["additional_forward_args"])
                     if "additional_forward_args" in args

@@ -10,7 +10,7 @@ import os
 import pickle
 import warnings
 from contextlib import AbstractContextManager, nullcontext
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import numpy as np
 import torch
@@ -29,9 +29,9 @@ class CAV:
 
     def __init__(
         self,
-        concepts: List[Concept],
+        concepts: list[Concept],
         layer: str,
-        stats: Optional[Dict[str, Any]] = None,
+        stats: Optional[dict[str, Any]] = None,
         save_path: str = "./cav/",
         model_id: str = "default_model_id",
     ) -> None:
@@ -64,7 +64,7 @@ class CAV:
 
     @staticmethod
     def assemble_save_path(
-        path: str, model_id: str, concepts: List[Concept], layer: str
+        path: str, model_id: str, concepts: list[Concept], layer: str
     ) -> str:
         r"""
         A utility method for assembling filename and its path, from
@@ -160,7 +160,7 @@ class CAV:
 
     @staticmethod
     def load(
-        cavs_path: str, model_id: str, concepts: List[Concept], layer: str
+        cavs_path: str, model_id: str, concepts: list[Concept], layer: str
     ) -> Optional["CAV"]:
         r"""
         Loads CAV dictionary from a pickle file for given input
@@ -191,7 +191,7 @@ class CAV:
         if os.path.exists(cavs_path):
             ctx: AbstractContextManager[None, None]
             if hasattr(torch.serialization, "safe_globals"):
-                safe_globals: List[Any] = [np.ndarray, np.dtype]
+                safe_globals: list[Any] = [np.ndarray, np.dtype]
                 for numpy_core in (
                     getattr(np, "core", None),
                     getattr(np, "_core", None),

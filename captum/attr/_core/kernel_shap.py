@@ -7,7 +7,7 @@
 
 # pyre-strict
 
-from typing import Any, Callable, cast, Generator, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Generator, Optional, Union
 
 import torch
 from captum._utils.common import _reduce_list, _run_forward
@@ -64,7 +64,7 @@ class KernelShap(Lime):
         baselines: BaselineType = None,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
-        feature_mask: Union[None, Tensor, Tuple[Tensor, ...]] = None,
+        feature_mask: Union[None, Tensor, tuple[Tensor, ...]] = None,
         n_samples: int = 25,
         perturbations_per_eval: int = 1,
         return_input_shape: bool = True,
@@ -341,7 +341,7 @@ class KernelShap(Lime):
 
     def kernel_shap_perturb_generator(
         self,
-        original_inp: Union[Tensor, Tuple[Tensor, ...]],
+        original_inp: Union[Tensor, tuple[Tensor, ...]],
         **kwargs: object,
     ) -> Generator[Tensor, None, None]:
         r"""
@@ -434,7 +434,7 @@ class RandomBaselineKernelShap(KernelShap):
         baselines: BaselineType,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
-        feature_mask: Union[None, Tensor, Tuple[Tensor, ...]] = None,
+        feature_mask: Union[None, Tensor, tuple[Tensor, ...]] = None,
         n_samples: int = 25,
         perturbations_per_eval: int = 1,
         return_input_shape: bool = True,
@@ -660,11 +660,11 @@ class RandomBaselineKernelShap(KernelShap):
     def _attribute_batch(
         self,
         inputs: TensorOrTupleOfTensorsGeneric,
-        formatted_inputs: Tuple[Tensor, ...],
-        baselines: Tuple[Union[Tensor, int, float], ...],
+        formatted_inputs: tuple[Tensor, ...],
+        baselines: tuple[Union[Tensor, int, float], ...],
         target: TargetType,
         additional_forward_args: Optional[object],
-        feature_mask: Tuple[Tensor, ...],
+        feature_mask: tuple[Tensor, ...],
         n_samples: int,
         perturbations_per_eval: int,
         return_input_shape: bool,
@@ -682,7 +682,7 @@ class RandomBaselineKernelShap(KernelShap):
         )
 
         is_inputs_tuple = isinstance(inputs, tuple)
-        output_list: List[TensorOrTupleOfTensorsGeneric] = []
+        output_list: list[TensorOrTupleOfTensorsGeneric] = []
         for (
             curr_inps,
             curr_target,
@@ -716,13 +716,13 @@ class RandomBaselineKernelShap(KernelShap):
 
     def _validate_baseline_distribution(
         self,
-        inputs: Tuple[Tensor, ...],
-        baselines: Tuple[Union[Tensor, int, float], ...],
+        inputs: tuple[Tensor, ...],
+        baselines: tuple[Union[Tensor, int, float], ...],
     ) -> int:
         assert len(inputs) == len(
             baselines
         ), "Must provide the same number of baseline entries as input tensors."
-        baseline_counts: List[int] = []
+        baseline_counts: list[int] = []
         for input, baseline in zip(inputs, baselines):
             if isinstance(baseline, Tensor):
                 assert input.dim() == baseline.dim(), (
@@ -785,8 +785,8 @@ class RandomBaselineKernelShap(KernelShap):
             )
 
         baseline_indices = self._sample_baseline_indices(original_inputs[0], **kwargs)
-        baselines = cast(Tuple[Union[Tensor, int, float], ...], kwargs["baselines"])
-        feature_mask = cast(Tuple[Tensor, ...], kwargs["feature_mask"])
+        baselines = cast(tuple[Union[Tensor, int, float], ...], kwargs["baselines"])
+        feature_mask = cast(tuple[Tensor, ...], kwargs["feature_mask"])
         return cast(
             TensorOrTupleOfTensorsGeneric,
             tuple(

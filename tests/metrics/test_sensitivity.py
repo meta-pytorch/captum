@@ -8,7 +8,7 @@
 # pyre-strict
 
 import typing
-from typing import Callable, List, Optional, Tuple, Union
+from typing import Callable, Optional, Union
 
 import torch
 from captum._utils.typing import BaselineType, TargetType, TensorOrTupleOfTensorsGeneric
@@ -34,7 +34,7 @@ from torch import Tensor
 
 
 @typing.overload
-def _perturb_func(inputs: Tuple[Tensor, ...]) -> Tuple[Tensor, ...]: ...
+def _perturb_func(inputs: tuple[Tensor, ...]) -> tuple[Tensor, ...]: ...
 
 
 @typing.overload
@@ -42,8 +42,8 @@ def _perturb_func(inputs: Tensor) -> Tensor: ...
 
 
 def _perturb_func(
-    inputs: Union[Tensor, Tuple[Tensor, ...]],
-) -> Union[Tensor, Tuple[Tensor, ...]]:
+    inputs: Union[Tensor, tuple[Tensor, ...]],
+) -> Union[Tensor, tuple[Tensor, ...]]:
     def perturb_ratio(input: Tensor) -> Tensor:
         return (
             torch.arange(-torch.numel(input[0]) // 2, torch.numel(input[0]) // 2)
@@ -177,7 +177,7 @@ class Test(BaseTest):
         input = torch.arange(1.0, 13.0).view(4, 3)
 
         additional_forward_args = (None, True)
-        targets: List[Tuple[int, ...]] = [(0, 1, 1), (0, 1, 1), (1, 1, 1), (0, 1, 1)]
+        targets: list[tuple[int, ...]] = [(0, 1, 1), (0, 1, 1), (1, 1, 1), (0, 1, 1)]
 
         ig = IntegratedGradients(model)
         self.sensitivity_max_assert(
@@ -197,7 +197,7 @@ class Test(BaseTest):
         input = torch.arange(1.0, 16.0).view(5, 3)
 
         additional_forward_args = (torch.ones(5, 3).float(), False)
-        targets: List[int] = [0, 0, 0, 0, 0]
+        targets: list[int] = [0, 0, 0, 0, 0]
 
         sa = Saliency(model)
 
@@ -258,7 +258,7 @@ class Test(BaseTest):
         input = torch.arange(1.0, 13.0).view(4, 3)
         baseline = torch.ones(4, 3)
         additional_forward_args = (torch.arange(1, 13).view(4, 3).float(), True)
-        targets: List[Tuple[int, ...]] = [(0, 1, 1), (0, 1, 1), (1, 1, 1), (0, 1, 1)]
+        targets: list[tuple[int, ...]] = [(0, 1, 1), (0, 1, 1), (1, 1, 1), (0, 1, 1)]
         dl = DeepLift(model)
 
         sens1 = self.sensitivity_max_assert(
@@ -292,7 +292,7 @@ class Test(BaseTest):
         model = BasicModel_MultiLayer()
         input = torch.arange(1.0, 7.0).view(2, 3)
         feature_mask = torch.tensor([[0, 0, 1], [0, 1, 1]])
-        target: List[int] = [0, 0]
+        target: list[int] = [0, 0]
 
         fa = FeatureAblation(model)
 
@@ -320,12 +320,12 @@ class Test(BaseTest):
 
     def sensitivity_max_assert(
         self,
-        expl_func: Callable[..., Union[Tensor, Tuple[Tensor, ...]]],
+        expl_func: Callable[..., Union[Tensor, tuple[Tensor, ...]]],
         inputs: TensorOrTupleOfTensorsGeneric,
         expected_sensitivity: Tensor,
         perturb_func: Union[
             Callable[[Tensor], Tensor],
-            Callable[[Tuple[Tensor, ...]], Tuple[Tensor, ...]],
+            Callable[[tuple[Tensor, ...]], tuple[Tensor, ...]],
         ] = _perturb_func,
         n_perturb_samples: int = 5,
         max_examples_per_batch: Optional[int] = None,

@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Callable, List, Optional, Tuple, Union
+from typing import Callable, Optional, Union
 
 from captum._utils.gradient import construct_neuron_grad_fn
 from captum._utils.typing import SliceIntType, TensorOrTupleOfTensorsGeneric
@@ -37,7 +37,7 @@ class NeuronDeconvolution(NeuronAttribution, GradientAttribution):
     """
 
     def __init__(
-        self, model: Module, layer: Module, device_ids: Union[None, List[int]] = None
+        self, model: Module, layer: Module, device_ids: Union[None, list[int]] = None
     ) -> None:
         r"""
         Args:
@@ -68,7 +68,7 @@ class NeuronDeconvolution(NeuronAttribution, GradientAttribution):
         inputs: TensorOrTupleOfTensorsGeneric,
         neuron_selector: Union[
             int,
-            Tuple[Union[int, SliceIntType], ...],
+            tuple[Union[int, SliceIntType], ...],
             Callable[..., Tensor],
         ],
         additional_forward_args: Optional[object] = None,
@@ -198,7 +198,7 @@ class NeuronGuidedBackprop(NeuronAttribution, GradientAttribution):
     """
 
     def __init__(
-        self, model: Module, layer: Module, device_ids: Union[None, List[int]] = None
+        self, model: Module, layer: Module, device_ids: Union[None, list[int]] = None
     ) -> None:
         r"""
         Args:
@@ -226,7 +226,7 @@ class NeuronGuidedBackprop(NeuronAttribution, GradientAttribution):
         inputs: TensorOrTupleOfTensorsGeneric,
         neuron_selector: Union[
             int,
-            Tuple[Union[int, SliceIntType], ...],
+            tuple[Union[int, SliceIntType], ...],
             Callable[..., Tensor],
         ],
         additional_forward_args: Optional[object] = None,

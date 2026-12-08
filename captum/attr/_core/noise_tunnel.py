@@ -10,14 +10,11 @@ from enum import Enum
 from typing import (
     Any,
     cast,
-    Dict,
     Generic,
-    List,
     Literal,
     Optional,
     overload,
     Sequence,
-    Tuple,
     TypeVar,
     Union,
 )
@@ -54,7 +51,7 @@ class NoiseTunnelType(Enum):
     vargrad = 3
 
 
-SUPPORTED_NOISE_TUNNEL_TYPES: List[str] = list(NoiseTunnelType.__members__.keys())
+SUPPORTED_NOISE_TUNNEL_TYPES: list[str] = list(NoiseTunnelType.__members__.keys())
 
 
 class NoiseTunnel(Attribution, Generic[_AttributionT]):
@@ -185,18 +182,18 @@ class NoiseTunnel(Attribution, Generic[_AttributionT]):
     @log_usage(part_of_slo=True)
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         nt_type: str = "smoothgrad",
         nt_samples: int = 5,
         nt_samples_batch_size: Optional[int] = None,
-        stdevs: Union[float, Tuple[float, ...]] = 1.0,
+        stdevs: Union[float, tuple[float, ...]] = 1.0,
         draw_baseline_from_distrib: bool = False,
         **kwargs: Any,
     ) -> Union[
         Tensor,
-        Tuple[Tensor, Tensor],
-        Tuple[Tensor, ...],
-        Tuple[Tuple[Tensor, ...], Tensor],
+        tuple[Tensor, Tensor],
+        tuple[Tensor, ...],
+        tuple[tuple[Tensor, ...], Tensor],
     ]:
         r"""
         Args:
@@ -306,7 +303,7 @@ class NoiseTunnel(Attribution, Generic[_AttributionT]):
 
             sum_attributions: Sequence[Union[None, Tensor]] = []
             sum_attributions_sq: Sequence[Union[None, Tensor]] = []
-            delta_partial_list: List[Tensor] = []
+            delta_partial_list: list[Tensor] = []
             is_attrib_tuple = is_inputs_tuple
 
             for _ in range(nt_samples_partition):
@@ -331,8 +328,8 @@ class NoiseTunnel(Attribution, Generic[_AttributionT]):
                 self._update_partial_attribution_and_delta(
                     attributions_partial,
                     cast(Tensor, delta_partial),
-                    cast(List[Tensor], sum_attributions),
-                    cast(List[Tensor], sum_attributions_sq),
+                    cast(list[Tensor], sum_attributions),
+                    cast(list[Tensor], sum_attributions_sq),
                     delta_partial_list,
                     nt_samples_batch_size,
                     return_convergence_delta,
@@ -362,8 +359,8 @@ class NoiseTunnel(Attribution, Generic[_AttributionT]):
                 self._update_partial_attribution_and_delta(
                     attributions_partial,
                     cast(Tensor, delta_partial),
-                    cast(List[Tensor], sum_attributions),
-                    cast(List[Tensor], sum_attributions_sq),
+                    cast(list[Tensor], sum_attributions),
+                    cast(list[Tensor], sum_attributions_sq),
                     delta_partial_list,
                     nt_samples_remaining,
                     return_convergence_delta,
@@ -412,9 +409,9 @@ class NoiseTunnel(Attribution, Generic[_AttributionT]):
     def _add_noise_to_inputs(
         self,
         nt_samples_partition: int,
-        inputs: Tuple[Tensor, ...],
-        stdevs: Union[float, Tuple[float, ...]],
-    ) -> Tuple[Tensor, ...]:
+        inputs: tuple[Tensor, ...],
+        stdevs: Union[float, tuple[float, ...]],
+    ) -> tuple[Tensor, ...]:
         if isinstance(stdevs, tuple):
             assert len(stdevs) == len(inputs), (
                 "The number of input tensors "
@@ -463,14 +460,14 @@ class NoiseTunnel(Attribution, Generic[_AttributionT]):
 
     @staticmethod
     def _update_sum_attribution_and_sq(
-        sum_attribution: List[Tensor],
-        sum_attribution_sq: List[Tensor],
+        sum_attribution: list[Tensor],
+        sum_attribution_sq: list[Tensor],
         attribution: Tensor,
         i: int,
         nt_samples_batch_size_inter: int,
     ) -> None:
         bsz = attribution.shape[0] // nt_samples_batch_size_inter
-        attribution_shape = cast(Tuple[int, ...], (bsz, nt_samples_batch_size_inter))
+        attribution_shape = cast(tuple[int, ...], (bsz, nt_samples_batch_size_inter))
         if len(attribution.shape) > 1:
             attribution_shape += tuple(attribution.shape[1:])
 
@@ -493,11 +490,11 @@ class NoiseTunnel(Attribution, Generic[_AttributionT]):
 
     def _compute_partial_attribution(
         self,
-        inputs_with_noise_partition: Tuple[Tensor, ...],
+        inputs_with_noise_partition: tuple[Tensor, ...],
         kwargs_partition: object,
         is_inputs_tuple: bool,
         return_convergence_delta: bool,
-    ) -> Tuple[Tuple[Tensor, ...], bool, Union[None, Tensor]]:
+    ) -> tuple[tuple[Tensor, ...], bool, Union[None, Tensor]]:
         attr_func = self.attribution_method.attribute
         # smoothgrad_Attr(x) = 1 / n * sum(Attr(x + N(0, sigma^2))
         # NOTE: using __wrapped__ such that it does not log the inner logs
@@ -520,7 +517,7 @@ class NoiseTunnel(Attribution, Generic[_AttributionT]):
         attributions = _format_tensor_into_tuples(attributions)
 
         return (
-            cast(Tuple[Tensor, ...], attributions),
+            cast(tuple[Tensor, ...], attributions),
             cast(bool, is_attrib_tuple),
             delta,
         )
@@ -528,8 +525,8 @@ class NoiseTunnel(Attribution, Generic[_AttributionT]):
     @staticmethod
     def _expand_partial(
         nt_samples_partition: int,
-        kwargs_partial: Dict[str, Any],
-        inputs: Tuple[Tensor, ...],
+        kwargs_partial: dict[str, Any],
+        inputs: tuple[Tensor, ...],
         draw_baseline_from_distrib: bool,
     ) -> None:
         # if the algorithm supports targets, baselines and/or
@@ -548,10 +545,10 @@ class NoiseTunnel(Attribution, Generic[_AttributionT]):
 
     @staticmethod
     def _compute_smoothing(
-        expected_attributions: Tuple[Union[Tensor], ...],
-        expected_attributions_sq: Tuple[Union[Tensor], ...],
+        expected_attributions: tuple[Union[Tensor], ...],
+        expected_attributions_sq: tuple[Union[Tensor], ...],
         nt_type: str,
-    ) -> Tuple[Tensor, ...]:
+    ) -> tuple[Tensor, ...]:
         if NoiseTunnelType[nt_type] == NoiseTunnelType.smoothgrad:
             return expected_attributions
 
@@ -569,11 +566,11 @@ class NoiseTunnel(Attribution, Generic[_AttributionT]):
 
     def _update_partial_attribution_and_delta(
         self,
-        attributions_partial: Tuple[Tensor, ...],
+        attributions_partial: tuple[Tensor, ...],
         delta_partial: Tensor,
-        sum_attributions: List[Tensor],
-        sum_attributions_sq: List[Tensor],
-        delta_partial_list: List[Tensor],
+        sum_attributions: list[Tensor],
+        sum_attributions_sq: list[Tensor],
+        delta_partial_list: list[Tensor],
         nt_samples_partial: int,
         return_convergence_delta: bool,
     ) -> None:
@@ -590,15 +587,15 @@ class NoiseTunnel(Attribution, Generic[_AttributionT]):
 
     def _apply_checks_and_return_attributions(
         self,
-        attributions: Tuple[Tensor, ...],
+        attributions: tuple[Tensor, ...],
         is_attrib_tuple: bool,
         return_convergence_delta: bool,
         delta: Union[None, Tensor],
     ) -> Union[
         Tensor,
-        Tuple[Tensor, Tensor],
-        Tuple[Tensor, ...],
-        Tuple[Tuple[Tensor, ...], Tensor],
+        tuple[Tensor, Tensor],
+        tuple[Tensor, ...],
+        tuple[tuple[Tensor, ...], Tensor],
     ]:
         attributions_tuple = _format_output(is_attrib_tuple, attributions)
 
@@ -610,9 +607,9 @@ class NoiseTunnel(Attribution, Generic[_AttributionT]):
         return cast(
             Union[
                 Tensor,
-                Tuple[Tensor, Tensor],
-                Tuple[Tensor, ...],
-                Tuple[Tuple[Tensor, ...], Tensor],
+                tuple[Tensor, Tensor],
+                tuple[Tensor, ...],
+                tuple[tuple[Tensor, ...], Tensor],
             ],
             ret,
         )

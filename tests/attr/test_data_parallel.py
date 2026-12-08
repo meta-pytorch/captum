@@ -9,7 +9,7 @@
 import copy
 import os
 from enum import Enum
-from typing import Any, Callable, cast, Dict, List, Optional, Tuple, Type
+from typing import Any, Callable, cast, Optional
 
 import torch
 import torch.distributed as dist
@@ -69,7 +69,7 @@ class DataParallelCompareMode(Enum):
 
 class DataParallelMeta(type):
     def __new__(
-        metacls, name: str, bases: Tuple[Type[Any], ...], attrs: Dict[str, Any]
+        metacls, name: str, bases: tuple[type[Any], ...], attrs: dict[str, Any]
     ) -> "DataParallelMeta":
         for test_config in config:
             (
@@ -119,10 +119,10 @@ class DataParallelMeta(type):
     @deep_copy_args
     def make_single_dp_test(
         metacls,
-        algorithm: Type[Attribution],
+        algorithm: type[Attribution],
         model: Module,
         target_layer: Optional[str],
-        args: Dict[str, Any],
+        args: dict[str, Any],
         dp_delta: float,
         noise_tunnel: bool,
         baseline_distr: bool,
@@ -211,10 +211,10 @@ class DataParallelMeta(type):
 def _get_dp_test_args(
     cuda_model: Module,
     model: Module,
-    cuda_args: Dict[str, Any],
-    args: Dict[str, Any],
+    cuda_args: dict[str, Any],
+    args: dict[str, Any],
     mode: DataParallelCompareMode,
-) -> Tuple[Module, Module, Dict[str, Any], Dict[str, Any], Optional[List[int]]]:
+) -> tuple[Module, Module, dict[str, Any], dict[str, Any], Optional[list[int]]]:
     # Initialize models based on DataParallelCompareMode
     alt_device_ids = None
     if mode is DataParallelCompareMode.cpu_cuda:
@@ -249,18 +249,18 @@ def _get_dp_test_args(
 
 
 def _get_dp_attr_methods(
-    algorithm: Type[Attribution],
+    algorithm: type[Attribution],
     target_layer: Optional[str],
     model_1: Module,
     model_2: Module,
     cuda_model: Module,
-    alt_device_ids: Optional[List[int]],
+    alt_device_ids: Optional[list[int]],
     noise_tunnel: bool,
-) -> Tuple[Attribution, Attribution]:
+) -> tuple[Attribution, Attribution]:
     attr_method_1: Attribution
     attr_method_2: Attribution
     if target_layer:
-        internal_algorithm = cast(Type[InternalAttribution[Module]], algorithm)
+        internal_algorithm = cast(type[InternalAttribution[Module]], algorithm)
         attr_method_1 = internal_algorithm(
             model_1, get_target_layer(model_1, target_layer)
         )

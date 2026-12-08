@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Callable, List, Optional, Tuple, Union
+from typing import Callable, Optional, Union
 
 from captum._utils.gradient import construct_neuron_grad_fn
 from captum._utils.typing import SliceIntType, TensorOrTupleOfTensorsGeneric
@@ -34,7 +34,7 @@ class NeuronIntegratedGradients(NeuronAttribution, GradientAttribution):
         self,
         forward_func: Callable[..., Tensor],
         layer: Module,
-        device_ids: Union[None, List[int]] = None,
+        device_ids: Union[None, list[int]] = None,
         multiply_by_inputs: bool = True,
     ) -> None:
         r"""
@@ -82,10 +82,10 @@ class NeuronIntegratedGradients(NeuronAttribution, GradientAttribution):
         inputs: TensorOrTupleOfTensorsGeneric,
         neuron_selector: Union[
             int,
-            Tuple[Union[int, SliceIntType], ...],
+            tuple[Union[int, SliceIntType], ...],
             Callable[..., Tensor],
         ],
-        baselines: Union[None, Tensor, Tuple[Tensor, ...]] = None,
+        baselines: Union[None, Tensor, tuple[Tensor, ...]] = None,
         additional_forward_args: Optional[object] = None,
         n_steps: int = 50,
         method: str = "gausslegendre",

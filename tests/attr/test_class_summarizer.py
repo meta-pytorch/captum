@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import List, Optional, Tuple, Union
+from typing import Optional, Union
 
 import torch
 from captum.attr import ClassSummarizer, CommonStats
@@ -18,9 +18,9 @@ from torch import Tensor
 class Test(BaseTest):
     def class_test(
         self,
-        data: List[Tuple[Tuple[Tensor, ...], object]],
-        classes: List[object],
-        x_sizes: Tuple[Tuple[int, ...], ...],
+        data: list[tuple[tuple[Tensor, ...], object]],
+        classes: list[object],
+        x_sizes: tuple[tuple[int, ...], ...],
     ) -> None:
         summarizer = ClassSummarizer(stats=CommonStats())
         for x, y in data:
@@ -64,7 +64,7 @@ class Test(BaseTest):
             ((3, 2, 10, 3), (1,)),
             # ((20,),),
         ]
-        list_of_classes: List[List[object]] = [
+        list_of_classes: list[list[object]] = [
             list(range(100)),
             ["%d" % i for i in range(100)],
             list(range(300, 400)),
@@ -75,8 +75,8 @@ class Test(BaseTest):
                 def create_batch_labels(
                     batch_idx: int,
                     batch_size: Optional[int] = batch_size,
-                    classes: List[object] = classes,
-                ) -> Union[object, List[object]]:
+                    classes: list[object] = classes,
+                ) -> Union[object, list[object]]:
                     if batch_size is None:
                         # batch_size = 1
                         return classes[batch_idx]

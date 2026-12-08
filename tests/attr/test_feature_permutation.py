@@ -7,7 +7,7 @@
 
 # pyre-strict
 
-from typing import Any, Callable, List, Tuple
+from typing import Any, Callable
 
 import torch
 from captum.attr._core.feature_permutation import _permute_feature, FeaturePermutation
@@ -50,7 +50,7 @@ class Test(BaseTest):
 
     def test_perm_fn_single_feature(self) -> None:
         batch_size = 2
-        sizes_to_test: List[Tuple[int, ...]] = [(10,), (4, 5), (3, 4, 5)]
+        sizes_to_test: list[tuple[int, ...]] = [(10,), (4, 5), (3, 4, 5)]
         for inp_size in sizes_to_test:
             inp = torch.randn((batch_size,) + inp_size)
             flat_mask = torch.zeros_like(inp[0]).flatten().bool()
@@ -114,7 +114,7 @@ class Test(BaseTest):
         # dimensions are implied to be = 1
         #
         # Here I write them explicitly for clarity
-        mask_sizes: List[Tuple[int, ...]] = [
+        mask_sizes: list[tuple[int, ...]] = [
             # dims = 1
             (1, 20, 30),
             (3, 1, 30),
@@ -244,7 +244,7 @@ class Test(BaseTest):
         # shard PG's collective count. run_forward_on_skip=True must keep the
         # forward count identical to the no-skip case so every rank stays in
         # lockstep, while the skipped group's attribution stays zero.
-        def make_counting_forward() -> Tuple[Callable[..., Tensor], List[int]]:
+        def make_counting_forward() -> tuple[Callable[..., Tensor], list[int]]:
             calls: list[int] = [0]
 
             def forward_func(x1: Tensor, x2: Tensor) -> Tensor:

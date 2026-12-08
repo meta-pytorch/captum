@@ -7,7 +7,7 @@
 
 # pyre-strict
 
-from typing import Dict, List, no_type_check, Optional, Tuple, Union
+from typing import no_type_check, Optional, Union
 
 import torch
 import torch.nn as nn
@@ -130,7 +130,7 @@ class BasicModel5_MultiArgs(nn.Module):
         self,
         input1: Tensor,
         input2: Tensor,
-        additional_input1: List[int],
+        additional_input1: list[int],
         additional_input2: int = 0,
     ) -> Tensor:
         relu_out1 = F.relu(input1 - 1) * additional_input1[0]
@@ -445,7 +445,7 @@ class BasicModel_GradientLayerAttribution(nn.Module):
     @no_type_check
     def forward(
         self, x: Tensor, add_input: Optional[Tensor] = None
-    ) -> Union[Dict[str, Tensor], Tensor]:
+    ) -> Union[dict[str, Tensor], Tensor]:
         input = x if add_input is None else x + add_input
         lin0_out = self.linear0(input)
         lin1_out = self.linear1(lin0_out)
@@ -487,7 +487,7 @@ class MultiRelu(nn.Module):
         self.relu2 = nn.ReLU(inplace=inplace)
 
     @no_type_check
-    def forward(self, arg1: Tensor, arg2: Tensor) -> Tuple[Tensor, Tensor]:
+    def forward(self, arg1: Tensor, arg2: Tensor) -> tuple[Tensor, Tensor]:
         return (self.relu1(arg1), self.relu2(arg2))
 
 
@@ -644,7 +644,7 @@ class BasicModel_MultiLayer_TupleInput(nn.Module):
         self.model = BasicModel_MultiLayer()
 
     @no_type_check
-    def forward(self, x: Tuple[Tensor, Tensor, Tensor]) -> Tensor:
+    def forward(self, x: tuple[Tensor, Tensor, Tensor]) -> Tensor:
         return self.model(x[0] + x[1] + x[2])
 
 

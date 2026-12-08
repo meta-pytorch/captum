@@ -8,19 +8,7 @@
 # pyre-strict
 import functools
 import warnings
-from typing import (
-    Any,
-    Callable,
-    cast,
-    Dict,
-    Generic,
-    List,
-    Literal,
-    Optional,
-    overload,
-    Tuple,
-    Union,
-)
+from typing import Any, Callable, cast, Generic, Literal, Optional, overload, Union
 
 import torch
 from captum._utils.common import (
@@ -101,7 +89,7 @@ class LayerIntegratedGradients(
         self,
         forward_func: Callable[..., Tensor],
         layer: Any,
-        device_ids: Union[None, List[int]] = None,
+        device_ids: Union[None, list[int]] = None,
         multiply_by_inputs: bool = True,
     ) -> None:
         r"""
@@ -166,15 +154,15 @@ class LayerIntegratedGradients(
         self,
         num_outputs_cumsum: Tensor,
         attribute_to_layer_input: bool,
-        grad_kwargs: Optional[Dict[str, Any]],
-    ) -> Callable[..., Tuple[Tensor, ...]]:
+        grad_kwargs: Optional[dict[str, Any]],
+    ) -> Callable[..., tuple[Tensor, ...]]:
 
         def _gradient_func(
             forward_fn: Callable[..., Tensor],
-            inputs: Union[Tensor, Tuple[Tensor, ...]],
+            inputs: Union[Tensor, tuple[Tensor, ...]],
             target_ind: TargetType = None,
             additional_forward_args: Optional[object] = None,
-        ) -> Tuple[Tensor, ...]:
+        ) -> tuple[Tensor, ...]:
             if self.device_ids is None or len(self.device_ids) == 0:
                 scattered_inputs = (inputs,)
             else:
@@ -187,8 +175,8 @@ class LayerIntegratedGradients(
                     target_gpus=self.device_ids,
                 )
 
-            scattered_inputs_dict: Dict[
-                torch.device, Union[Tensor, Tuple[Tensor, ...]]
+            scattered_inputs_dict: dict[
+                torch.device, Union[Tensor, tuple[Tensor, ...]]
             ] = {
                 scattered_input[0].device: scattered_input
                 for scattered_input in scattered_inputs
@@ -198,10 +186,10 @@ class LayerIntegratedGradients(
 
                 def layer_forward_hook(
                     module: Module,
-                    hook_inputs: Union[Tensor, Tuple[Tensor, ...]],
-                    hook_outputs: Union[None, Tensor, Tuple[Tensor, ...]] = None,
+                    hook_inputs: Union[Tensor, tuple[Tensor, ...]],
+                    hook_outputs: Union[None, Tensor, tuple[Tensor, ...]] = None,
                     layer_idx: int = 0,
-                ) -> Union[Tensor, Tuple[Tensor, ...]]:
+                ) -> Union[Tensor, tuple[Tensor, ...]]:
                     device = _extract_device(module, hook_inputs, hook_outputs)
                     is_layer_tuple = (
                         isinstance(hook_outputs, tuple)
@@ -229,7 +217,7 @@ class LayerIntegratedGradients(
                                 for hook_output in hook_outputs
                             ]
                             return cast(
-                                Union[Tensor, Tuple[Tensor, ...]],
+                                Union[Tensor, tuple[Tensor, ...]],
                                 (
                                     tuple(replaced_outputs)
                                     if isinstance(hook_outputs, tuple)
@@ -237,7 +225,7 @@ class LayerIntegratedGradients(
                                 ),
                             )
                         return cast(
-                            Union[Tensor, Tuple[Tensor, ...]],
+                            Union[Tensor, tuple[Tensor, ...]],
                             replacement_outputs,
                         )
 
@@ -377,7 +365,7 @@ class LayerIntegratedGradients(
     @log_usage(part_of_slo=True)
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         baselines: BaselineType = None,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
@@ -386,11 +374,11 @@ class LayerIntegratedGradients(
         internal_batch_size: Union[None, int] = None,
         return_convergence_delta: bool = False,
         attribute_to_layer_input: bool = False,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
     ) -> Union[
-        Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]],
-        Tuple[
-            Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]],
+        Union[Tensor, tuple[Tensor, ...], list[Union[Tensor, tuple[Tensor, ...]]]],
+        tuple[
+            Union[Tensor, tuple[Tensor, ...], list[Union[Tensor, tuple[Tensor, ...]]]],
             Tensor,
         ],
     ]:
@@ -579,16 +567,16 @@ class LayerIntegratedGradients(
             additional_forward_args
         )
 
-        def flatten_tuple(tup: List[Tuple[Tensor, ...]]) -> Tuple[Tensor, ...]:
+        def flatten_tuple(tup: list[tuple[Tensor, ...]]) -> tuple[Tensor, ...]:
             return tuple(
                 cast(
-                    List[Tensor],
+                    list[Tensor],
                     sum(
                         (
                             (
                                 list(x)
                                 if isinstance(x, (tuple, list))
-                                else cast(List[Tensor], [x])
+                                else cast(list[Tensor], [x])
                             )
                             for x in tup
                         ),
@@ -610,10 +598,10 @@ class LayerIntegratedGradients(
             additional_forward_args=additional_forward_args,
             attribute_to_layer_input=attribute_to_layer_input,
         )
-        input_layer_list: List[Tuple[Tensor, ...]]
+        input_layer_list: list[tuple[Tensor, ...]]
         # if we have one output
         if not isinstance(self.layer, list):
-            input_layer_list = [cast(Tuple[Tensor, ...], inputs_layer)]
+            input_layer_list = [cast(tuple[Tensor, ...], inputs_layer)]
         else:
             input_layer_list = inputs_layer
 
@@ -657,7 +645,7 @@ class LayerIntegratedGradients(
         )
 
         # handle multiple outputs
-        output: List[Tuple[Tensor, ...]] = [
+        output: list[tuple[Tensor, ...]] = [
             tuple(
                 attributions[
                     int(num_outputs_cumsum[i]) : int(num_outputs_cumsum[i + 1])

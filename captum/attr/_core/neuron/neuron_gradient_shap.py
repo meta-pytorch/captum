@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Callable, List, Optional, Tuple, Union
+from typing import Callable, Optional, Union
 
 from captum._utils.gradient import construct_neuron_grad_fn
 from captum._utils.typing import SliceIntType, TensorOrTupleOfTensorsGeneric
@@ -58,7 +58,7 @@ class NeuronGradientShap(NeuronAttribution, GradientAttribution):
         self,
         forward_func: Callable[..., Union[int, float, Tensor]],
         layer: Module,
-        device_ids: Union[None, List[int]] = None,
+        device_ids: Union[None, list[int]] = None,
         multiply_by_inputs: bool = True,
     ) -> None:
         r"""
@@ -104,7 +104,7 @@ class NeuronGradientShap(NeuronAttribution, GradientAttribution):
         inputs: TensorOrTupleOfTensorsGeneric,
         neuron_selector: Union[
             int,
-            Tuple[Union[int, SliceIntType], ...],
+            tuple[Union[int, SliceIntType], ...],
             Callable[..., Tensor],
         ],
         baselines: Union[

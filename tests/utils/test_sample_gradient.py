@@ -7,7 +7,7 @@
 
 # pyre-strict
 
-from typing import Callable, List, Tuple
+from typing import Callable
 
 import torch
 from captum._utils.gradient import apply_gradient_requirements
@@ -64,7 +64,7 @@ class Test(BaseTest):
     def _compare_sample_grads_per_sample(
         self,
         model: Module,
-        inputs: Tuple[Tensor, ...],
+        inputs: tuple[Tensor, ...],
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         loss_fn: Callable,
         loss_type: str = "mean",
@@ -107,7 +107,7 @@ class Test(BaseTest):
 
         # possible candidates for `layer_modules`, which are the modules whose
         # parameters we want to compute sample grads for
-        layer_moduless: List[List[Module]] = [
+        layer_moduless: list[list[Module]] = [
             [model.conv1],
             [model.fc1],
             [model.conv1, model.fc1],

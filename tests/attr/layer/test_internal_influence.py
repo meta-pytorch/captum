@@ -7,7 +7,7 @@
 
 # pyre-unsafe
 import unittest
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Optional, Union
 
 import torch
 from captum._utils.typing import BaselineType
@@ -171,17 +171,17 @@ class Test(BaseTest):
         self,
         model: Module,
         target_layer: Module,
-        test_input: Union[Tensor, Tuple[Tensor, ...]],
+        test_input: Union[Tensor, tuple[Tensor, ...]],
         expected_activation: Union[
             float,
-            List[List[float]],
-            Tuple[List[float], ...],
-            Tuple[List[List[float]], ...],
+            list[list[float]],
+            tuple[list[float], ...],
+            tuple[list[list[float]], ...],
         ],
         baseline: BaselineType = None,
         additional_args: Any = None,
         attribute_to_layer_input: bool = False,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
     ) -> None:
         for internal_batch_size in [None, 5, 20]:
             int_inf = InternalInfluence(model, target_layer)

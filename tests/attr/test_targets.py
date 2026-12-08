@@ -8,7 +8,7 @@
 # pyre-strict
 
 
-from typing import Any, Callable, cast, Dict, List, Optional, Tuple, Type, Union
+from typing import Any, Callable, cast, Optional, Union
 
 import torch
 from captum._utils.common import _format_additional_forward_args
@@ -51,7 +51,7 @@ class TargetsMeta(type):
     """
 
     def __new__(
-        metacls, name: str, bases: Tuple[Type[Any], ...], attrs: Dict[str, Any]
+        metacls, name: str, bases: tuple[type[Any], ...], attrs: dict[str, Any]
     ) -> "TargetsMeta":
         for test_config in config:
             (
@@ -105,10 +105,10 @@ class TargetsMeta(type):
     @deep_copy_args
     def make_single_target_test(
         metacls,
-        algorithm: Type[Attribution],
+        algorithm: type[Attribution],
         model: Module,
         layer: Optional[str],
-        args: Dict[str, Any],
+        args: dict[str, Any],
         target_delta: float,
         noise_tunnel: bool,
         baseline_distr: bool,
@@ -122,9 +122,9 @@ class TargetsMeta(type):
         )
         # Obtains initial arguments to replace with each example
         # individually.
-        original_inputs: Union[Tensor, Tuple[Tensor, ...]] = args["inputs"]
-        original_targets: Union[List[Any], Tensor] = args["target"]
-        original_additional_forward_args: Optional[Tuple[Any, ...]] = (
+        original_inputs: Union[Tensor, tuple[Tensor, ...]] = args["inputs"]
+        original_targets: Union[list[Any], Tensor] = args["target"]
+        original_additional_forward_args: Optional[tuple[Any, ...]] = (
             _format_additional_forward_args(args["additional_forward_args"])
             if "additional_forward_args" in args
             else None
@@ -142,7 +142,7 @@ class TargetsMeta(type):
         def target_test_assert(self: "TestTargets") -> None:
             attr_method: Attribution
             if target_layer:
-                internal_algorithm = cast(Type[InternalAttribution[Module]], algorithm)
+                internal_algorithm = cast(type[InternalAttribution[Module]], algorithm)
                 attr_method = internal_algorithm(model, target_layer)
             else:
                 attr_method = algorithm(model)

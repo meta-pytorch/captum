@@ -8,7 +8,7 @@
 # pyre-strict
 import typing
 import warnings
-from typing import Any, Callable, Iterator, Optional, Tuple, Union
+from typing import Any, Callable, Iterator, Optional, Union
 
 import torch
 from captum._utils.common import (
@@ -115,16 +115,16 @@ def _tuple_splice_range(inputs: None, start: int, end: int) -> None: ...
 
 @typing.overload
 # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-def _tuple_splice_range(inputs: Tuple, start: int, end: int) -> Tuple: ...
+def _tuple_splice_range(inputs: tuple, start: int, end: int) -> tuple: ...
 
 
 def _tuple_splice_range(
     # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-    inputs: Union[None, Tuple],
+    inputs: Union[None, tuple],
     start: int,
     end: int,
     # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-) -> Union[None, Tuple]:
+) -> Union[None, tuple]:
     """
     Splices each tensor element of given tuple (inputs) from range start
     (inclusive) to end (non-inclusive) on its first dimension. If element
@@ -146,7 +146,7 @@ def _batched_generator(
     additional_forward_args: Optional[object] = None,
     target_ind: TargetType = None,
     internal_batch_size: Union[None, int] = None,
-) -> Iterator[Tuple[Tuple[Tensor, ...], Any, TargetType]]:
+) -> Iterator[tuple[tuple[Tensor, ...], Any, TargetType]]:
     """
     Returns a generator which returns corresponding chunks of size internal_batch_size
     for both inputs and additional_forward_args. If batch size is None,

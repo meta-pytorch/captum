@@ -10,12 +10,10 @@
 from collections import UserDict
 from typing import (
     Any,
-    List,
     Literal,
     Optional,
     overload,
     Protocol,
-    Tuple,
     TYPE_CHECKING,
     TypeVar,
     Union,
@@ -25,20 +23,20 @@ from torch import Tensor
 from torch.nn import Module
 
 TensorOrTupleOfTensorsGeneric = TypeVar(
-    "TensorOrTupleOfTensorsGeneric", Tensor, Tuple[Tensor, ...]
+    "TensorOrTupleOfTensorsGeneric", Tensor, tuple[Tensor, ...]
 )
 TupleOrTensorOrBoolGeneric = TypeVar(
-    "TupleOrTensorOrBoolGeneric", Tuple[Tensor, ...], Tensor, bool
+    "TupleOrTensorOrBoolGeneric", tuple[Tensor, ...], Tensor, bool
 )
 PassThroughOutputType = TypeVar("PassThroughOutputType")
-ModuleOrModuleList = TypeVar("ModuleOrModuleList", Module, List[Module])
+ModuleOrModuleList = TypeVar("ModuleOrModuleList", Module, list[Module])
 # Layer argument of the layer attribution classes that accept one layer or a
 # list of layers. `None` means the layer is set later, as `TCAV` does. Their
 # constructors also accept `Tensor | Module`, the type `Module.__getattr__`
 # gives submodules reached through containers.
 LayerOrLayers = TypeVar("LayerOrLayers", Module, list[Module], None)
-TargetType = Union[None, int, Tuple[int, ...], Tensor, List[Tuple[int, ...]], List[int]]
-BaselineTupleType = Union[None, Tuple[Union[Tensor, int, float], ...]]
+TargetType = Union[None, int, tuple[int, ...], Tensor, list[tuple[int, ...]], list[int]]
+BaselineTupleType = Union[None, tuple[Union[Tensor, int, float], ...]]
 BaselineType = Union[None, Tensor, int, float, BaselineTupleType]
 
 # Output of a layer attribution: a tensor, a tuple of tensors, or a list of
@@ -47,11 +45,11 @@ BaselineType = Union[None, Tensor, int, float, BaselineTupleType]
 # having to narrow.
 LayerAttributionOutput = Tensor | Any
 
-TensorLikeList1D = List[float]
-TensorLikeList2D = List[TensorLikeList1D]
-TensorLikeList3D = List[TensorLikeList2D]
-TensorLikeList4D = List[TensorLikeList3D]
-TensorLikeList5D = List[TensorLikeList4D]
+TensorLikeList1D = list[float]
+TensorLikeList2D = list[TensorLikeList1D]
+TensorLikeList3D = list[TensorLikeList2D]
+TensorLikeList4D = list[TensorLikeList3D]
+TensorLikeList5D = list[TensorLikeList4D]
 TensorLikeList = Union[
     TensorLikeList1D,
     TensorLikeList2D,
@@ -80,7 +78,7 @@ class TokenizerLike(Protocol):
     @overload
     def encode(
         self, text: str, add_special_tokens: bool = ..., return_tensors: None = ...
-    ) -> List[int]: ...
+    ) -> list[int]: ...
 
     @overload
     def encode(
@@ -95,31 +93,31 @@ class TokenizerLike(Protocol):
         text: str,
         add_special_tokens: bool = True,
         return_tensors: Optional[str] = None,
-    ) -> Union[List[int], Tensor]: ...
+    ) -> Union[list[int], Tensor]: ...
 
     def decode(self, token_ids: Tensor) -> str: ...
 
     @overload
-    def convert_ids_to_tokens(self, token_ids: List[int]) -> List[str]: ...
+    def convert_ids_to_tokens(self, token_ids: list[int]) -> list[str]: ...
     @overload
     def convert_ids_to_tokens(self, token_ids: int) -> str: ...
 
     def convert_ids_to_tokens(
-        self, token_ids: Union[List[int], int]
-    ) -> Union[List[str], str]: ...
+        self, token_ids: Union[list[int], int]
+    ) -> Union[list[str], str]: ...
 
     @overload
     def convert_tokens_to_ids(self, tokens: str) -> int: ...
     @overload
-    def convert_tokens_to_ids(self, tokens: List[str]) -> List[int]: ...
+    def convert_tokens_to_ids(self, tokens: list[str]) -> list[int]: ...
 
     def convert_tokens_to_ids(
-        self, tokens: Union[List[str], str]
-    ) -> Union[List[int], int]: ...
+        self, tokens: Union[list[str], str]
+    ) -> Union[list[int], int]: ...
 
     def __call__(
         self,
-        text: Optional[Union[str, List[str], List[List[str]]]] = None,
+        text: Optional[Union[str, list[str], list[list[str]]]] = None,
         add_special_tokens: bool = True,
         return_offsets_mapping: bool = False,
     ) -> BatchEncodingType: ...

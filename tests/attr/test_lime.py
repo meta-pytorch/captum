@@ -11,7 +11,7 @@ import io
 import unittest
 import unittest.mock
 from functools import partial
-from typing import Any, Callable, cast, Generator, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Generator, Optional, Union
 
 import torch
 from captum._utils.common import _format_tensor_into_tuples
@@ -325,7 +325,7 @@ class Test(BaseTest):
         inp2 = torch.tensor([[]])  # empty input
         mask1 = torch.tensor([[0, 1, 2, 3, 4, 5, 6]])
         mask2 = torch.tensor([[]], dtype=torch.long)  # empty mask
-        expected: Tuple[List[List[float]], ...] = (
+        expected: tuple[list[list[float]], ...] = (
             [[-4.0, 0, 0, 0, 0, 0, -4.0]],
             [[]],
         )
@@ -528,10 +528,10 @@ class Test(BaseTest):
         model: Callable[..., Union[int, float, Tensor]],
         test_input: TensorOrTupleOfTensorsGeneric,
         expected_attr: Any,
-        expected_coefs_only: Union[None, List[List[Union[int, float]]], Tensor] = None,
+        expected_coefs_only: Union[None, list[list[Union[int, float]]], Tensor] = None,
         feature_mask: Union[None, TensorOrTupleOfTensorsGeneric] = None,
         additional_input: Any = None,
-        perturbations_per_eval: Tuple[int, ...] = (1,),
+        perturbations_per_eval: tuple[int, ...] = (1,),
         baselines: BaselineType = None,
         target: Union[None, int] = 0,
         n_samples: int = 100,

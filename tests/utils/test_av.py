@@ -7,7 +7,7 @@
 import glob
 import tempfile
 from datetime import datetime
-from typing import cast, List
+from typing import cast
 
 import torch
 from captum._utils.av import AV
@@ -415,7 +415,7 @@ class Test(BaseTest):
             low, high = 0, 16
             mymodel = BasicLinearReLULinear(num_features)
             mydata = RangeDataset(low, high, num_features)
-            layers: List[str] = [
+            layers: list[str] = [
                 value[0] for value in mymodel.named_modules() if value[0]
             ]
 
@@ -447,7 +447,7 @@ class Test(BaseTest):
             batch_size = high // 2
             mymodel = BasicLinearReLULinear(num_features)
             mydata = RangeDataset(low, high, num_features)
-            layers: List[str] = [
+            layers: list[str] = [
                 value[0] for value in mymodel.named_modules() if value[0]
             ]
 
@@ -517,7 +517,7 @@ class Test(BaseTest):
             low, high = 0, 16
             mymodel = BasicLinearReLULinear(num_features)
             mydata = RangeDataset(low, high, num_features)
-            layers: List[str] = [
+            layers: list[str] = [
                 value[0] for value in mymodel.named_modules() if value[0]
             ]
 

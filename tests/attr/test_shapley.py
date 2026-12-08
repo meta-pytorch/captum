@@ -12,7 +12,7 @@ import unittest
 import unittest.mock
 import warnings
 from collections.abc import Iterable, Sequence
-from typing import Any, Callable, List, Tuple, Union
+from typing import Any, Callable, Union
 
 import torch
 from captum._utils.typing import BaselineType, TensorOrTupleOfTensorsGeneric
@@ -385,7 +385,7 @@ class Test(BaseTest):
         inp1 = torch.tensor([[23.0, 0.0, 0.0], [20.0, 50.0, 30.0]])
         inp2 = torch.tensor([[20.0, 0.0, 50.0], [0.0, 100.0, 0.0]])
         inp3 = torch.tensor([[0.0, 100.0, 10.0], [0.0, 10.0, 0.0]])
-        expected: Tuple[List[List[float]], ...] = (
+        expected: tuple[list[list[float]], ...] = (
             [[90.0, 0.0, 0.0], [78.0, 198.0, 118.0]],
             [[78.0, 0.0, 198.0], [0.0, 398.0, 0.0]],
             [[0.0, 398.0, 38.0], [0.0, 38.0, 0.0]],
@@ -404,7 +404,7 @@ class Test(BaseTest):
         inp1 = torch.tensor([[23.0, 0.0, 0.0], [20.0, 50.0, 30.0]])
         inp2 = torch.tensor([[20.0, 0.0, 50.0], [0.0, 100.0, 0.0]])
         inp3 = torch.tensor([[0.0, 100.0, 10.0], [0.0, 10.0, 0.0]])
-        expected_future: Tuple[List[List[float]], ...] = (
+        expected_future: tuple[list[list[float]], ...] = (
             [[90.0, 0.0, 0.0], [78.0, 198.0, 118.0]],
             [[78.0, 0.0, 198.0], [0.0, 398.0, 0.0]],
             [[0.0, 398.0, 38.0], [0.0, 38.0, 0.0]],
@@ -426,7 +426,7 @@ class Test(BaseTest):
         mask1 = torch.tensor([[1, 1, 1], [0, 1, 0]])
         mask2 = torch.tensor([[0, 1, 2]])
         mask3 = torch.tensor([[0, 1, 2], [0, 0, 0]])
-        expected_mask: Tuple[List[List[float]], ...] = (
+        expected_mask: tuple[list[list[float]], ...] = (
             [[1088.6666, 1088.6666, 1088.6666], [255.0, 595.0, 255.0]],
             [[76.6666, 1088.6666, 156.6666], [255.0, 595.0, 0.0]],
             [[76.6666, 1088.6666, 156.6666], [255.0, 255.0, 255.0]],
@@ -438,7 +438,7 @@ class Test(BaseTest):
             additional_input=(1,),
             feature_mask=(mask1, mask2, mask3),
         )
-        expected_with_baseline: Tuple[List[List[float]], ...] = (
+        expected_with_baseline: tuple[list[list[float]], ...] = (
             [[1040.0, 1040.0, 1040.0], [184.0, 580.0, 184.0]],
             [[52.0, 1040.0, 132.0], [184.0, 580.0, -12.0]],
             [[52.0, 1040.0, 132.0], [184.0, 184.0, 184.0]],
@@ -461,7 +461,7 @@ class Test(BaseTest):
         mask1 = torch.tensor([[1, 1, 1], [0, 1, 0]])
         mask2 = torch.tensor([[0, 1, 2]])
         mask3 = torch.tensor([[0, 1, 2], [0, 0, 0]])
-        expected_mask_fut: Tuple[List[List[float]], ...] = (
+        expected_mask_fut: tuple[list[list[float]], ...] = (
             [[1088.6666, 1088.6666, 1088.6666], [255.0, 595.0, 255.0]],
             [[76.6666, 1088.6666, 156.6666], [255.0, 595.0, 0.0]],
             [[76.6666, 1088.6666, 156.6666], [255.0, 255.0, 255.0]],
@@ -473,7 +473,7 @@ class Test(BaseTest):
             additional_input=(1,),
             feature_mask=(mask1, mask2, mask3),
         )
-        expected_with_baseline_fut: Tuple[List[List[float]], ...] = (
+        expected_with_baseline_fut: tuple[list[list[float]], ...] = (
             [[1040.0, 1040.0, 1040.0], [184.0, 580.0, 184.0]],
             [[52.0, 1040.0, 132.0], [184.0, 580.0, -12.0]],
             [[52.0, 1040.0, 132.0], [184.0, 184.0, 184.0]],
@@ -1284,11 +1284,11 @@ class Test(BaseTest):
         model: Callable[..., Union[int, float, Tensor]],
         test_input: TensorOrTupleOfTensorsGeneric,
         expected_attr: Union[
-            List[List[float]], Tuple[List[List[float]], ...], List[List[List[float]]]
+            list[list[float]], tuple[list[list[float]], ...], list[list[list[float]]]
         ],
         feature_mask: Union[None, TensorOrTupleOfTensorsGeneric] = None,
         additional_input: Any = None,
-        perturbations_per_eval: Tuple[int, ...] = (1,),
+        perturbations_per_eval: tuple[int, ...] = (1,),
         baselines: BaselineType = None,
         target: Union[None, int] = 0,
         n_samples: int = 100,
@@ -1333,11 +1333,11 @@ class Test(BaseTest):
         ],
         test_input: TensorOrTupleOfTensorsGeneric,
         expected_attr: Union[
-            List[List[float]], Tuple[List[List[float]], ...], List[List[List[float]]]
+            list[list[float]], tuple[list[list[float]], ...], list[list[list[float]]]
         ],
         feature_mask: Union[None, TensorOrTupleOfTensorsGeneric] = None,
         additional_input: Any = None,
-        perturbations_per_eval: Tuple[int, ...] = (1,),
+        perturbations_per_eval: tuple[int, ...] = (1,),
         baselines: BaselineType = None,
         target: Union[None, int] = 0,
         n_samples: int = 100,
