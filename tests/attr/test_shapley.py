@@ -219,6 +219,23 @@ class Test(BaseTest):
         self.assertEqual(completed_forwards, 1)
         self.assertIn("Shapley Value Sampling attribution: 100%", stderr.getvalue())
 
+    def test_shapley_keeps_float64_attributions(self) -> None:
+        weights = torch.tensor([0.1, 0.2, 0.3], dtype=torch.float64)
+
+        def forward(x: Tensor) -> Tensor:
+            return (x * weights).sum(dim=1) + x[:, 0] * x[:, 1]
+
+        inp = torch.tensor([[1.1, 2.2, 3.3], [4.4, 5.5, 6.6]], dtype=torch.float64)
+        base = torch.zeros(1, 3, dtype=torch.float64)
+        for attr_method in (
+            ShapleyValueSampling(forward),
+            ShapleyValues(forward),
+        ):
+            attr = attr_method.attribute(inp, baselines=base)
+            self.assertEqual(attr.dtype, torch.float64)
+            expected = forward(inp) - forward(base.expand_as(inp))
+            assertTensorAlmostEqual(self, attr.sum(dim=1), expected, delta=1e-12)
+
     @parameterized.expand([True, False])
     def test_simple_shapley_sampling(self, use_future: bool) -> None:
         inp = torch.tensor([[20.0, 50.0, 30.0]], requires_grad=True)
