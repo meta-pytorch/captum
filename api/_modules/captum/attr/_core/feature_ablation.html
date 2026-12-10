@@ -108,6 +108,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">cast</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Union</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
@@ -1132,6 +1133,11 @@
             <span class="n">baselines</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">reshaped_baselines</span><span class="p">)</span> <span class="k">if</span> <span class="n">reshaped</span> <span class="k">else</span> <span class="n">baselines</span>
 
         <span class="n">all_modified_eval_futures</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Future</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">Tensor</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="n">Tensor</span><span class="p">]]]]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="c1"># Each ablated forward&#39;s callback runs in whichever thread completes its</span>
+        <span class="c1"># Future, and they all add into the same total_attrib and weights tensors.</span>
+        <span class="c1"># Serialize those updates so concurrent callbacks cannot lose each</span>
+        <span class="c1"># other&#39;s contributions.</span>
+        <span class="n">accumulate_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">all_feature_idxs</span><span class="p">),</span> <span class="n">perturbations_per_eval</span><span class="p">):</span>
             <span class="n">current_feature_idxs</span> <span class="o">=</span> <span class="n">all_feature_idxs</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="n">perturbations_per_eval</span><span class="p">]</span>
             <span class="n">current_num_ablated_features</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span>
@@ -1228,6 +1234,7 @@
                     <span class="n">current_mask</span><span class="o">=</span><span class="n">current_mask</span><span class="p">,</span>
                     <span class="n">perturbations_per_eval</span><span class="o">=</span><span class="n">perturbations_per_eval</span><span class="p">,</span>
                     <span class="n">num_examples</span><span class="o">=</span><span class="n">num_examples</span><span class="p">,</span>
+                    <span class="n">accumulate_lock</span><span class="o">=</span><span class="n">accumulate_lock</span><span class="p">,</span>
                 <span class="p">)</span>
             <span class="p">)</span>
 
@@ -1306,6 +1313,7 @@
         <span class="n">current_mask</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Optional</span><span class="p">[</span><span class="n">Tensor</span><span class="p">],</span> <span class="o">...</span><span class="p">],</span>
         <span class="n">perturbations_per_eval</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
         <span class="n">num_examples</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">accumulate_lock</span><span class="p">:</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">Tensor</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="n">Tensor</span><span class="p">]]:</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">modified_eval</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">eval_futs</span><span class="o">.</span><span class="n">value</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">value</span><span class="p">())</span>
@@ -1341,27 +1349,28 @@
                 <span class="n">n_outputs</span><span class="p">,</span>
                 <span class="n">attrib_type</span><span class="p">,</span>
             <span class="p">)</span> <span class="o">=</span> <span class="n">initial_eval_tuple</span>
-            <span class="c1"># Just do the check once.</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_output_shape_valid</span><span class="p">:</span>
-                <span class="n">check_output_shape_valid</span><span class="p">(</span>
-                    <span class="n">inputs</span><span class="o">=</span><span class="n">current_inputs</span><span class="p">,</span>
-                    <span class="n">num_examples</span><span class="o">=</span><span class="n">num_examples</span><span class="p">,</span>
-                    <span class="n">initial_eval</span><span class="o">=</span><span class="n">initial_eval</span><span class="p">,</span>
-                    <span class="n">modified_eval</span><span class="o">=</span><span class="n">modified_eval</span><span class="p">,</span>
-                    <span class="n">perturbations_per_eval</span><span class="o">=</span><span class="n">perturbations_per_eval</span><span class="p">,</span>
-                <span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_is_output_shape_valid</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">with</span> <span class="n">accumulate_lock</span><span class="p">:</span>
+                <span class="c1"># Just do the check once.</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_output_shape_valid</span><span class="p">:</span>
+                    <span class="n">check_output_shape_valid</span><span class="p">(</span>
+                        <span class="n">inputs</span><span class="o">=</span><span class="n">current_inputs</span><span class="p">,</span>
+                        <span class="n">num_examples</span><span class="o">=</span><span class="n">num_examples</span><span class="p">,</span>
+                        <span class="n">initial_eval</span><span class="o">=</span><span class="n">initial_eval</span><span class="p">,</span>
+                        <span class="n">modified_eval</span><span class="o">=</span><span class="n">modified_eval</span><span class="p">,</span>
+                        <span class="n">perturbations_per_eval</span><span class="o">=</span><span class="n">perturbations_per_eval</span><span class="p">,</span>
+                    <span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_is_output_shape_valid</span> <span class="o">=</span> <span class="kc">True</span>
 
-            <span class="n">total_attrib</span><span class="p">,</span> <span class="n">weights</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_ablated_out_full</span><span class="p">(</span>
-                <span class="n">modified_eval</span><span class="o">=</span><span class="n">modified_eval</span><span class="p">,</span>
-                <span class="n">inputs</span><span class="o">=</span><span class="n">current_inputs</span><span class="p">,</span>
-                <span class="n">current_mask</span><span class="o">=</span><span class="n">current_mask</span><span class="p">,</span>
-                <span class="n">flattened_initial_eval</span><span class="o">=</span><span class="n">flattened_initial_eval</span><span class="p">,</span>
-                <span class="n">n_outputs</span><span class="o">=</span><span class="n">n_outputs</span><span class="p">,</span>
-                <span class="n">total_attrib</span><span class="o">=</span><span class="n">total_attrib</span><span class="p">,</span>
-                <span class="n">weights</span><span class="o">=</span><span class="n">weights</span><span class="p">,</span>
-                <span class="n">attrib_type</span><span class="o">=</span><span class="n">attrib_type</span><span class="p">,</span>
-            <span class="p">)</span>
+                <span class="n">total_attrib</span><span class="p">,</span> <span class="n">weights</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_ablated_out_full</span><span class="p">(</span>
+                    <span class="n">modified_eval</span><span class="o">=</span><span class="n">modified_eval</span><span class="p">,</span>
+                    <span class="n">inputs</span><span class="o">=</span><span class="n">current_inputs</span><span class="p">,</span>
+                    <span class="n">current_mask</span><span class="o">=</span><span class="n">current_mask</span><span class="p">,</span>
+                    <span class="n">flattened_initial_eval</span><span class="o">=</span><span class="n">flattened_initial_eval</span><span class="p">,</span>
+                    <span class="n">n_outputs</span><span class="o">=</span><span class="n">n_outputs</span><span class="p">,</span>
+                    <span class="n">total_attrib</span><span class="o">=</span><span class="n">total_attrib</span><span class="p">,</span>
+                    <span class="n">weights</span><span class="o">=</span><span class="n">weights</span><span class="p">,</span>
+                    <span class="n">attrib_type</span><span class="o">=</span><span class="n">attrib_type</span><span class="p">,</span>
+                <span class="p">)</span>
         <span class="k">except</span> <span class="n">FeatureAblationFutureError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">FeatureAblationFutureError</span><span class="p">(</span>
                 <span class="s2">&quot;_eval_fut_to_ablated_out_fut_cross_tensor func failed&quot;</span>
