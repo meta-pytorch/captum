@@ -278,7 +278,7 @@ class GeneralAccumFn(Stat):
 
     def update(self, x: Tensor) -> None:
         if self.result is None:
-            self.result = x
+            self.result = x.clone()
         else:
             self.result = self.fn(self.result, x)
 

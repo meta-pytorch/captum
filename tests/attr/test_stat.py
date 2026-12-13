@@ -193,3 +193,17 @@ class Test(BaseTest):
             stat_val = summ.summary[name]
             # rounding errors is a serious issue (moreso for MSE)
             assertTensorAlmostEqual(self, stat_val, actual, delta=0.005)
+
+    def test_first_update_is_copied(self) -> None:
+        summarizer = Summarizer([Mean(), Min(), Max(), Sum()])
+        buf = torch.zeros(2)
+        summarizer.update(buf)
+        buf += 5  # reuse the buffer in place for the next sample
+        summarizer.update(buf)
+
+        summ = summarizer.summary
+        assert isinstance(summ, dict)
+        assertTensorAlmostEqual(self, summ["mean"], [2.5, 2.5], mode="max")
+        assertTensorAlmostEqual(self, summ["min"], [0.0, 0.0], mode="max")
+        assertTensorAlmostEqual(self, summ["max"], [5.0, 5.0], mode="max")
+        assertTensorAlmostEqual(self, summ["sum"], [5.0, 5.0], mode="max")
