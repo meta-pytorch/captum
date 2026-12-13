@@ -12,7 +12,6 @@ from typing import cast, Tuple
 import numpy as np
 import numpy.typing as npt
 import torch
-from captum._utils.typing import Tensor
 from captum.attr._core.gradient_shap import GradientShap
 from captum.attr._core.integrated_gradients import IntegratedGradients
 from captum.testing.attr.helpers.attribution_delta_util import (
@@ -23,6 +22,7 @@ from captum.testing.helpers import BaseTest
 from captum.testing.helpers.basic import assertTensorAlmostEqual
 from captum.testing.helpers.basic_models import BasicLinearModel, BasicModel2
 from captum.testing.helpers.classification_models import SoftmaxModel
+from torch import Tensor
 
 
 # pyrefly: ignore [invalid-inheritance]

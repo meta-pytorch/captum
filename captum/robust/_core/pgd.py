@@ -72,9 +72,10 @@ class PGD(Perturbation):
         """
         super().__init__()
         self.forward_func = forward_func
-        self.fgsm = FGSM(forward_func, loss_func)
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.bound = lambda x: torch.clamp(x, min=lower_bound, max=upper_bound)
+        self.fgsm: FGSM = FGSM(forward_func, loss_func)
+        self.bound: Callable[[Tensor], Tensor] = lambda x: torch.clamp(
+            x, min=lower_bound, max=upper_bound
+        )
 
     @log_usage(part_of_slo=False)
     def perturb(

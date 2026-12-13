@@ -16,7 +16,7 @@ from captum._utils.common import (
     _format_output,
 )
 from captum._utils.gradient import compute_layer_gradients_and_eval
-from captum._utils.typing import BaselineType, TargetType
+from captum._utils.typing import BaselineType, LayerAttributionOutput, TargetType
 from captum.attr._utils.approximation_methods import approximation_parameters
 from captum.attr._utils.attribution import GradientAttribution, LayerAttribution
 from captum.attr._utils.batching import _batch_attribution
@@ -82,7 +82,7 @@ class InternalInfluence(LayerAttribution, GradientAttribution):
         internal_batch_size: Union[None, int] = None,
         attribute_to_layer_input: bool = False,
         grad_kwargs: Optional[Dict[str, Any]] = None,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]:
+    ) -> LayerAttributionOutput:
         r"""
         Args:
 

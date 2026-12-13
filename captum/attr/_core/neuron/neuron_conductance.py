@@ -106,7 +106,7 @@ class NeuronConductance(NeuronAttribution, GradientAttribution):
         neuron_selector: Union[
             int,
             Tuple[Union[int, SliceIntType], ...],
-            Callable[[Union[Tensor, Tuple[Tensor, ...]]], Tensor],
+            Callable[..., Tensor],
         ],
         baselines: BaselineType = None,
         target: TargetType = None,
@@ -349,7 +349,7 @@ class NeuronConductance(NeuronAttribution, GradientAttribution):
         neuron_selector: Union[
             int,
             Tuple[Union[int, SliceIntType], ...],
-            Callable[[Union[Tensor, Tuple[Tensor, ...]]], Tensor],
+            Callable[..., Tensor],
         ],
         baselines: Tuple[Union[Tensor, int, float], ...],
         target: TargetType = None,

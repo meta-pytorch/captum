@@ -17,7 +17,11 @@ from captum._utils.common import (
     _run_forward,
 )
 from captum._utils.gradient import _forward_layer_eval
-from captum._utils.typing import TargetType, TensorOrTupleOfTensorsGeneric
+from captum._utils.typing import (
+    LayerAttributionOutput,
+    TargetType,
+    TensorOrTupleOfTensorsGeneric,
+)
 from captum.attr._core.feature_permutation import FeaturePermutation
 from captum.attr._utils.attribution import LayerAttribution
 from captum.log import log_usage
@@ -70,7 +74,7 @@ class LayerFeaturePermutation(LayerAttribution, FeaturePermutation):
         additional_forward_args: Optional[object] = None,
         layer_mask: Union[None, TensorOrTupleOfTensorsGeneric] = None,
         perturbations_per_eval: int = 1,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]:
+    ) -> LayerAttributionOutput:
         r"""
         Args:
 

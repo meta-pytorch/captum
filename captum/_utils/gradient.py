@@ -59,7 +59,7 @@ def apply_gradient_requirements(
         grad_required.append(input.requires_grad)
         inputs_dtype = input.dtype
         # Note: torch 1.2 doesn't support is_complex for dtype that's why we check
-        # on the existance of is_complex method.
+        # on the existence of is_complex method.
         if not inputs_dtype.is_floating_point and not (
             hasattr(inputs_dtype, "is_complex") and inputs_dtype.is_complex
         ):
@@ -136,9 +136,11 @@ def compute_gradients(
             "Target not provided when necessary, cannot"
             " take gradient with respect to multiple outputs."
         )
-        # torch.unbind(forward_out) is a list of scalar tensor tuples and
-        # contains batch_size * #steps elements
-        grads = torch.autograd.grad(torch.unbind(outputs), inputs)
+        # Passing a materialized all-ones grad_outputs keeps a single autograd root
+        # while matching torch.unbind(outputs) behavior
+        grads = torch.autograd.grad(
+            outputs, inputs, grad_outputs=torch.ones_like(outputs)
+        )
     return grads
 
 
@@ -830,7 +832,7 @@ def construct_neuron_grad_fn(
     neuron_selector: Union[
         int,
         Tuple[Union[int, SliceIntType], ...],
-        Callable[[Union[Tensor, Tuple[Tensor, ...]]], Tensor],
+        Callable[..., Tensor],
     ],
     device_ids: Union[None, List[int]] = None,
     attribute_to_neuron_input: bool = False,

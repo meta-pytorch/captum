@@ -14,6 +14,7 @@
 
 # -- Path setup --------------------------------------------------------------
 
+import datetime
 import os
 import re
 import sys
@@ -105,6 +106,9 @@ html_theme = "alabaster"
 # documentation.
 html_theme_options = {}
 
+# Page titles read "<page> — Captum" instead of "<page> — Captum  documentation".
+html_title = "Captum"
+
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
@@ -126,6 +130,9 @@ html_show_sphinx = False
 
 # If true, "(C) Copyright ..." is shown in the HTML footer. Default is True.
 html_show_copyright = False
+
+# Used by the site footer in _templates/layout.html.
+html_context = {"copyright_year": datetime.date.today().year}
 
 # If true, the reST sources are included in the HTML build as _sources/name.
 # The default is True.

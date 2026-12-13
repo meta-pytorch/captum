@@ -68,7 +68,7 @@ class InfluenceFunctionBase(DataInfluence):
     def __init__(
         self,
         model: Module,
-        train_dataset: Union[Dataset, DataLoader],
+        train_dataset: Union[Dataset[Any], DataLoader[Any]],
         checkpoint: str,
         checkpoints_load_func: Callable[
             [Module, str], float
@@ -77,7 +77,7 @@ class InfluenceFunctionBase(DataInfluence):
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         loss_fn: Optional[Union[Module, Callable]] = None,
         batch_size: Union[int, None] = 1,
-        hessian_dataset: Optional[Union[Dataset, DataLoader]] = None,
+        hessian_dataset: Optional[Union[Dataset[Any], DataLoader[Any]]] = None,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         test_loss_fn: Optional[Union[Module, Callable]] = None,
         sample_wise_grads_per_batch: bool = False,
@@ -203,8 +203,9 @@ class InfluenceFunctionBase(DataInfluence):
         checkpoints_load_func(model, checkpoint)
         self.loss_fn = loss_fn
         # If test_loss_fn not provided, it's assumed to be same as loss_fn
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.test_loss_fn = loss_fn if test_loss_fn is None else test_loss_fn
+        self.test_loss_fn: Module | Callable[..., Any] | None = (
+            loss_fn if test_loss_fn is None else test_loss_fn
+        )
         self.sample_wise_grads_per_batch = sample_wise_grads_per_batch
         self.batch_size = batch_size
 
@@ -213,14 +214,14 @@ class InfluenceFunctionBase(DataInfluence):
                 "since the `train_dataset` argument was a `Dataset`, "
                 "`batch_size` must be an int."
             )
-            # pyre-fixme[4]: Attribute must be annotated.
-            self.train_dataloader = DataLoader(train_dataset, batch_size, shuffle=False)
+            self.train_dataloader: DataLoader[Any] = DataLoader(
+                train_dataset, batch_size, shuffle=False
+            )
         else:
             self.train_dataloader = train_dataset
 
         if hessian_dataset is None:
-            # pyre-fixme[4]: Attribute must be annotated.
-            self.hessian_dataloader = self.train_dataloader
+            self.hessian_dataloader: DataLoader[Any] = self.train_dataloader
         elif not isinstance(hessian_dataset, DataLoader):
             assert isinstance(batch_size, int), (
                 "since the `shared_dataset` argument was a `Dataset`, "
@@ -264,7 +265,7 @@ class InfluenceFunctionBase(DataInfluence):
     @abstractmethod
     def self_influence(
         self,
-        inputs_dataset: Optional[Union[Tuple[Any, ...], DataLoader]] = None,
+        inputs_dataset: Optional[Union[Tuple[Any, ...], DataLoader[Any]]] = None,
         show_progress: bool = False,
     ) -> Tensor:
         """
@@ -315,7 +316,7 @@ class InfluenceFunctionBase(DataInfluence):
     @abstractmethod
     def _get_k_most_influential(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader],
+        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
         k: int = 5,
         proponents: bool = True,
         show_progress: bool = False,
@@ -366,7 +367,7 @@ class InfluenceFunctionBase(DataInfluence):
     @abstractmethod
     def _influence(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader],
+        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
         show_progress: bool = False,
     ) -> Tensor:
         r"""
@@ -393,7 +394,7 @@ class InfluenceFunctionBase(DataInfluence):
     def influence(  # type: ignore[override]
         self,
         # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-        inputs: Tuple,
+        inputs: Tuple[Any, ...],
         k: Optional[int] = None,
         proponents: bool = True,
         show_progress: bool = False,
@@ -481,15 +482,14 @@ class IntermediateQuantitiesInfluenceFunction(InfluenceFunctionBase):
     """
 
     @abstractmethod
-    # pyre-fixme[3]: Return type must be annotated.
     def compute_intermediate_quantities(
         self,
-        inputs_dataset: Union[Tuple[Any, ...], DataLoader],
+        inputs_dataset: Union[Tuple[Any, ...], DataLoader[Any]],
         aggregate: bool = False,
         show_progress: bool = False,
         return_on_cpu: bool = True,
         test: bool = False,
-    ):
+    ) -> Tensor:
         pass
 
 
@@ -550,7 +550,7 @@ def _flatten_forward_factory(
 
 # pyre-fixme[3]: Return type must be annotated.
 def _compute_dataset_func(
-    inputs_dataset: Union[Tuple[Tensor, ...], DataLoader],
+    inputs_dataset: Union[Tuple[Tensor, ...], DataLoader[Any]],
     model: Module,
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     loss_fn: Optional[Union[Module, Callable]],
@@ -627,7 +627,7 @@ def _compute_dataset_func(
 def _get_dataset_embeddings_intermediate_quantities_influence_function(
     # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
     batch_embeddings_fn: Callable,
-    inputs_dataset: DataLoader,
+    inputs_dataset: DataLoader[Any],
     aggregate: bool,
 ) -> Tensor:
     """
@@ -698,7 +698,7 @@ class NaiveInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
     def __init__(
         self,
         model: Module,
-        train_dataset: Union[Dataset, DataLoader],
+        train_dataset: Union[Dataset[Any], DataLoader[Any]],
         checkpoint: str,
         checkpoints_load_func: Callable[
             [Module, str], float
@@ -707,7 +707,7 @@ class NaiveInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         loss_fn: Optional[Union[Module, Callable]] = None,
         batch_size: Union[int, None] = 1,
-        hessian_dataset: Optional[Union[Dataset, DataLoader]] = None,
+        hessian_dataset: Optional[Union[Dataset[Any], DataLoader[Any]]] = None,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         test_loss_fn: Optional[Union[Module, Callable]] = None,
         sample_wise_grads_per_batch: bool = False,
@@ -877,7 +877,7 @@ class NaiveInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
 
     def _retrieve_projections_naive_influence_function(
         self,
-        dataloader: DataLoader,
+        dataloader: DataLoader[Any],
         projection_on_cpu: bool,
         show_progress: bool,
     ) -> Tensor:
@@ -960,7 +960,7 @@ class NaiveInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
     # pyrefly: ignore [bad-override]
     def compute_intermediate_quantities(
         self,
-        inputs_dataset: Union[Tuple[Any, ...], DataLoader],
+        inputs_dataset: Union[Tuple[Any, ...], DataLoader[Any]],
         aggregate: bool = False,
         show_progress: bool = False,
         return_on_cpu: bool = True,
@@ -1087,7 +1087,7 @@ class NaiveInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
     def influence(  # type: ignore[override]
         self,
         # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-        inputs: Tuple,
+        inputs: Tuple[Any, ...],
         k: Optional[int] = None,
         proponents: bool = True,
         show_progress: bool = False,
@@ -1172,7 +1172,7 @@ class NaiveInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
 
     def _get_k_most_influential(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader],
+        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
         k: int = 5,
         proponents: bool = True,
         show_progress: bool = False,
@@ -1245,7 +1245,7 @@ class NaiveInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
 
     def _influence(
         self,
-        inputs: Union[Tuple[Any, ...], DataLoader],
+        inputs: Union[Tuple[Any, ...], DataLoader[Any]],
         show_progress: bool = False,
     ) -> Tensor:
         r"""
@@ -1285,7 +1285,7 @@ class NaiveInfluenceFunction(IntermediateQuantitiesInfluenceFunction):
     @log_usage(part_of_slo=True, skip_self_logging=True)
     def self_influence(
         self,
-        inputs_dataset: Optional[Union[Tuple[Any, ...], DataLoader]] = None,
+        inputs_dataset: Optional[Union[Tuple[Any, ...], DataLoader[Any]]] = None,
         show_progress: bool = False,
     ) -> Tensor:
         """

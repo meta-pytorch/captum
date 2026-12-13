@@ -6,27 +6,51 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Callable, cast, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Generic, List, Optional, overload, Tuple, Union
 
 import torch
 from captum._utils.common import _format_output
 from captum._utils.gradient import _forward_layer_eval
-from captum._utils.typing import ModuleOrModuleList
+from captum._utils.typing import LayerAttributionOutput, LayerOrLayers
 from captum.attr._utils.attribution import LayerAttribution
 from captum.log import log_usage
 from torch import Tensor
 from torch.nn import Module
 
 
-class LayerActivation(LayerAttribution):
+class LayerActivation(LayerAttribution, Generic[LayerOrLayers]):
     r"""
     Computes activation of selected layer for given input.
     """
 
+    @overload
+    def __init__(
+        self: "LayerActivation[Module]",
+        forward_func: Callable[..., int | float | Tensor],
+        layer: Module | Tensor,
+        device_ids: list[int] | None = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(
+        self: "LayerActivation[list[Module]]",
+        forward_func: Callable[..., int | float | Tensor],
+        layer: list[Any],
+        device_ids: list[int] | None = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(
+        self: "LayerActivation[None]",
+        forward_func: Callable[..., int | float | Tensor],
+        layer: None,
+        device_ids: list[int] | None = None,
+    ) -> None: ...
+
     def __init__(
         self,
         forward_func: Callable[..., Union[int, float, Tensor]],
-        layer: ModuleOrModuleList,
+        layer: Any,
         device_ids: Union[None, List[int]] = None,
     ) -> None:
         r"""
@@ -51,13 +75,37 @@ class LayerActivation(LayerAttribution):
         """
         LayerAttribution.__init__(self, forward_func, layer, device_ids)
 
+    @overload
+    def attribute(
+        self: "LayerActivation[Module]",
+        inputs: Tensor | tuple[Tensor, ...],
+        additional_forward_args: object | None = None,
+        attribute_to_layer_input: bool = False,
+    ) -> LayerAttributionOutput: ...
+
+    @overload
+    def attribute(
+        self: "LayerActivation[list[Module]]",
+        inputs: Tensor | tuple[Tensor, ...],
+        additional_forward_args: object | None = None,
+        attribute_to_layer_input: bool = False,
+    ) -> list[LayerAttributionOutput]: ...
+
+    @overload
+    def attribute(
+        self,
+        inputs: Tensor | tuple[Tensor, ...],
+        additional_forward_args: object | None = None,
+        attribute_to_layer_input: bool = False,
+    ) -> LayerAttributionOutput: ...
+
     @log_usage(part_of_slo=True)
     def attribute(
         self,
         inputs: Union[Tensor, Tuple[Tensor, ...]],
         additional_forward_args: Optional[object] = None,
         attribute_to_layer_input: bool = False,
-    ) -> Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]]:
+    ) -> LayerAttributionOutput:
         r"""
         Args:
 

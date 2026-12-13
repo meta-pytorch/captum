@@ -119,7 +119,7 @@ class BinaryConcreteStochasticGates(StochasticGatesBase):
         # users may directly access this tensor by name
         log_alpha_param = torch.empty(n_gates)
         nn.init.normal_(log_alpha_param, mean=0.0, std=0.01)
-        self.log_alpha_param = nn.Parameter(log_alpha_param)
+        self.log_alpha_param: nn.Parameter = nn.Parameter(log_alpha_param)
 
         assert (
             0 < temperature < 1

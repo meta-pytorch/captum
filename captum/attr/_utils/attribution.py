@@ -17,7 +17,7 @@ from captum._utils.common import (
     _validate_target,
 )
 from captum._utils.gradient import compute_gradients
-from captum._utils.typing import ModuleOrModuleList, TargetType
+from captum._utils.typing import LayerOrLayers, TargetType
 from captum.attr._utils.common import (
     _format_input_baseline,
     _sum_rows,
@@ -403,20 +403,20 @@ class PerturbationAttribution(Attribution):
 
 
 # mypy false positive "Free type variable expected in Generic[...]" but
-# ModuleOrModuleList is a TypeVar
-class InternalAttribution(Attribution, Generic[ModuleOrModuleList]):  # type: ignore
+# LayerOrLayers is a TypeVar
+class InternalAttribution(Attribution, Generic[LayerOrLayers]):  # type: ignore
     r"""
     Shared base class for LayerAttrubution and NeuronAttribution,
     attribution types that require a model and a particular layer.
     """
 
-    layer: ModuleOrModuleList
+    layer: LayerOrLayers
 
     def __init__(
         self,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         forward_func: Callable,
-        layer: ModuleOrModuleList,
+        layer: LayerOrLayers,
         device_ids: Union[None, List[int]] = None,
     ) -> None:
         r"""
@@ -435,11 +435,10 @@ class InternalAttribution(Attribution, Generic[ModuleOrModuleList]):  # type: ig
         """
         Attribution.__init__(self, forward_func)
         self.layer = layer
-        self.device_ids = device_ids
+        self.device_ids: list[int] | None = device_ids
 
 
-# pyre-fixme[24]: Generic type `InternalAttribution` expects 1 type parameter.
-class LayerAttribution(InternalAttribution):
+class LayerAttribution(InternalAttribution[Any]):
     r"""
     Layer attribution provides attribution values for the given layer, quantifying
     the importance of each neuron within the given layer's output. The output
@@ -451,7 +450,7 @@ class LayerAttribution(InternalAttribution):
         self,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         forward_func: Callable,
-        layer: ModuleOrModuleList,
+        layer: LayerOrLayers,
         device_ids: Union[None, List[int]] = None,
     ) -> None:
         r"""
@@ -507,8 +506,7 @@ class LayerAttribution(InternalAttribution):
         return F.interpolate(layer_attribution, interpolate_dims, mode=interpolate_mode)
 
 
-# pyre-fixme[24]: Generic type `InternalAttribution` expects 1 type parameter.
-class NeuronAttribution(InternalAttribution):
+class NeuronAttribution(InternalAttribution[Module]):
     r"""
     Neuron attribution provides input attribution for a given neuron, quantifying
     the importance of each input feature in the activation of a particular neuron.

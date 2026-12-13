@@ -17,7 +17,7 @@ from captum._utils.common import (
     _run_forward,
 )
 from captum._utils.gradient import _forward_layer_eval
-from captum._utils.typing import BaselineType, TargetType
+from captum._utils.typing import BaselineType, LayerAttributionOutput, TargetType
 from captum.attr._core.feature_ablation import FeatureAblation
 from captum.attr._utils.attribution import LayerAttribution, PerturbationAttribution
 from captum.log import log_usage
@@ -79,7 +79,7 @@ class LayerFeatureAblation(LayerAttribution, PerturbationAttribution):
         layer_mask: Union[None, Tensor, Tuple[Tensor, ...]] = None,
         attribute_to_layer_input: bool = False,
         perturbations_per_eval: int = 1,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]:
+    ) -> LayerAttributionOutput:
         r"""
         Args:
 

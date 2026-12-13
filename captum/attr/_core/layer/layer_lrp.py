@@ -7,7 +7,18 @@
 
 # pyre-strict
 import typing
-from typing import cast, Dict, List, Literal, Optional, Tuple, TypeVar, Union
+from typing import (
+    Any,
+    cast,
+    Dict,
+    Generic,
+    List,
+    Literal,
+    Optional,
+    Tuple,
+    TypeVar,
+    Union,
+)
 
 import torch
 from captum._utils.common import (
@@ -21,7 +32,8 @@ from captum._utils.gradient import (
     undo_gradient_requirements,
 )
 from captum._utils.typing import (
-    ModuleOrModuleList,
+    LayerAttributionOutput,
+    LayerOrLayers,
     TargetType,
     TensorOrTupleOfTensorsGeneric,
 )
@@ -35,7 +47,7 @@ from torch.utils.hooks import RemovableHandle
 T = TypeVar("T")
 
 
-class LayerLRP(LRP, LayerAttribution):
+class LayerLRP(LRP, LayerAttribution, Generic[LayerOrLayers]):
     r"""
     Layer-wise relevance propagation is based on a backward propagation
     mechanism applied sequentially to all layers of the model. Here, the
@@ -57,7 +69,20 @@ class LayerLRP(LRP, LayerAttribution):
     backward_handles: List[RemovableHandle]
     forward_handles: List[RemovableHandle]
 
-    def __init__(self, model: Module, layer: ModuleOrModuleList) -> None:
+    @typing.overload
+    def __init__(
+        self: "LayerLRP[Module]", model: Module, layer: Module | Tensor
+    ) -> None: ...
+
+    @typing.overload
+    def __init__(
+        self: "LayerLRP[list[Module]]", model: Module, layer: list[Any]
+    ) -> None: ...
+
+    @typing.overload
+    def __init__(self: "LayerLRP[None]", model: Module, layer: None) -> None: ...
+
+    def __init__(self, model: Module, layer: Any) -> None:
         """
         Args:
 
@@ -82,6 +107,56 @@ class LayerLRP(LRP, LayerAttribution):
     @typing.overload  # type: ignore
     # pyrefly: ignore [inconsistent-overload]
     def attribute(
+        self: "LayerLRP[Module]",
+        inputs: TensorOrTupleOfTensorsGeneric,
+        target: TargetType = None,
+        additional_forward_args: object | None = None,
+        *,
+        return_convergence_delta: Literal[True],
+        attribute_to_layer_input: bool = False,
+        verbose: bool = False,
+    ) -> tuple[LayerAttributionOutput, Tensor]: ...
+
+    @typing.overload
+    # pyrefly: ignore [inconsistent-overload]
+    def attribute(
+        self: "LayerLRP[Module]",
+        inputs: TensorOrTupleOfTensorsGeneric,
+        target: TargetType = None,
+        additional_forward_args: object | None = None,
+        return_convergence_delta: Literal[False] = False,
+        attribute_to_layer_input: bool = False,
+        verbose: bool = False,
+    ) -> LayerAttributionOutput: ...
+
+    @typing.overload
+    # pyrefly: ignore [inconsistent-overload]
+    def attribute(
+        self: "LayerLRP[list[Module]]",
+        inputs: TensorOrTupleOfTensorsGeneric,
+        target: TargetType = None,
+        additional_forward_args: object | None = None,
+        *,
+        return_convergence_delta: Literal[True],
+        attribute_to_layer_input: bool = False,
+        verbose: bool = False,
+    ) -> tuple[list[LayerAttributionOutput], list[Tensor]]: ...
+
+    @typing.overload
+    # pyrefly: ignore [inconsistent-overload]
+    def attribute(
+        self: "LayerLRP[list[Module]]",
+        inputs: TensorOrTupleOfTensorsGeneric,
+        target: TargetType = None,
+        additional_forward_args: object | None = None,
+        return_convergence_delta: Literal[False] = False,
+        attribute_to_layer_input: bool = False,
+        verbose: bool = False,
+    ) -> list[LayerAttributionOutput]: ...
+
+    @typing.overload
+    # pyrefly: ignore [inconsistent-overload]
+    def attribute(
         self,
         inputs: TensorOrTupleOfTensorsGeneric,
         target: TargetType = None,
@@ -90,10 +165,7 @@ class LayerLRP(LRP, LayerAttribution):
         return_convergence_delta: Literal[True],
         attribute_to_layer_input: bool = False,
         verbose: bool = False,
-    ) -> Tuple[
-        Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]],
-        Union[Tensor, List[Tensor]],
-    ]: ...
+    ) -> tuple[LayerAttributionOutput, Tensor | list[Tensor]]: ...
 
     @typing.overload
     # pyrefly: ignore [inconsistent-overload]
@@ -105,7 +177,7 @@ class LayerLRP(LRP, LayerAttribution):
         return_convergence_delta: Literal[False] = False,
         attribute_to_layer_input: bool = False,
         verbose: bool = False,
-    ) -> Union[Tensor, Tuple[Tensor, ...], List[Union[Tensor, Tuple[Tensor, ...]]]]: ...
+    ) -> LayerAttributionOutput: ...
 
     def attribute(
         self,

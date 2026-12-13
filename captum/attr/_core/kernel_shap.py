@@ -54,7 +54,7 @@ class KernelShap(Lime):
             similarity_func=self.kernel_shap_similarity_kernel,
             perturb_func=self.kernel_shap_perturb_generator,
         )
-        self.inf_weight = 1000000.0
+        self.inf_weight: float = 1000000.0
 
     @log_usage(part_of_slo=True)
     @torch.no_grad()
@@ -317,8 +317,8 @@ class KernelShap(Lime):
 
     def kernel_shap_similarity_kernel(
         self,
-        _,
-        __,
+        _: object,
+        __: object,
         interpretable_sample: Tensor,
         **kwargs: object,
     ) -> Tensor:
@@ -424,7 +424,7 @@ class RandomBaselineKernelShap(KernelShap):
             from_interp_rep_transform=self.random_baseline_from_interp_rep_transform,
             to_interp_rep_transform=None,
         )
-        self.inf_weight = 1000000.0
+        self.inf_weight: float = 1000000.0
 
     @log_usage(part_of_slo=True)
     @torch.no_grad()

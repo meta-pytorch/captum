@@ -73,7 +73,7 @@ class NeuronFeatureAblation(NeuronAttribution, PerturbationAttribution):
         neuron_selector: Union[
             int,
             Tuple[Union[int, SliceIntType], ...],
-            Callable[[Union[Tensor, Tuple[Tensor, ...]]], Tensor],
+            Callable[..., Tensor],
         ],
         baselines: BaselineType = None,
         additional_forward_args: Optional[object] = None,

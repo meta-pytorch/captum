@@ -8,7 +8,18 @@
 # pyre-strict
 
 from collections import UserDict
-from typing import List, Literal, Optional, overload, Protocol, Tuple, TypeVar, Union
+from typing import (
+    Any,
+    List,
+    Literal,
+    Optional,
+    overload,
+    Protocol,
+    Tuple,
+    TYPE_CHECKING,
+    TypeVar,
+    Union,
+)
 
 from torch import Tensor
 from torch.nn import Module
@@ -21,9 +32,20 @@ TupleOrTensorOrBoolGeneric = TypeVar(
 )
 PassThroughOutputType = TypeVar("PassThroughOutputType")
 ModuleOrModuleList = TypeVar("ModuleOrModuleList", Module, List[Module])
+# Layer argument of the layer attribution classes that accept one layer or a
+# list of layers. `None` means the layer is set later, as `TCAV` does. Their
+# constructors also accept `Tensor | Module`, the type `Module.__getattr__`
+# gives submodules reached through containers.
+LayerOrLayers = TypeVar("LayerOrLayers", Module, list[Module], None)
 TargetType = Union[None, int, Tuple[int, ...], Tensor, List[Tuple[int, ...]], List[int]]
 BaselineTupleType = Union[None, Tuple[Union[Tensor, int, float], ...]]
 BaselineType = Union[None, Tensor, int, float, BaselineTupleType]
+
+# Output of a layer attribution: a tensor, a tuple of tensors, or a list of
+# those for several layers, depending on what the layers return at runtime.
+# Type checkers cannot know which, so callers get `Tensor` completion without
+# having to narrow.
+LayerAttributionOutput = Tensor | Any
 
 TensorLikeList1D = List[float]
 TensorLikeList2D = List[TensorLikeList1D]
@@ -38,13 +60,15 @@ TensorLikeList = Union[
     TensorLikeList5D,
 ]
 
-try:
-    # Subscripted slice syntax is not supported in previous Python versions,
-    # falling back to slice type.
+if TYPE_CHECKING:
     SliceIntType = slice[int, int, int]
-except TypeError:
-    # pyre-ignore[24]: Generic type `slice` expects 3 type parameters.
-    SliceIntType = slice  # type: ignore
+else:
+    try:
+        # Subscripted slice syntax is not supported in previous Python versions,
+        # falling back to slice type.
+        SliceIntType = slice[int, int, int]
+    except TypeError:
+        SliceIntType = slice
 
 BatchEncodingType = UserDict[Union[int, str], object]
 

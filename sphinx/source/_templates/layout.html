@@ -1,0 +1,83 @@
+{#- Site header and footer for the API pages, matching the Docusaurus navbar and
+    footer (the v1 site added them with `wrapPagesHTML`, which v3 lacks).
+    Links are relative, so they work under any base path. -#}
+{%- extends "!layout.html" %}
+
+{%- macro site_root() -%}{{ '../' * (pagename.count('/') + 1) }}{%- endmacro %}
+{%- macro api_root() -%}{{ '../' * pagename.count('/') }}{%- endmacro %}
+
+{%- block extrahead %}
+{{ super() }}
+<link rel="icon" href="{{ site_root() }}img/captum.ico">
+<style>
+  .captum-header, .captum-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    padding: 12px 24px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+  }
+  .captum-header {
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+  .captum-header a, .captum-footer a {
+    border: none;
+    text-decoration: none;
+  }
+  .captum-header a {
+    color: #1c1e21;
+    font-weight: 500;
+  }
+  .captum-header a:hover {
+    color: #f29837;
+  }
+  .captum-header img {
+    display: block;
+    height: 32px;
+  }
+  .captum-header .captum-github {
+    margin-left: auto;
+  }
+  .captum-footer {
+    justify-content: center;
+    margin-top: 40px;
+    background: #303846;
+    color: #ebedf0;
+    font-size: 14px;
+  }
+  .captum-footer a {
+    color: #ebedf0;
+  }
+  /* Alabaster pads the body on narrow screens; keep both bars full width. */
+  @media screen and (max-width: 940px) {
+    .captum-header {
+      margin: -20px -30px 20px;
+    }
+    .captum-footer {
+      margin: 40px -30px -20px;
+    }
+  }
+</style>
+{%- endblock %}
+
+{%- block header %}
+<nav class="captum-header" aria-label="Captum site">
+  <a href="{{ site_root() }}"><img src="{{ site_root() }}img/captum_logo.svg" alt="Captum"></a>
+  <a href="{{ site_root() }}docs/introduction">Docs</a>
+  <a href="{{ site_root() }}docs/tutorials">Tutorials</a>
+  <a href="{{ api_root() }}index.html">API Reference</a>
+  <a class="captum-github" href="https://github.com/meta-pytorch/captum">GitHub</a>
+</nav>
+{%- endblock %}
+
+{%- block footer %}
+<footer class="captum-footer">
+  <a href="https://opensource.facebook.com/legal/privacy/">Privacy</a>
+  <a href="https://opensource.facebook.com/legal/terms/">Terms</a>
+  <a href="https://github.com/meta-pytorch/captum">GitHub</a>
+  <span>Copyright &#169; {{ copyright_year }} Meta Platforms, Inc.</span>
+</footer>
+{%- endblock %}

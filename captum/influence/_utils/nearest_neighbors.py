@@ -5,7 +5,7 @@
 
 # pyre-strict
 from abc import ABC, abstractmethod
-from typing import Tuple
+from typing import Any, Tuple
 
 import torch
 from torch import Tensor
@@ -146,7 +146,7 @@ class AnnoyNearestNeighbors(NearestNeighbors):
         projection_dim = data.shape[1]
         # pyre-fixme[16]: `AnnoyNearestNeighbors` has no attribute `knn_index`.
         # pyre-fixme[16]: Module `annoy` has no attribute `AnnoyIndex`.
-        self.knn_index = annoy.AnnoyIndex(projection_dim, "dot")
+        self.knn_index: Any = annoy.AnnoyIndex(projection_dim, "dot")
         for i, projection in enumerate(data):
             self.knn_index.add_item(i, projection)
         self.knn_index.build(self.num_trees)

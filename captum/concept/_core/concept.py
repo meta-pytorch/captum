@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 
-from typing import Callable, Union
+from typing import Any, Callable
 
 import torch
 from torch.nn import Module
@@ -25,7 +25,7 @@ class Concept:
     """
 
     def __init__(
-        self, id: int, name: str, data_iter: Union[None, torch.utils.data.DataLoader]
+        self, id: int, name: str, data_iter: torch.utils.data.DataLoader[Any] | None
     ) -> None:
         r"""
         Args:

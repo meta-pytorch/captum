@@ -8,11 +8,12 @@
 # pyre-strict
 
 from abc import ABC, abstractmethod
-from typing import cast, Dict, List, Union
+from typing import Any, cast, Dict, List, Union
 
 import torch
 from captum._utils.common import _format_tensor_into_tuples
 from torch import Tensor
+from torch.nn import Module
 
 
 class PropagationRule(ABC):
@@ -26,9 +27,7 @@ class PropagationRule(ABC):
 
     STABILITY_FACTOR = 1e-9
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def forward_hook(self, module, inputs, outputs):
+    def forward_hook(self, module: Module, inputs: Any, outputs: Tensor) -> Tensor:
         """Register backward hooks on input and output
         tensors of linear layers in the model."""
         inputs = _format_tensor_into_tuples(inputs)
@@ -50,9 +49,9 @@ class PropagationRule(ABC):
         return outputs.clone()
 
     @staticmethod
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def backward_hook_activation(module, grad_input, grad_output):
+    def backward_hook_activation(
+        module: Module, grad_input: Any, grad_output: Any
+    ) -> Any:
         """Backward hook to propagate relevance over non-linear activations."""
         # replace_out is set in _backward_hook_input, this is necessary
         # due to 2 tensor hooks on the same tensor
@@ -117,9 +116,7 @@ class PropagationRule(ABC):
     def _manipulate_weights(self, module, inputs, outputs):
         raise NotImplementedError
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def forward_pre_hook_activations(self, module, inputs):
+    def forward_pre_hook_activations(self, module: Any, inputs: Any) -> Any:
         """Pass initial activations to graph generation pass"""
         device = inputs[0].device if isinstance(inputs, tuple) else inputs.device
         for input, activation in zip(inputs, module.activations[device]):

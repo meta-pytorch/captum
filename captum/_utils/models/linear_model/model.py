@@ -15,9 +15,7 @@ from torch.utils.data import DataLoader
 class LinearModel(nn.Module, Model):
     SUPPORTED_NORMS: List[Optional[str]] = [None, "batch_norm", "layer_norm"]
 
-    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def __init__(self, train_fn: Callable, **kwargs) -> None:
+    def __init__(self, train_fn: Callable[..., Any], **kwargs: Any) -> None:
         r"""
         Constructs a linear model with a training function and additional
         construction arguments that will be sent to
@@ -43,8 +41,7 @@ class LinearModel(nn.Module, Model):
         self.norm: Optional[nn.Module] = None
         self.linear: Optional[nn.Linear] = None
         self.train_fn = train_fn
-        # pyre-fixme[4]: Attribute must be annotated.
-        self.construct_kwargs = kwargs
+        self.construct_kwargs: dict[str, Any] = kwargs
 
     def _construct_model_params(
         self,
@@ -126,9 +123,9 @@ class LinearModel(nn.Module, Model):
             # pyre-fixme[16]: `Optional` has no attribute `classes`.
             self.linear.classes = classes
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def fit(self, train_data: DataLoader, **kwargs):
+    def fit(
+        self, train_data: DataLoader[Any], **kwargs: Any
+    ) -> dict[str, int | float | Tensor] | None:
         r"""
         Calls `self.train_fn`
         """
@@ -169,8 +166,7 @@ class LinearModel(nn.Module, Model):
 
 
 class SGDLinearModel(LinearModel):
-    # pyre-fixme[2]: Parameter must be annotated.
-    def __init__(self, **kwargs) -> None:
+    def __init__(self, **kwargs: Any) -> None:
         r"""
         Factory class. Construct a a `LinearModel` with the
         `sgd_train_linear_model` as the train method
@@ -188,8 +184,7 @@ class SGDLinearModel(LinearModel):
 
 
 class SGDLasso(SGDLinearModel):
-    # pyre-fixme[2]: Parameter must be annotated.
-    def __init__(self, **kwargs) -> None:
+    def __init__(self, **kwargs: Any) -> None:
         r"""
         Factory class to train a `LinearModel` with SGD
         (`sgd_train_linear_model`) whilst setting appropriate parameters to
@@ -201,9 +196,9 @@ class SGDLasso(SGDLinearModel):
         """
         super().__init__(**kwargs)
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def fit(self, train_data: DataLoader, **kwargs):
+    def fit(
+        self, train_data: DataLoader[Any], **kwargs: Any
+    ) -> dict[str, int | float | Tensor] | None:
         # avoid cycles
         from captum._utils.models.linear_model.train import l2_loss
 
@@ -211,8 +206,7 @@ class SGDLasso(SGDLinearModel):
 
 
 class SGDRidge(SGDLinearModel):
-    # pyre-fixme[2]: Parameter must be annotated.
-    def __init__(self, **kwargs) -> None:
+    def __init__(self, **kwargs: Any) -> None:
         r"""
         Factory class to train a `LinearModel` with SGD
         (`sgd_train_linear_model`) whilst setting appropriate parameters to
@@ -221,9 +215,9 @@ class SGDRidge(SGDLinearModel):
         """
         super().__init__(**kwargs)
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def fit(self, train_data: DataLoader, **kwargs):
+    def fit(
+        self, train_data: DataLoader[Any], **kwargs: Any
+    ) -> dict[str, int | float | Tensor] | None:
         # avoid cycles
         from captum._utils.models.linear_model.train import l2_loss
 
@@ -231,8 +225,7 @@ class SGDRidge(SGDLinearModel):
 
 
 class SGDLinearRegression(SGDLinearModel):
-    # pyre-fixme[2]: Parameter must be annotated.
-    def __init__(self, **kwargs) -> None:
+    def __init__(self, **kwargs: Any) -> None:
         r"""
         Factory class to train a `LinearModel` with SGD
         (`sgd_train_linear_model`). For linear regression this assigns the loss
@@ -240,9 +233,9 @@ class SGDLinearRegression(SGDLinearModel):
         """
         super().__init__(**kwargs)
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def fit(self, train_data: DataLoader, **kwargs):
+    def fit(
+        self, train_data: DataLoader[Any], **kwargs: Any
+    ) -> dict[str, int | float | Tensor] | None:
         # avoid cycles
         from captum._utils.models.linear_model.train import l2_loss
 
@@ -252,8 +245,7 @@ class SGDLinearRegression(SGDLinearModel):
 
 
 class SkLearnLinearModel(LinearModel):
-    # pyre-fixme[2]: Parameter must be annotated.
-    def __init__(self, sklearn_module: str, **kwargs) -> None:
+    def __init__(self, sklearn_module: str, **kwargs: Any) -> None:
         r"""
         Factory class to construct a `LinearModel` with sklearn training method.
 
@@ -283,9 +275,9 @@ class SkLearnLinearModel(LinearModel):
 
         self.sklearn_module = sklearn_module
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def fit(self, train_data: DataLoader, **kwargs):
+    def fit(
+        self, train_data: DataLoader[Any], **kwargs: Any
+    ) -> dict[str, int | float | Tensor] | None:
         r"""
         Args:
             train_data
@@ -299,8 +291,7 @@ class SkLearnLinearModel(LinearModel):
 
 
 class SkLearnLasso(SkLearnLinearModel):
-    # pyre-fixme[2]: Parameter must be annotated.
-    def __init__(self, **kwargs) -> None:
+    def __init__(self, **kwargs: Any) -> None:
         r"""
         Factory class. Trains a `LinearModel` model with
         `sklearn.linear_model.Lasso`. You will need sklearn version >= 0.23 to
@@ -308,15 +299,14 @@ class SkLearnLasso(SkLearnLinearModel):
         """
         super().__init__(sklearn_module="linear_model.Lasso", **kwargs)
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def fit(self, train_data: DataLoader, **kwargs):
+    def fit(
+        self, train_data: DataLoader[Any], **kwargs: Any
+    ) -> dict[str, int | float | Tensor] | None:
         return super().fit(train_data=train_data, **kwargs)
 
 
 class SkLearnRidge(SkLearnLinearModel):
-    # pyre-fixme[2]: Parameter must be annotated.
-    def __init__(self, **kwargs) -> None:
+    def __init__(self, **kwargs: Any) -> None:
         r"""
         Factory class. Trains a model with `sklearn.linear_model.Ridge`.
 
@@ -325,15 +315,14 @@ class SkLearnRidge(SkLearnLinearModel):
         """
         super().__init__(sklearn_module="linear_model.Ridge", **kwargs)
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def fit(self, train_data: DataLoader, **kwargs):
+    def fit(
+        self, train_data: DataLoader[Any], **kwargs: Any
+    ) -> dict[str, int | float | Tensor] | None:
         return super().fit(train_data=train_data, **kwargs)
 
 
 class SkLearnLinearRegression(SkLearnLinearModel):
-    # pyre-fixme[2]: Parameter must be annotated.
-    def __init__(self, **kwargs) -> None:
+    def __init__(self, **kwargs: Any) -> None:
         r"""
         Factory class. Trains a model with `sklearn.linear_model.LinearRegression`.
 
@@ -342,15 +331,14 @@ class SkLearnLinearRegression(SkLearnLinearModel):
         """
         super().__init__(sklearn_module="linear_model.LinearRegression", **kwargs)
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def fit(self, train_data: DataLoader, **kwargs):
+    def fit(
+        self, train_data: DataLoader[Any], **kwargs: Any
+    ) -> dict[str, int | float | Tensor] | None:
         return super().fit(train_data=train_data, **kwargs)
 
 
 class SkLearnLogisticRegression(SkLearnLinearModel):
-    # pyre-fixme[2]: Parameter must be annotated.
-    def __init__(self, **kwargs) -> None:
+    def __init__(self, **kwargs: Any) -> None:
         r"""
         Factory class. Trains a model with `sklearn.linear_model.LogisticRegression`.
 
@@ -359,14 +347,14 @@ class SkLearnLogisticRegression(SkLearnLinearModel):
         """
         super().__init__(sklearn_module="linear_model.LogisticRegression", **kwargs)
 
-    # pyre-fixme[3]: Return type must be annotated.
-    def fit(self, train_data: DataLoader, **kwargs: Any):
+    def fit(
+        self, train_data: DataLoader[Any], **kwargs: Any
+    ) -> dict[str, int | float | Tensor] | None:
         return super().fit(train_data=train_data, **kwargs)
 
 
 class SkLearnSGDClassifier(SkLearnLinearModel):
-    # pyre-fixme[2]: Parameter must be annotated.
-    def __init__(self, **kwargs) -> None:
+    def __init__(self, **kwargs: Any) -> None:
         r"""
         Factory class. Trains a model with `sklearn.linear_model.SGDClassifier(`.
 
@@ -375,7 +363,7 @@ class SkLearnSGDClassifier(SkLearnLinearModel):
         """
         super().__init__(sklearn_module="linear_model.SGDClassifier", **kwargs)
 
-    # pyre-fixme[3]: Return type must be annotated.
-    # pyre-fixme[2]: Parameter must be annotated.
-    def fit(self, train_data: DataLoader, **kwargs):
+    def fit(
+        self, train_data: DataLoader[Any], **kwargs: Any
+    ) -> dict[str, int | float | Tensor] | None:
         return super().fit(train_data=train_data, **kwargs)

@@ -26,6 +26,7 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3 :: Only",
     "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
 ]
 dependencies = [
     "matplotlib",
@@ -33,6 +34,7 @@ dependencies = [
     "packaging",
     "torch>=2.3",
     "tqdm",
+    "typing_extensions>=4.4",
 ]
 
 [project.urls]
@@ -47,7 +49,7 @@ test = [
     "pytest",
     "pytest-cov",
     "parameterized",
-    "black==26.3.1",
+    "black==26.10.1",
     "flake8",
     "pyrefly",
     "usort==1.1.0",
@@ -69,6 +71,9 @@ dev = [
     "sphinx-autodoc-typehints",
     "sphinxcontrib-katex",
 ]
+
+[tool.setuptools.package-data]
+captum = ["py.typed"]
 
 [tool.setuptools.packages.find]
 include = ["captum", "captum.*"]

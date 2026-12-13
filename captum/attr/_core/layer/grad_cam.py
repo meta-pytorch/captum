@@ -16,7 +16,7 @@ from captum._utils.common import (
     _format_tensor_into_tuples,
 )
 from captum._utils.gradient import compute_layer_gradients_and_eval
-from captum._utils.typing import TargetType
+from captum._utils.typing import LayerAttributionOutput, TargetType
 from captum.attr._utils.attribution import GradientAttribution, LayerAttribution
 from captum.log import log_usage
 from torch import Tensor
@@ -91,7 +91,7 @@ class LayerGradCam(LayerAttribution, GradientAttribution):
         relu_attributions: bool = False,
         attr_dim_summation: bool = True,
         grad_kwargs: Optional[Dict[str, Any]] = None,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]:
+    ) -> LayerAttributionOutput:
         r"""
         Args:
 

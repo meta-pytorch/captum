@@ -658,6 +658,73 @@ class Test(BaseTest):
             test_future=True,
         )
 
+    def test_future_output_concurrent_completion(self) -> None:
+        # The ablated forwards' Futures complete at the same moment on different
+        # threads, so their ablation callbacks run concurrently. Accumulating
+        # into the shared attribution tensors must still be serialized.
+        net = BasicModel_MultiLayer()
+        inp = torch.tensor([[20.0, 50.0, 30.0], [10.0, 40.0, 20.0]], requires_grad=True)
+        num_features = inp.shape[1]
+        release = threading.Barrier(num_features)
+        threads: List[threading.Thread] = []
+        initial_done = False
+
+        def complete_future(fut: torch.futures.Future[Tensor], value: Tensor) -> None:
+            release.wait()
+            fut.set_result(net(value))
+
+        def forward_func(inp: Tensor) -> torch.futures.Future[Tensor]:
+            nonlocal initial_done
+            fut: torch.futures.Future[Tensor] = torch.futures.Future()
+            if not initial_done:
+                # Complete the initial forward right away, so that each ablation
+                # callback runs on the thread that completes its own Future.
+                initial_done = True
+                fut.set_result(net(inp))
+                return fut
+            t = threading.Thread(target=complete_future, args=(fut, inp))
+            t.start()
+            threads.append(t)
+            return fut
+
+        active = 0
+        max_active = 0
+        active_lock = threading.Lock()
+        process_ablated_out_full = FeatureAblation._process_ablated_out_full
+
+        def slow_process_ablated_out_full(
+            self: FeatureAblation, **kwargs: Any
+        ) -> Tuple[List[Tensor], List[Tensor]]:
+            nonlocal active, max_active
+            with active_lock:
+                active += 1
+                max_active = max(max_active, active)
+            # Widen the window in which an unserialized update could interleave.
+            time.sleep(0.2)
+            try:
+                return process_ablated_out_full(self, **kwargs)
+            finally:
+                with active_lock:
+                    active -= 1
+
+        with unittest.mock.patch.object(
+            FeatureAblation,
+            "_process_ablated_out_full",
+            slow_process_ablated_out_full,
+        ):
+            attributions = (
+                FeatureAblation(forward_func).attribute_future(inp, target=0).wait()
+            )
+        for t in threads:
+            t.join()
+
+        self.assertEqual(max_active, 1)
+        assertTensorAlmostEqual(
+            self,
+            attributions,
+            torch.tensor([[80.0, 200.0, 120.0], [40.0, 160.0, 80.0]]),
+        )
+
     def test_future_wrong_usage(self) -> None:
         def forward_func(inp: Tensor) -> Tensor:
             dummy_output = torch.ones(1, 5, 3, 2)
