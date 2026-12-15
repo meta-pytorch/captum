@@ -74,6 +74,7 @@ from captum.attr._utils.interpretable_input import (
     TextTemplateInput,
     TextTokenInput,
 )
+from captum.attr._utils.output_wrapper import ModelOutputWrapper
 from captum.attr._utils.stat import (
     CommonStats,
     Count,
@@ -147,6 +148,7 @@ __all__ = [
     "GradientShap",
     "ImageMaskInput",
     "InterpretableEmbeddingBase",
+    "ModelOutputWrapper",
     "TextSegmentInput",
     "TextTemplateInput",
     "TextTokenInput",

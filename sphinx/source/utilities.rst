@@ -34,6 +34,12 @@ Interpretable Embeddings
 .. autofunction:: captum.attr.remove_interpretable_embedding_layer
 
 
+Model Output Wrapper
+^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.ModelOutputWrapper
+
+
 Token Reference Base
 ^^^^^^^^^^^^^^^^^^^^^
 

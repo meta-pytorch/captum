@@ -21,6 +21,7 @@ from captum.attr import (
     LayerGradientXActivation,
     LayerIntegratedGradients,
     LayerLRP,
+    ModelOutputWrapper,
     NeuronConductance,
     NeuronGradient,
     NoiseTunnel,
@@ -61,6 +62,12 @@ assert_type(
     tuple[tuple[Tensor, ...], Tensor],
 )
 assert_type(NoiseTunnel(Saliency(model)).attribute(x, target=0), Tensor)
+assert_type(
+    IntegratedGradients(ModelOutputWrapper(model, lambda out: out)).attribute(
+        x, target=0
+    ),
+    Tensor,
+)
 nt_layer = NoiseTunnel(LayerIntegratedGradients(model, model[0]))
 takes_tensor(nt_layer.attribute(x, target=0))
 nt_layer_attr, nt_layer_delta = nt_layer.attribute(
