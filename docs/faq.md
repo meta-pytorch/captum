@@ -14,6 +14,7 @@ title: FAQ
 * [I am working on a new interpretability or attribution method and would like to add it to Captum. How do I proceed?](#i-am-working-on-a-new-interpretability-or-attribution-method-and-would-like-to-add-it-to-captum-how-do-i-proceed)
 * [I am using a gradient-based attribution algorithm such as integrated gradients for a RNN or LSTM network and I see 'cudnn RNN backward can only be called in training mode'. How can I resolve this issue ?](#how-can-i-resolve-cudnn-rnn-backward-error-for-rnn-or-lstm-network)
 * [My model expects multiple tensors as input. How do I use Captum with such models?](#my-model-expects-multiple-tensors-as-input-how-do-i-use-captum-with-such-models)
+* [My model returns a tuple or a dictionary instead of a tensor. How do I use Captum with it?](#my-model-returns-a-tuple-or-a-dictionary-instead-of-a-tensor-how-do-i-use-captum-with-it)
 
 ### **How do I set the target parameter to an attribution method?**
 
@@ -126,3 +127,23 @@ attributions = ig.attribute(
 ```
 
 This approach ensures that both inputs are properly scaled along the integration path, and you receive attributions for each input tensor.
+
+### **My model returns a tuple or a dictionary instead of a tensor. How do I use Captum with it?**
+
+Captum attributes a single output tensor, so models returning a tuple, a dictionary or an output object (such as the `ModelOutput` of Hugging Face models) need to be wrapped so that they return the tensor to attribute. For most methods, a function is enough, e.g. `IntegratedGradients(lambda x: model(x)[0])`.
+
+DeepLift, DeepLiftShap, GuidedBackprop, Deconvolution, GuidedGradCam and LRP, and their layer and neuron variants, register hooks on the model, so they need an `nn.Module`. `ModelOutputWrapper` wraps the model in a module that applies the given function to the model's output:
+
+```python
+from captum.attr import DeepLift, LayerIntegratedGradients, ModelOutputWrapper
+
+wrapped_model = ModelOutputWrapper(model, lambda out: out.logits)
+
+dl = DeepLift(wrapped_model)
+attributions = dl.attribute(inputs, target=target)
+
+# layers of the original model can be used as they are
+lig = LayerIntegratedGradients(wrapped_model, model.embeddings)
+```
+
+`LLMAttribution` and `LLMGradientAttribution` read the logits of Hugging Face models themselves, so build their attribution method on the unwrapped model.
