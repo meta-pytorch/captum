@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Callable, cast, Optional, Tuple, Union
+from typing import Callable, cast, Optional, Union
 
 from captum._utils.gradient import construct_neuron_grad_fn
 from captum._utils.typing import (
@@ -90,13 +90,13 @@ class NeuronDeepLift(NeuronAttribution, GradientAttribution):
         inputs: TensorOrTupleOfTensorsGeneric,
         neuron_selector: Union[
             int,
-            Tuple[Union[int, SliceIntType], ...],
+            tuple[Union[int, SliceIntType], ...],
             Callable[..., Tensor],
         ],
         baselines: BaselineType = None,
         additional_forward_args: Optional[object] = None,
         attribute_to_neuron_input: bool = False,
-        custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
+        custom_attribution_func: Union[None, Callable[..., tuple[Tensor, ...]]] = None,
     ) -> TensorOrTupleOfTensorsGeneric:
         r"""
         Args:
@@ -323,7 +323,7 @@ class NeuronDeepLiftShap(NeuronAttribution, GradientAttribution):
         inputs: TensorOrTupleOfTensorsGeneric,
         neuron_selector: Union[
             int,
-            Tuple[Union[int, SliceIntType], ...],
+            tuple[Union[int, SliceIntType], ...],
             Callable[..., Tensor],
         ],
         baselines: Union[
@@ -331,7 +331,7 @@ class NeuronDeepLiftShap(NeuronAttribution, GradientAttribution):
         ],
         additional_forward_args: Optional[object] = None,
         attribute_to_neuron_input: bool = False,
-        custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
+        custom_attribution_func: Union[None, Callable[..., tuple[Tensor, ...]]] = None,
     ) -> TensorOrTupleOfTensorsGeneric:
         r"""
         Args:

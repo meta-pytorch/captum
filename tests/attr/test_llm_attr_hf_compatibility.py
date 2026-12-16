@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 import warnings
-from typing import Any, cast, Dict, Optional, Type
+from typing import Any, cast, Optional
 
 import torch
 from captum.attr._core.feature_ablation import FeatureAblation
@@ -56,10 +56,10 @@ class TestLLMAttrHFCompatibility(BaseTest):
     )
     def test_llm_attr_hf_compatibility(
         self,
-        AttrClass: Type[PerturbationAttribution],
+        AttrClass: type[PerturbationAttribution],
         n_samples: Optional[int],
     ) -> None:
-        attr_kws: Dict[str, Any] = {}
+        attr_kws: dict[str, Any] = {}
         if n_samples is not None:
             attr_kws["n_samples"] = n_samples
 

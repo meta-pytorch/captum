@@ -7,7 +7,7 @@
 
 # pyre-strict
 import warnings
-from typing import cast, List, Optional, Union
+from typing import cast, Optional, Union
 
 import torch
 from captum._utils.common import _format_output, _format_tensor_into_tuples, _is_tuple
@@ -53,7 +53,7 @@ class GuidedGradCam(GradientAttribution):
     """
 
     def __init__(
-        self, model: Module, layer: Module, device_ids: Union[None, List[int]] = None
+        self, model: Module, layer: Module, device_ids: Union[None, list[int]] = None
     ) -> None:
         r"""
         Args:
@@ -208,7 +208,7 @@ class GuidedGradCam(GradientAttribution):
             target=target,
             additional_forward_args=additional_forward_args,
         )
-        output_attr: List[Tensor] = []
+        output_attr: list[Tensor] = []
         for i in range(len(inputs_tuple)):
             try:
                 output_attr.append(

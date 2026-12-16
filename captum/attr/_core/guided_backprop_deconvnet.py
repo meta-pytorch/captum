@@ -7,7 +7,7 @@
 
 # pyre-strict
 import warnings
-from typing import cast, List, Optional, Tuple, Union
+from typing import cast, Optional, Union
 
 import torch
 import torch.nn.functional as F
@@ -38,7 +38,7 @@ class ModifiedReluGradientAttribution(GradientAttribution):
         """
         GradientAttribution.__init__(self, model)
         self.model = model
-        self.backward_hooks: List[RemovableHandle] = []
+        self.backward_hooks: list[RemovableHandle] = []
         self.use_relu_grad_output = use_relu_grad_output
         assert isinstance(self.model, torch.nn.Module), (
             "Given model must be an instance of torch.nn.Module to properly hook"
@@ -103,9 +103,9 @@ class ModifiedReluGradientAttribution(GradientAttribution):
     def _backward_hook(
         self,
         module: Module,
-        grad_input: Union[Tensor, Tuple[Tensor, ...]],
-        grad_output: Union[Tensor, Tuple[Tensor, ...]],
-    ) -> Union[Tuple[Tensor], Tensor]:
+        grad_input: Union[Tensor, tuple[Tensor, ...]],
+        grad_output: Union[Tensor, tuple[Tensor, ...]],
+    ) -> Union[tuple[Tensor], Tensor]:
         to_override_grads = grad_output if self.use_relu_grad_output else grad_input
         if isinstance(to_override_grads, tuple):
             # pyrefly: ignore [bad-return]

@@ -5,7 +5,7 @@
 
 # pyre-strict
 from abc import ABC, abstractmethod
-from typing import Any, Tuple
+from typing import Any
 
 import torch
 from torch import Tensor
@@ -29,7 +29,7 @@ class NearestNeighbors(ABC):
     @abstractmethod
     def get_nearest_neighbors(
         self, query: torch.Tensor, k: int
-    ) -> Tuple[Tensor, Tensor]:
+    ) -> tuple[Tensor, Tensor]:
         r"""
         Given a `query`, a tensor of shape (N, *), returns the nearest neighbors in the
         "stored tensors" (see above). `query` represents a batch of N tensors, each
@@ -153,7 +153,7 @@ class AnnoyNearestNeighbors(NearestNeighbors):
 
     def get_nearest_neighbors(
         self, query: torch.Tensor, k: int
-    ) -> Tuple[Tensor, Tensor]:
+    ) -> tuple[Tensor, Tensor]:
         r"""
         Given a `query`, a tensor of shape (N, *), returns the nearest neighbors in the
         "stored tensors" (see above). `query` represents a batch of N tensors, each

@@ -9,7 +9,7 @@
 
 from collections import defaultdict
 from copy import copy
-from typing import Any, Callable, cast, Dict, Iterable, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Iterable, Optional, Union
 
 import torch
 from captum._utils.common import (
@@ -42,9 +42,9 @@ def _concat_tensors(accum: Optional[Tensor], cur_output: Tensor, _) -> Tensor:
 
 def _create_perturbation_mask(
     perturbed_feature_indices: Tensor,  # 1D tensor of one-hot feature indices
-    feature_mask: Tuple[Tensor, ...],
-    feature_idx_to_mask_idx: Dict[int, List[int]],
-) -> Tuple[Union[Tensor, None], ...]:
+    feature_mask: tuple[Tensor, ...],
+    feature_idx_to_mask_idx: dict[int, list[int]],
+) -> tuple[Union[Tensor, None], ...]:
     """
     Create binary mask for inputs based on perturbed one-hot feature indices
     Use None if no perturbation is needed for the corresponding input
@@ -68,10 +68,10 @@ def _create_perturbation_mask(
 
 def _perturb_inputs(
     inputs: Iterable[object],
-    input_roles: Tuple[int],
-    baselines: Tuple[Union[int, float, Tensor], ...],
-    perturbation_mask: Tuple[Union[Tensor, None], ...],
-) -> Tuple[object, ...]:
+    input_roles: tuple[int],
+    baselines: tuple[Union[int, float, Tensor], ...],
+    perturbation_mask: tuple[Union[Tensor, None], ...],
+) -> tuple[object, ...]:
     """
     Perturb inputs based on perturbation mask and baselines
     """
@@ -104,9 +104,9 @@ def _perturb_inputs(
 
 def _convert_output_shape(
     unique_attr: Tensor,
-    attr_inputs: Tuple[Tensor, ...],
-    feature_mask: Tuple[Tensor, ...],
-) -> Tuple[Tensor, ...]:
+    attr_inputs: tuple[Tensor, ...],
+    feature_mask: tuple[Tensor, ...],
+) -> tuple[Tensor, ...]:
     """
     Convert the shape of a single tensor of unique feature attributionto
     to match the shape of the inputs returned by dataloader
@@ -192,14 +192,14 @@ class DataLoaderAttribution(Attribution):
         self,
         batched_perturbed_feature_indices: Tensor,
         dataloader: torch.utils.data.DataLoader[Any],
-        input_roles: Tuple[int],
-        baselines: Tuple[Union[int, float, Tensor], ...],
-        feature_mask: Tuple[Tensor, ...],
+        input_roles: tuple[int],
+        baselines: tuple[Union[int, float, Tensor], ...],
+        feature_mask: tuple[Tensor, ...],
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         reduce: Callable,
         to_metric: Optional[Callable[[Tensor], Tensor]],
         show_progress: bool,
-        feature_idx_to_mask_idx: Dict[int, List[int]],
+        feature_idx_to_mask_idx: dict[int, list[int]],
     ) -> Tensor:
         """
         Wrapper of the original given forward_func to be used in the attribution method
@@ -208,7 +208,7 @@ class DataLoaderAttribution(Attribution):
 
         # batched_perturbed_feature_indices in shape(n_perturb, n_features)
         # n_perturb is not always the same as perturb_per_pass if not enough perturb
-        perturbation_mask_list: List[Tuple[Union[Tensor, None], ...]] = [
+        perturbation_mask_list: list[tuple[Union[Tensor, None], ...]] = [
             _create_perturbation_mask(
                 perturbed_feature_indices,
                 feature_mask,
@@ -246,8 +246,8 @@ class DataLoaderAttribution(Attribution):
 
                 accum_states[i] = reduce(accum_states[i], output, perturbed_inputs)
 
-        accum_states = cast(List[Tensor], accum_states)
-        accum_results: List[Tensor] = [
+        accum_states = cast(list[Tensor], accum_states)
+        accum_results: list[Tensor] = [
             to_metric(accum) if to_metric else accum for accum in accum_states
         ]
 
@@ -265,9 +265,9 @@ class DataLoaderAttribution(Attribution):
     def attribute(
         self,
         dataloader: torch.utils.data.DataLoader[Any],
-        input_roles: Optional[Tuple[int, ...]] = None,
+        input_roles: Optional[tuple[int, ...]] = None,
         baselines: BaselineType = None,
-        feature_mask: Union[None, Tensor, Tuple[Tensor, ...]] = None,
+        feature_mask: Union[None, Tensor, tuple[Tensor, ...]] = None,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         reduce: Optional[Callable] = None,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
@@ -275,7 +275,7 @@ class DataLoaderAttribution(Attribution):
         perturbations_per_pass: int = 1,
         show_progress: bool = False,
         return_input_shape: bool = True,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]:
+    ) -> Union[Tensor, tuple[Tensor, ...]]:
         r"""
         Args:
 
@@ -356,10 +356,10 @@ class DataLoaderAttribution(Attribution):
                         If return_input_shape is False, a single tensor is returned
                         where each index of the last dimension represents a feature
         """
-        inputs = cast(Union[Tensor, Tuple[Tensor, ...]], next(iter(dataloader)))
+        inputs = cast(Union[Tensor, tuple[Tensor, ...]], next(iter(dataloader)))
         is_inputs_tuple = True
 
-        inputs_tuple: Tuple[Tensor, ...]
+        inputs_tuple: tuple[Tensor, ...]
         if type(inputs) is list:
             # support list as it is a common return type for dataloader in torch
             inputs_tuple = tuple(inputs)

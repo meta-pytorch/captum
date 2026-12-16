@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+from typing import Any, Callable, Optional, Union
 
 import numpy as np
 import torch
@@ -57,9 +57,9 @@ class Occlusion(FeatureAblation):
     def attribute(  # type: ignore
         self,
         inputs: TensorOrTupleOfTensorsGeneric,
-        sliding_window_shapes: Union[Tuple[int, ...], Tuple[Tuple[int, ...], ...]],
+        sliding_window_shapes: Union[tuple[int, ...], tuple[tuple[int, ...], ...]],
         strides: Union[
-            None, int, Tuple[int, ...], Tuple[Union[int, Tuple[int, ...]], ...]
+            None, int, tuple[int, ...], tuple[Union[int, tuple[int, ...]], ...]
         ] = None,
         baselines: BaselineType = None,
         target: TargetType = None,
@@ -286,8 +286,8 @@ class Occlusion(FeatureAblation):
         input: Tensor,
         ablated_feature_num: int,
         sliding_window_tsr: Tensor,
-        strides: Union[int, Tuple[int, ...]],
-        shift_counts: Tuple[int, ...],
+        strides: Union[int, tuple[int, ...]],
+        shift_counts: tuple[int, ...],
         is_expanded_input: bool,
     ) -> Tensor:
         """
@@ -336,8 +336,8 @@ class Occlusion(FeatureAblation):
         return padded_tensor.reshape((1,) + tuple(padded_tensor.shape))
 
     def _get_feature_idx_to_tensor_idx(
-        self, formatted_feature_mask: Tuple[Tensor, ...], **kwargs: Any
-    ) -> Dict[int, List[int]]:
+        self, formatted_feature_mask: tuple[Tensor, ...], **kwargs: Any
+    ) -> dict[int, list[int]]:
         feature_idx_to_tensor_idx = {}
         curr_feature_idx = 0
         for i, shift_count in enumerate(kwargs["shift_counts"]):
@@ -349,8 +349,8 @@ class Occlusion(FeatureAblation):
 
     def _get_accumulated_shift_count_products(
         self,
-        shift_counts: Tuple[int, ...],
-    ) -> List[int]:
+        shift_counts: tuple[int, ...],
+    ) -> list[int]:
         shift_count_prod = [np.prod(counts).astype(int) for counts in shift_counts]
         curr_prod = 1
         acc_prod = [0]
@@ -361,16 +361,16 @@ class Occlusion(FeatureAblation):
 
     def _construct_ablated_input_across_tensors(
         self,
-        inputs: Tuple[Tensor, ...],
-        input_mask: Tuple[Tensor, ...],
+        inputs: tuple[Tensor, ...],
+        input_mask: tuple[Tensor, ...],
         baselines: BaselineType,
-        feature_idxs: List[int],
-        feature_idx_to_tensor_idx: Dict[int, List[int]],
+        feature_idxs: list[int],
+        feature_idx_to_tensor_idx: dict[int, list[int]],
         current_num_ablated_features: int,
         **kwargs: Any,
-    ) -> Tuple[Tuple[Tensor, ...], Tuple[Optional[Tensor], ...]]:
+    ) -> tuple[tuple[Tensor, ...], tuple[Optional[Tensor], ...]]:
         ablated_inputs = []
-        current_masks: List[Optional[Tensor]] = []
+        current_masks: list[Optional[Tensor]] = []
         tensor_idxs = {
             tensor_idx
             for sublist in (
@@ -387,7 +387,7 @@ class Occlusion(FeatureAblation):
                 ablated_inputs.append(input_tensor)
                 current_masks.append(None)
                 continue
-            tensor_mask: List[Tensor] = []
+            tensor_mask: list[Tensor] = []
             baseline = baselines[i] if isinstance(baselines, tuple) else baselines
             for feature_idx in feature_idxs:
 

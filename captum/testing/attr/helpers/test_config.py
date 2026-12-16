@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Any, Dict, List
+from typing import Any
 
 import torch
 from captum.attr._core.deep_lift import DeepLift, DeepLiftShap
@@ -95,7 +95,7 @@ config and creates relevant test cases based on the config.
 # Set random seeds to ensure deterministic behavior
 set_all_random_seeds(1234)
 
-config: List[Dict[str, Any]] = [
+config: list[dict[str, Any]] = [
     # Attribution Method Configs
     # Primary Methods (Generic Configs)
     {

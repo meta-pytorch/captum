@@ -6,17 +6,7 @@
 # pyre-strict
 import re
 from abc import ABC, abstractmethod
-from typing import (
-    Any,
-    Callable,
-    cast,
-    Dict,
-    List,
-    Optional,
-    Tuple,
-    TYPE_CHECKING,
-    Union,
-)
+from typing import Any, Callable, cast, Optional, TYPE_CHECKING, Union
 
 import numpy as np
 import PIL.Image
@@ -31,7 +21,7 @@ if TYPE_CHECKING:
 
 def _scatter_itp_attr_by_mask(
     itp_attr: Tensor,
-    input_shape: Tuple[int, ...],
+    input_shape: tuple[int, ...],
     mask: Tensor,
 ) -> Tensor:
     """
@@ -135,7 +125,7 @@ class InterpretableInput(ABC):
     """
 
     n_itp_features: int
-    values: List[str]
+    values: list[str]
 
     @abstractmethod
     def to_tensor(self) -> Tensor:
@@ -231,26 +221,26 @@ class TextTemplateInput(InterpretableInput):
 
     """
 
-    values: List[str]
-    dict_keys: List[str]
-    baselines: Union[List[str], Callable[[], Union[List[str], Dict[str, str]]]]
+    values: list[str]
+    dict_keys: list[str]
+    baselines: Union[list[str], Callable[[], Union[list[str], dict[str, str]]]]
     n_features: int
     n_itp_features: int
     format_fn: Callable[..., str]
-    mask: Union[List[int], Dict[str, int], None]
-    formatted_mask: List[int]
+    mask: Union[list[int], dict[str, int], None]
+    formatted_mask: list[int]
 
     def __init__(
         self,
         template: Union[str, Callable[..., str]],
-        values: Union[List[str], Dict[str, str]],
+        values: Union[list[str], dict[str, str]],
         baselines: Union[
-            List[str],
-            Dict[str, str],
-            Callable[[], Union[List[str], Dict[str, str]]],
+            list[str],
+            dict[str, str],
+            Callable[[], Union[list[str], dict[str, str]]],
             None,
         ] = None,
-        mask: Union[List[int], Dict[str, int], None] = None,
+        mask: Union[list[int], dict[str, int], None] = None,
     ) -> None:
         # convert values dict to list
         if isinstance(values, dict):
@@ -447,7 +437,7 @@ class TextSegmentInput(TextTemplateInput):
 
     """
 
-    SPLIT_PATTERNS: Dict[str, str] = {
+    SPLIT_PATTERNS: dict[str, str] = {
         "word": r"([\s.,!?;:'\"\-()\[\]{}]+)",
         "sentence": r"((?<=[.!?])\s+|\n+)",
         "line": r"(\n)",
@@ -466,11 +456,11 @@ class TextSegmentInput(TextTemplateInput):
         assert len(segments) > 0, "text must contain at least one segment"
         assert group_size > 0, "group_size must be a positive integer"
 
-        baseline_list: Optional[List[str]] = None
+        baseline_list: Optional[list[str]] = None
         if baselines is not None:
             baseline_list = [baselines] * len(segments)
 
-        mask: Optional[List[int]] = None
+        mask: Optional[list[int]] = None
         if group_size > 1:
             mask = [i // group_size for i in range(len(segments))]
 
@@ -486,7 +476,7 @@ class TextSegmentInput(TextTemplateInput):
         self.group_size = group_size
 
     @staticmethod
-    def _segment_text(text: str, level: str) -> Tuple[List[str], str]:
+    def _segment_text(text: str, level: str) -> tuple[list[str], str]:
         """
         Segment text by the given level and return (segments, template).
 
@@ -502,8 +492,8 @@ class TextSegmentInput(TextTemplateInput):
         pattern = TextSegmentInput.SPLIT_PATTERNS[level]
         parts = re.split(pattern, text)
 
-        segments: List[str] = []
-        template_parts: List[str] = []
+        segments: list[str] = []
+        template_parts: list[str] = []
         escape_braces = TextSegmentInput._escape_braces
 
         for i, part in enumerate(parts):
@@ -567,7 +557,7 @@ class TextTokenInput(InterpretableInput):
     inp_tensor: Tensor
     itp_tensor: Tensor
     itp_mask: Optional[Tensor]
-    values: List[str]
+    values: list[str]
     tokenizer: TokenizerLike
     n_itp_features: int
     baselines: int
@@ -577,7 +567,7 @@ class TextTokenInput(InterpretableInput):
         text: str,
         tokenizer: TokenizerLike,
         baselines: Union[int, str] = 0,  # usually UNK
-        skip_tokens: Union[List[int], List[str], None] = None,
+        skip_tokens: Union[list[int], list[str], None] = None,
     ) -> None:
         inp_tensor = tokenizer.encode(text, return_tensors="pt")
 
@@ -590,7 +580,7 @@ class TextTokenInput(InterpretableInput):
 
         if skip_tokens:
             if isinstance(skip_tokens[0], str):
-                skip_tokens = cast(List[str], skip_tokens)
+                skip_tokens = cast(list[str], skip_tokens)
                 skip_tokens = tokenizer.convert_tokens_to_ids(skip_tokens)
                 assert isinstance(skip_tokens, list)
 
@@ -737,20 +727,20 @@ class ImageMaskInput(InterpretableInput):
 
     image: PIL.Image.Image
     mask: Tensor
-    mask_list: List[Tensor]
-    baseline: Tuple[int, int, int]
+    mask_list: list[Tensor]
+    baseline: tuple[int, int, int]
     processor_fn: Callable[[PIL.Image.Image], Any]
     n_itp_features: int
     original_model_inputs: Any
-    mask_id_to_idx: Dict[int, int]
-    values: List[str]
+    mask_id_to_idx: dict[int, int]
+    values: list[str]
 
     def __init__(
         self,
         image: PIL.Image.Image,
         mask: Optional[Tensor] = None,
-        mask_list: Optional[List[Tensor]] = None,
-        baseline: Tuple[int, int, int] = (255, 255, 255),
+        mask_list: Optional[list[Tensor]] = None,
+        baseline: tuple[int, int, int] = (255, 255, 255),
         processor_fn: Callable[[PIL.Image.Image], Any] = lambda x: x,
     ) -> None:
         super().__init__()
@@ -823,7 +813,7 @@ class ImageMaskInput(InterpretableInput):
 
         return self.processor_fn(perturbed_image)
 
-    def get_mask_list(self) -> List[Tensor]:
+    def get_mask_list(self) -> list[Tensor]:
         """
         Get the list of binary masks for each interpretable feature.
         If mask_list is provided, return it directly. Otherwise, create
@@ -884,7 +874,7 @@ class ImageMaskInput(InterpretableInput):
 
     def plot_mask_overlay(
         self, show: bool = False, border_width: int = 0, show_legends: bool = True
-    ) -> Union[None, Tuple["Figure", "Axes"]]:
+    ) -> Union[None, tuple["Figure", "Axes"]]:
         """
         util to help visualize the mask segementation
 

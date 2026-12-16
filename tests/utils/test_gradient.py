@@ -8,7 +8,6 @@
 # pyre-unsafe
 
 import unittest
-from typing import List, Tuple
 
 import torch
 from captum._utils.gradient import (
@@ -149,7 +148,7 @@ class Test(BaseTest):
         input = torch.tensor(
             [[[4.0, 2.0], [-1.0, -2.0]], [[3.0, -4.0], [10.0, 5.0]]], requires_grad=True
         )
-        target: List[Tuple[int, ...]] = [(1, 1), (0, 1)]
+        target: list[tuple[int, ...]] = [(1, 1), (0, 1)]
         grads = compute_gradients(model, input, target_ind=target)[0]
         assertTensorAlmostEqual(
             self,
@@ -300,7 +299,7 @@ class Test(BaseTest):
 
     def test_layer_gradient_ignores_non_tensor_layer_outputs(self) -> None:
         class TensorAndMetadataLayer(torch.nn.Module):
-            def forward(self, input: torch.Tensor) -> Tuple[torch.Tensor, None]:
+            def forward(self, input: torch.Tensor) -> tuple[torch.Tensor, None]:
                 return 2 * input, None
 
         class TensorAndMetadataModel(torch.nn.Module):

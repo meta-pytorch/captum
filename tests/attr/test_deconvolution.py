@@ -10,7 +10,7 @@
 from __future__ import print_function
 
 import unittest
-from typing import Any, Tuple, Union
+from typing import Any, Union
 
 import torch
 from captum._utils.typing import SliceIntType, TensorOrTupleOfTensorsGeneric
@@ -99,7 +99,7 @@ class Test(BaseTest):
         self,
         model: Module,
         test_input: TensorOrTupleOfTensorsGeneric,
-        expected: Tuple[torch.Tensor, ...],
+        expected: tuple[torch.Tensor, ...],
         additional_input: Any = None,
     ) -> None:
         deconv = Deconvolution(model)
@@ -113,9 +113,9 @@ class Test(BaseTest):
         self,
         model: Module,
         layer: Module,
-        neuron_selector: Union[int, Tuple[Union[int, SliceIntType], ...]],
+        neuron_selector: Union[int, tuple[Union[int, SliceIntType], ...]],
         test_input: TensorOrTupleOfTensorsGeneric,
-        expected: Tuple[torch.Tensor, ...],
+        expected: tuple[torch.Tensor, ...],
         additional_input: Any = None,
     ) -> None:
         deconv = NeuronDeconvolution(model, layer)

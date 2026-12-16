@@ -7,7 +7,7 @@
 
 # pyre-strict
 
-from typing import cast, Dict
+from typing import cast
 
 import torch
 from captum._utils.models.linear_model.model import LinearModel
@@ -15,7 +15,7 @@ from torch import Tensor
 from torch.utils.data import DataLoader
 
 
-def evaluate(test_data: DataLoader, classifier: LinearModel) -> Dict[str, Tensor]:
+def evaluate(test_data: DataLoader, classifier: LinearModel) -> dict[str, Tensor]:
     classifier.eval()
 
     l1_loss = 0.0

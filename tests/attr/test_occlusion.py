@@ -9,7 +9,7 @@
 import io
 import unittest
 import unittest.mock
-from typing import Any, Callable, Tuple, Union
+from typing import Any, Callable, Union
 
 import torch
 from captum._utils.typing import (
@@ -374,15 +374,15 @@ class Test(BaseTest):
         expected_ablation: Union[
             float,
             TensorLikeList,
-            Tuple[TensorLikeList, ...],
-            Tuple[Tensor, ...],
+            tuple[TensorLikeList, ...],
+            tuple[Tensor, ...],
         ],
-        sliding_window_shapes: Union[Tuple[int, ...], Tuple[Tuple[int, ...], ...]],
+        sliding_window_shapes: Union[tuple[int, ...], tuple[tuple[int, ...], ...]],
         target: TargetType = 0,
         additional_input: Any = None,
-        perturbations_per_eval: Tuple[int, ...] = (1,),
+        perturbations_per_eval: tuple[int, ...] = (1,),
         baselines: BaselineType = None,
-        strides: Union[None, int, Tuple[Union[int, Tuple[int, ...]], ...]] = None,
+        strides: Union[None, int, tuple[Union[int, tuple[int, ...]], ...]] = None,
         show_progress: bool = False,
     ) -> None:
         for batch_size in perturbations_per_eval:

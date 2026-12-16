@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Any, Callable, Optional, Tuple, Union
+from typing import Any, Callable, Optional, Union
 
 import torch
 from captum._utils.common import (
@@ -162,10 +162,10 @@ class FGSM(Perturbation):
         """
         is_inputs_tuple = _is_tuple(inputs)
         # pyre-fixme[35]: Target cannot be annotated.
-        inputs: Tuple[Tensor, ...] = _format_tensor_into_tuples(inputs)
+        inputs: tuple[Tensor, ...] = _format_tensor_into_tuples(inputs)
         # pyre-fixme[9]: masks has type `Union[typing.Tuple[int, ...],
         #  typing.Tuple[Tensor, ...]]`; used as `Tuple[Union[int, Tensor], ...]`.
-        masks: Union[Tuple[int, ...], Tuple[Tensor, ...]] = (
+        masks: Union[tuple[int, ...], tuple[Tensor, ...]] = (
             _format_tensor_into_tuples(mask)
             if (mask is not None)
             else (1,) * len(inputs)
@@ -200,15 +200,15 @@ class FGSM(Perturbation):
     def _perturb(
         self,
         # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-        inputs: Tuple,
+        inputs: tuple,
         # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-        grads: Tuple,
+        grads: tuple,
         epsilon: float,
         targeted: bool,
         # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-        masks: Tuple,
+        masks: tuple,
         # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-    ) -> Tuple:
+    ) -> tuple:
         r"""
         A helper function to calculate the perturbed inputs given original
         inputs, gradient of loss function and epsilon. The calculation is

@@ -8,7 +8,6 @@
 # pyre-strict
 
 import unittest
-from typing import List
 
 import torch
 from captum.attr._utils.approximation_methods import Riemann, riemann_builders
@@ -80,12 +79,12 @@ class Test(unittest.TestCase):
     def _assert_steps_and_alphas(
         self,
         n: int,
-        expected_step_sizes: List[float],
-        expected_step_sizes_trapezoid: List[float],
-        expected_left: List[float],
-        expected_right: List[float],
-        expected_middle: List[float],
-        expected_trapezoid: List[float],
+        expected_step_sizes: list[float],
+        expected_step_sizes_trapezoid: list[float],
+        expected_left: list[float],
+        expected_right: list[float],
+        expected_middle: list[float],
+        expected_trapezoid: list[float],
     ) -> None:
         step_sizes_left, alphas_left = riemann_builders(Riemann.left)
         step_sizes_right, alphas_right = riemann_builders(Riemann.right)

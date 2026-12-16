@@ -7,7 +7,7 @@
 
 # pyre-strict
 import typing
-from typing import Any, Callable, cast, Dict, List, Literal, Optional, Tuple, Union
+from typing import Any, Callable, cast, Literal, Optional, Union
 
 import torch
 from captum._utils.common import (
@@ -51,7 +51,7 @@ class LayerConductance(LayerAttribution, GradientAttribution):
         self,
         forward_func: Callable[..., Tensor],
         layer: Module,
-        device_ids: Union[None, List[int]] = None,
+        device_ids: Union[None, list[int]] = None,
     ) -> None:
         r"""
         Args:
@@ -80,7 +80,7 @@ class LayerConductance(LayerAttribution, GradientAttribution):
     @log_usage(part_of_slo=True)
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         baselines: BaselineType = None,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
@@ -90,14 +90,14 @@ class LayerConductance(LayerAttribution, GradientAttribution):
         *,
         return_convergence_delta: Literal[True],
         attribute_to_layer_input: bool = False,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
-    ) -> Tuple[LayerAttributionOutput, Tensor]: ...
+        grad_kwargs: Optional[dict[str, Any]] = None,
+    ) -> tuple[LayerAttributionOutput, Tensor]: ...
 
     @typing.overload
     @log_usage(part_of_slo=True)
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         baselines: BaselineType = None,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
@@ -106,15 +106,15 @@ class LayerConductance(LayerAttribution, GradientAttribution):
         internal_batch_size: Union[None, int] = None,
         return_convergence_delta: Literal[False] = False,
         attribute_to_layer_input: bool = False,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
     ) -> LayerAttributionOutput: ...
 
     @log_usage(part_of_slo=True)
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         baselines: Union[
-            None, int, float, Tensor, Tuple[Union[int, float, Tensor], ...]
+            None, int, float, Tensor, tuple[Union[int, float, Tensor], ...]
         ] = None,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
@@ -123,9 +123,9 @@ class LayerConductance(LayerAttribution, GradientAttribution):
         internal_batch_size: Union[None, int] = None,
         return_convergence_delta: bool = False,
         attribute_to_layer_input: bool = False,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
     ) -> Union[
-        Tensor, Tuple[Tensor, ...], Tuple[Union[Tensor, Tuple[Tensor, ...]], Tensor]
+        Tensor, tuple[Tensor, ...], tuple[Union[Tensor, tuple[Tensor, ...]], Tensor]
     ]:
         r"""
         Args:
@@ -331,16 +331,16 @@ class LayerConductance(LayerAttribution, GradientAttribution):
 
     def _attribute(
         self,
-        inputs: Tuple[Tensor, ...],
-        baselines: Tuple[Union[Tensor, int, float], ...],
+        inputs: tuple[Tensor, ...],
+        baselines: tuple[Union[Tensor, int, float], ...],
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         n_steps: int = 50,
         method: str = "gausslegendre",
         attribute_to_layer_input: bool = False,
-        step_sizes_and_alphas: Union[None, Tuple[List[float], List[float]]] = None,
-        grad_kwargs: Optional[Dict[str, Any]] = None,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]:
+        step_sizes_and_alphas: Union[None, tuple[list[float], list[float]]] = None,
+        grad_kwargs: Optional[dict[str, Any]] = None,
+    ) -> Union[Tensor, tuple[Tensor, ...]]:
         num_examples = inputs[0].shape[0]
         if step_sizes_and_alphas is None:
             # Retrieve scaling factors for specified approximation method

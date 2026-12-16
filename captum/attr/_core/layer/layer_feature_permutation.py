@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Any, Callable, cast, Dict, List, Optional, Tuple, Type, Union
+from typing import Any, Callable, cast, Optional, Union
 
 import torch
 from captum._utils.common import (
@@ -41,7 +41,7 @@ class LayerFeaturePermutation(LayerAttribution, FeaturePermutation):
         self,
         forward_func: Callable[..., Tensor],
         layer: Module,
-        device_ids: Union[None, List[int]] = None,
+        device_ids: Union[None, list[int]] = None,
     ) -> None:
         r"""
         Args:
@@ -69,7 +69,7 @@ class LayerFeaturePermutation(LayerAttribution, FeaturePermutation):
     @torch.no_grad()
     def attribute(
         self,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         layer_mask: Union[None, TensorOrTupleOfTensorsGeneric] = None,
@@ -172,14 +172,14 @@ class LayerFeaturePermutation(LayerAttribution, FeaturePermutation):
                     inputs, and an int representing the length of the layer input
             """
             layer_length: int = args[-1]
-            layer_input: Tuple[Tensor, ...] = args[:layer_length]
-            original_inputs: Tuple[Tensor, ...] = args[layer_length:-1]
+            layer_input: tuple[Tensor, ...] = args[:layer_length]
+            original_inputs: tuple[Tensor, ...] = args[layer_length:-1]
 
             device_ids = self.device_ids
             if device_ids is None:
                 device_ids = getattr(self.forward_func, "device_ids", None)
 
-            all_layer_inputs: Dict[torch.device, Tuple[Tensor, ...]] = {}
+            all_layer_inputs: dict[torch.device, tuple[Tensor, ...]] = {}
             if device_ids is not None:
                 scattered_layer_input = scatter(layer_input, target_gpus=device_ids)
                 for device_tensors in scattered_layer_input:
@@ -189,9 +189,9 @@ class LayerFeaturePermutation(LayerAttribution, FeaturePermutation):
 
             def forward_hook(
                 module: Module,
-                inp: Union[None, Tensor, Tuple[Tensor, ...]],
-                out: Union[None, Tensor, Tuple[Tensor, ...]] = None,
-            ) -> Union[Tensor, Tuple[Tensor, ...]]:
+                inp: Union[None, Tensor, tuple[Tensor, ...]],
+                out: Union[None, Tensor, tuple[Tensor, ...]] = None,
+            ) -> Union[Tensor, tuple[Tensor, ...]]:
                 device = _extract_device(module, inp, out)
                 is_layer_tuple = (
                     isinstance(out, tuple)
@@ -258,5 +258,5 @@ class LayerFeaturePermutation(LayerAttribution, FeaturePermutation):
     @property
     def attributor(
         self,
-    ) -> Type[FeaturePermutation]:
+    ) -> type[FeaturePermutation]:
         return FeaturePermutation

@@ -7,7 +7,7 @@
 
 # pyre-unsafe
 import collections
-from typing import Dict, List, Tuple, Union
+from typing import Union
 
 import torch
 from captum.robust import AttackComparator, FGSM
@@ -42,19 +42,19 @@ def drop_column_perturb(inp: Tensor, column: int) -> Tensor:
     return mask * inp
 
 
-def text_preproc_fn(inp: List[str]) -> Tensor:
+def text_preproc_fn(inp: list[str]) -> Tensor:
     return torch.tensor([float(ord(elem[0])) for elem in inp]).unsqueeze(0)
 
 
-def batch_text_preproc_fn(inp: List[List[str]]) -> Tensor:
+def batch_text_preproc_fn(inp: list[list[str]]) -> Tensor:
     return torch.cat([text_preproc_fn(elem) for elem in inp])
 
 
-def string_perturb(inp: List[str]) -> List[str]:
+def string_perturb(inp: list[str]) -> list[str]:
     return ["a" + elem for elem in inp]
 
 
-def string_batch_perturb(inp: List[List[str]]) -> List[List[str]]:
+def string_batch_perturb(inp: list[list[str]]) -> list[list[str]]:
     return [string_perturb(elem) for elem in inp]
 
 
@@ -212,7 +212,7 @@ class Test(BaseTest):
         self.assertEqual(len(attack_comp.summary()), 0)
 
     def _compare_results(
-        self, obtained: Union[Dict, Tuple, Tensor], expected: Union[Dict, Tuple, Tensor]
+        self, obtained: Union[dict, tuple, Tensor], expected: Union[dict, tuple, Tensor]
     ) -> None:
         if isinstance(expected, dict):
             self.assertIsInstance(obtained, dict)

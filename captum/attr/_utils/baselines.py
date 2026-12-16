@@ -5,7 +5,7 @@
 
 # pyre-strict
 import random
-from typing import Any, Dict, List, Tuple, Union
+from typing import Any, Union
 
 
 class ProductBaselines:
@@ -26,8 +26,8 @@ class ProductBaselines:
     def __init__(
         self,
         baseline_values: Union[
-            List[List[Any]],
-            Dict[Union[str, Tuple[str, ...]], List[Any]],
+            list[list[Any]],
+            dict[Union[str, tuple[str, ...]], list[Any]],
         ],
     ) -> None:
         if isinstance(baseline_values, dict):
@@ -40,7 +40,7 @@ class ProductBaselines:
         self.dict_keys = dict_keys
         self.baseline_values = baseline_values
 
-    def sample(self) -> Union[List[Any], Dict[str, Any]]:
+    def sample(self) -> Union[list[Any], dict[str, Any]]:
         baselines = [
             random.choice(baseline_list) for baseline_list in self.baseline_values
         ]
@@ -58,7 +58,7 @@ class ProductBaselines:
 
         return dict_baselines
 
-    def __call__(self) -> Union[List[Any], Dict[str, Any]]:
+    def __call__(self) -> Union[list[Any], dict[str, Any]]:
         """
         Returns:
 

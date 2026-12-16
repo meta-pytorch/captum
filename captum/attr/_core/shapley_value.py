@@ -11,19 +11,7 @@ import itertools
 import math
 import warnings
 from collections import defaultdict
-from typing import (
-    Any,
-    Callable,
-    cast,
-    Dict,
-    Iterable,
-    List,
-    Optional,
-    Sequence,
-    Set,
-    Tuple,
-    Union,
-)
+from typing import Any, Callable, cast, Iterable, Optional, Sequence, Union
 
 import torch
 from captum._utils.common import (
@@ -75,8 +63,8 @@ def _get_feature_ids(feature_mask: tuple[Tensor, ...]) -> list[int]:
 
 
 def _shape_feature_mask(
-    feature_mask: Tuple[Tensor, ...], inputs: Tuple[Tensor, ...]
-) -> Tuple[Tensor, ...]:
+    feature_mask: tuple[Tensor, ...], inputs: tuple[Tensor, ...]
+) -> tuple[Tensor, ...]:
     """
     ensure feature_mask has the same number of dims as the inputs
     i.e., prepend dummy dims of 1 to the masks that broadcastable to inputs
@@ -205,7 +193,7 @@ class ShapleyValueSampling(PerturbationAttribution):
         inputs: TensorOrTupleOfTensorsGeneric,
         baselines: BaselineType = None,
         target: TargetType = None,
-        additional_forward_args: Optional[Tuple[object, ...]] = None,
+        additional_forward_args: Optional[tuple[object, ...]] = None,
         feature_mask: Union[None, TensorOrTupleOfTensorsGeneric] = None,
         n_samples: int = 25,
         perturbations_per_eval: int = 1,
@@ -545,7 +533,7 @@ class ShapleyValueSampling(PerturbationAttribution):
         inputs: TensorOrTupleOfTensorsGeneric,
         baselines: BaselineType = None,
         target: TargetType = None,
-        additional_forward_args: Optional[Tuple[object, ...]] = None,
+        additional_forward_args: Optional[tuple[object, ...]] = None,
         feature_mask: Union[None, TensorOrTupleOfTensorsGeneric] = None,
         n_samples: int = 25,
         perturbations_per_eval: int = 1,
@@ -591,7 +579,7 @@ class ShapleyValueSampling(PerturbationAttribution):
                 attr_progress.update()
 
             prev_result_tuple: Future[
-                Tuple[Tensor, Tensor, Size, List[Tensor], bool]
+                tuple[Tensor, Tensor, Size, list[Tensor], bool]
             ] = initial_eval.then(
                 lambda inp=initial_eval: self._initial_eval_to_prev_results_tuple(  # type: ignore # noqa: E501 line too long
                     inp,
@@ -644,10 +632,10 @@ class ShapleyValueSampling(PerturbationAttribution):
                         f"Future type rather than {type(modified_eval)}"
                     )
                     eval_futs: Future[
-                        List[
+                        list[
                             Future[
                                 Union[
-                                    Tuple[Tensor, Tensor, Size, List[Tensor], bool],
+                                    tuple[Tensor, Tensor, Size, list[Tensor], bool],
                                     Tensor,
                                 ]
                             ]
@@ -688,8 +676,8 @@ class ShapleyValueSampling(PerturbationAttribution):
         num_examples: int,
         perturbations_per_eval: int,
         reshaped_feature_mask: TensorOrTupleOfTensorsGeneric,
-        inputs_tuple: Tuple[Tensor, ...],
-    ) -> Tuple[Tensor, Tensor, Size, List[Tensor], bool]:
+        inputs_tuple: tuple[Tensor, ...],
+    ) -> tuple[Tensor, Tensor, Size, list[Tensor], bool]:
         """Since the initial eval is a Future, it is easier to bundle the prev_result,
         agg_output_mode, output_shape, and total_attrib together
         as Shapley Value Feature Attributions are being calculated"""
@@ -709,7 +697,7 @@ class ShapleyValueSampling(PerturbationAttribution):
                 allow_multi_outputs=True,
             )
             output_shape = initial_eval_processed.shape
-            total_attrib: List[Tensor] = [
+            total_attrib: list[Tensor] = [
                 torch.zeros(
                     tuple(output_shape) + tuple(input.shape[1:]),
                     dtype=torch.float,
@@ -732,8 +720,8 @@ class ShapleyValueSampling(PerturbationAttribution):
 
     def _set_prev_results_to_initial_eval(
         self,
-        processed_initial_eval: Future[Tuple[Tensor, Tensor, Size, List[Tensor], bool]],
-    ) -> Tuple[Tensor, Tensor, Size, List[Tensor], bool]:
+        processed_initial_eval: Future[tuple[Tensor, Tensor, Size, list[Tensor], bool]],
+    ) -> tuple[Tensor, Tensor, Size, list[Tensor], bool]:
         """At the beginning of each feature permutation, the prev_results is
         reset to the initial eval, and this method helps set that up"""
         initial_eval, prev_results, output_shape, total_attrib, agg_output_mode = (
@@ -745,17 +733,17 @@ class ShapleyValueSampling(PerturbationAttribution):
     def _eval_fut_to_prev_results_tuple(
         self,
         eval_futs: Future[
-            List[
+            list[
                 Union[
-                    Future[Tuple[Tensor, Tensor, Size, List[Tensor], bool]],
+                    Future[tuple[Tensor, Tensor, Size, list[Tensor], bool]],
                     Future[Tensor],
                 ]
             ]
         ],
         num_examples: int,
-        inputs_tuple: Tuple[Tensor, ...],
-        current_masks: Tuple[Tensor, ...],
-    ) -> Tuple[Tensor, Tensor, Size, List[Tensor], bool]:
+        inputs_tuple: tuple[Tensor, ...],
+        current_masks: tuple[Tensor, ...],
+    ) -> tuple[Tensor, Tensor, Size, list[Tensor], bool]:
         """Helper method responsible for calculating
         eval differences between the modified eval and prev_results
         Tensor and storing them in total_attrib. Returns prev_results_tuple
@@ -831,11 +819,11 @@ class ShapleyValueSampling(PerturbationAttribution):
     def _prev_result_tuple_to_formatted_attr(
         self,
         prev_result_tuple: Future[
-            Tuple[Tensor, Tensor, Tuple[int], List[Tensor], bool]
+            tuple[Tensor, Tensor, tuple[int], list[Tensor], bool]
         ],
         iter_count: int,
         is_inputs_tuple: bool,
-    ) -> Union[Tensor, Tuple[Tensor, ...]]:
+    ) -> Union[Tensor, tuple[Tensor, ...]]:
         """Helper method to format total_attrib, which is a
         list of tensors, into formatted attributions, which
         are either a single tensor or a tuple of tensors"""
@@ -855,12 +843,12 @@ class ShapleyValueSampling(PerturbationAttribution):
 
     def _update_current_tensors(
         self,
-        current_tensors: Tuple[Tensor, ...],
-        input_tensors: Tuple[Tensor, ...],
+        current_tensors: tuple[Tensor, ...],
+        input_tensors: tuple[Tensor, ...],
         feature_index: int,
-        mask: Tuple[Tensor, ...],
-        feat_tensor_index_map: Dict[int, List[int]],
-    ) -> Tuple[Tensor, ...]:
+        mask: tuple[Tensor, ...],
+        feat_tensor_index_map: dict[int, list[int]],
+    ) -> tuple[Tensor, ...]:
         feat_list = feat_tensor_index_map[feature_index]
         output_tensors = []
         for i in range(len(current_tensors)):
@@ -879,11 +867,11 @@ class ShapleyValueSampling(PerturbationAttribution):
     def _construct_selected_mask(
         self,
         feature_index: int,
-        mask: Tuple[Tensor, ...],
-        empty_mask: Tuple[Tensor, ...],
-        feat_tensor_index_map: Dict[int, List[int]],
+        mask: tuple[Tensor, ...],
+        empty_mask: tuple[Tensor, ...],
+        feat_tensor_index_map: dict[int, list[int]],
         device: torch.device,
-    ) -> Tuple[Tensor, ...]:
+    ) -> tuple[Tensor, ...]:
         feat_list = feat_tensor_index_map[feature_index]
         output_mask = []
         for i in range(len(mask)):
@@ -895,15 +883,15 @@ class ShapleyValueSampling(PerturbationAttribution):
 
     def _perturbation_generator(
         self,
-        inputs: Tuple[Tensor, ...],
-        additional_args: Optional[Tuple[object, ...]],
+        inputs: tuple[Tensor, ...],
+        additional_args: Optional[tuple[object, ...]],
         target: TargetType,
-        baselines: Tuple[Tensor, ...],
-        input_masks: Tuple[Tensor, ...],
+        baselines: tuple[Tensor, ...],
+        input_masks: tuple[Tensor, ...],
         feature_permutation: Sequence[int],
         perturbations_per_eval: int,
     ) -> Iterable[
-        Tuple[Tuple[Tensor, ...], object, TargetType, Tuple[Tensor, ...], Set[int]]
+        tuple[tuple[Tensor, ...], object, TargetType, tuple[Tensor, ...], set[int]]
     ]:
         """
         This method is a generator which yields each perturbation to be evaluated

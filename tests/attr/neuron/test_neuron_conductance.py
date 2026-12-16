@@ -8,7 +8,7 @@
 # pyre-strict
 
 import unittest
-from typing import Any, Callable, cast, List, Tuple, Union
+from typing import Any, Callable, cast, Union
 
 import torch
 from captum._utils.typing import BaselineType, TensorOrTupleOfTensorsGeneric
@@ -202,8 +202,8 @@ class Test(BaseTest):
         target_layer: Module,
         test_input: TensorOrTupleOfTensorsGeneric,
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
-        test_neuron: Union[int, Tuple[int, ...], Callable],
-        expected_input_conductance: Union[List[float], Tuple[List[List[float]], ...]],
+        test_neuron: Union[int, tuple[int, ...], Callable],
+        expected_input_conductance: Union[list[float], tuple[list[list[float]], ...]],
         additional_input: Any = None,
         multiply_by_inputs: bool = True,
     ) -> None:
@@ -266,7 +266,7 @@ class Test(BaseTest):
             ),
         )
         neuron_cond = NeuronConductance(model, target_layer)
-        attr_shape = cast(Tuple[int, ...], attributions.shape)
+        attr_shape = cast(tuple[int, ...], attributions.shape)
         for i in range(attr_shape[1]):
             for j in range(attr_shape[2]):
                 for k in range(attr_shape[3]):

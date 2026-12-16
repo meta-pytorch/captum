@@ -8,18 +8,7 @@
 # pyre-strict
 import typing
 import warnings
-from typing import (
-    Any,
-    Callable,
-    cast,
-    Dict,
-    List,
-    Literal,
-    Optional,
-    Tuple,
-    Type,
-    Union,
-)
+from typing import Any, Callable, cast, Literal, Optional, Union
 
 import torch
 import torch.nn as nn
@@ -86,7 +75,7 @@ def _is_number_or_none(value: object) -> bool:
 
 
 def _forward_deeplift_unary_tensor_op(
-    input: Tensor, op_name: str, options: Tuple[object, ...]
+    input: Tensor, op_name: str, options: tuple[object, ...]
 ) -> Tensor:
     if op_name == "exp":
         return torch.exp(input)
@@ -124,7 +113,7 @@ def _forward_deeplift_unary_tensor_op(
 
 
 def _gradient_deeplift_unary_tensor_op(
-    input: Tensor, output: Tensor, op_name: str, options: Tuple[object, ...]
+    input: Tensor, output: Tensor, op_name: str, options: tuple[object, ...]
 ) -> Tensor:
     if op_name == "exp":
         return output
@@ -198,7 +187,7 @@ def _run_deeplift_max_pool(
     padding: Any,
     dilation: Any,
     ceil_mode: bool,
-) -> Tuple[Tensor, Tensor]:
+) -> tuple[Tensor, Tensor]:
     if pool_dim == 1:
         return F.max_pool1d(
             input,
@@ -266,7 +255,7 @@ class _DeepLiftTensorUnaryOp(torch.autograd.Function):
         input: Tensor,
         eps: float,
         op_name: str,
-        options: Tuple[object, ...],
+        options: tuple[object, ...],
     ) -> Tensor:
         with torch._C.DisableTorchFunction():
             output = _forward_deeplift_unary_tensor_op(input, op_name, options)
@@ -278,7 +267,7 @@ class _DeepLiftTensorUnaryOp(torch.autograd.Function):
 
     @staticmethod
     # pyre-fixme[14]: `backward` overrides method defined in `Function` inconsistently.
-    def backward(ctx: Any, grad_output: Tensor) -> Tuple[Tensor, None, None, None]:
+    def backward(ctx: Any, grad_output: Tensor) -> tuple[Tensor, None, None, None]:
         inputs, outputs = ctx.saved_tensors
         delta_in, delta_out = _compute_diffs(inputs, outputs)
         grad_input = grad_output * _gradient_deeplift_unary_tensor_op(
@@ -326,7 +315,7 @@ class _DeepLiftTensorBinaryOp(torch.autograd.Function):
 
     @staticmethod
     # pyre-fixme[14]: `backward` overrides method defined in `Function` inconsistently.
-    def backward(ctx: Any, grad_output: Tensor) -> Tuple[Tensor, Tensor, None, None]:
+    def backward(ctx: Any, grad_output: Tensor) -> tuple[Tensor, Tensor, None, None]:
         input, other, output = ctx.saved_tensors
         input, other = torch.broadcast_tensors(input, other)
         if output.shape != input.shape:
@@ -432,7 +421,7 @@ class _DeepLiftTensorSingleInputBinaryOp(torch.autograd.Function):
     # pyre-fixme[14]: `backward` overrides method defined in `Function` inconsistently.
     def backward(
         ctx: Any, grad_output: Tensor
-    ) -> Tuple[Tensor, None, None, None, None]:
+    ) -> tuple[Tensor, None, None, None, None]:
         input, other, output = ctx.saved_tensors
         input, other = torch.broadcast_tensors(input, other)
         if output.shape != input.shape:
@@ -481,7 +470,7 @@ class _DeepLiftTensorMatmulOp(torch.autograd.Function):
 
     @staticmethod
     # pyre-fixme[14]: `backward` overrides method defined in `Function` inconsistently.
-    def backward(ctx: Any, grad_output: Tensor) -> Tuple[Tensor, Tensor, None]:
+    def backward(ctx: Any, grad_output: Tensor) -> tuple[Tensor, Tensor, None]:
         input, other = ctx.saved_tensors
         input_actual, input_ref = input.chunk(2)
         other_actual, other_ref = other.chunk(2)
@@ -520,7 +509,7 @@ class _DeepLiftTensorMaxReductionOp(torch.autograd.Function):
 
     @staticmethod
     # pyre-fixme[14]: `backward` overrides method defined in `Function` inconsistently.
-    def backward(ctx: Any, grad_output: Tensor) -> Tuple[Tensor, None, None, None]:
+    def backward(ctx: Any, grad_output: Tensor) -> tuple[Tensor, None, None, None]:
         input, output, indices = ctx.saved_tensors
         dim = ctx.dim
         grad_output = grad_output if ctx.keepdim else grad_output.unsqueeze(dim)
@@ -567,7 +556,7 @@ class _DeepLiftTensorMaxPoolOp(torch.autograd.Function):
         dilation: object,
         ceil_mode: bool,
         return_indices: bool,
-    ) -> Union[Tensor, Tuple[Tensor, Tensor]]:
+    ) -> Union[Tensor, tuple[Tensor, Tensor]]:
         with torch._C.DisableTorchFunction():
             output, indices = _run_deeplift_max_pool(
                 input,
@@ -595,7 +584,7 @@ class _DeepLiftTensorMaxPoolOp(torch.autograd.Function):
     # pyre-fixme[14]: `backward` overrides method defined in `Function` inconsistently.
     def backward(
         ctx: Any, grad_output: Tensor, grad_indices: Optional[Tensor] = None
-    ) -> Tuple[
+    ) -> tuple[
         Tensor,
         None,
         None,
@@ -667,7 +656,7 @@ class _DeepLiftTensorSoftmaxShift(torch.autograd.Function):
 
     @staticmethod
     # pyre-fixme[14]: `backward` overrides method defined in `Function` inconsistently.
-    def backward(ctx: Any, grad_output: Tensor) -> Tuple[Tensor, None, None]:
+    def backward(ctx: Any, grad_output: Tensor) -> tuple[Tensor, None, None]:
         inputs, outputs = ctx.saved_tensors
         delta_in, delta_out = _compute_diffs(inputs, outputs)
         new_grad_input = torch.where(
@@ -694,9 +683,9 @@ class _DeepLiftTensorOpMode(TorchFunctionMode):
     def __torch_function__(
         self,
         func: Callable[..., object],
-        types: Tuple[Type[object], ...],
-        args: Tuple[object, ...] = (),
-        kwargs: Optional[Dict[str, object]] = None,
+        types: tuple[type[object], ...],
+        args: tuple[object, ...] = (),
+        kwargs: Optional[dict[str, object]] = None,
     ) -> object:
         kwargs = kwargs or {}
         func_name = getattr(func, "__name__", None)
@@ -1027,8 +1016,8 @@ class DeepLift(GradientAttribution):
         GradientAttribution.__init__(self, model)
         self.model: nn.Module = model
         self.eps = eps
-        self.forward_handles: List[RemovableHandle] = []
-        self.backward_handles: List[RemovableHandle] = []
+        self.forward_handles: list[RemovableHandle] = []
+        self.backward_handles: list[RemovableHandle] = []
         self._multiply_by_inputs = multiply_by_inputs
 
     @typing.overload
@@ -1038,11 +1027,11 @@ class DeepLift(GradientAttribution):
         inputs: TensorOrTupleOfTensorsGeneric,
         baselines: BaselineType = None,
         target: TargetType = None,
-        additional_forward_args: Optional[Tuple[object, ...]] = None,
+        additional_forward_args: Optional[tuple[object, ...]] = None,
         *,
         return_convergence_delta: Literal[True],
-        custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
-    ) -> Tuple[TensorOrTupleOfTensorsGeneric, Tensor]: ...
+        custom_attribution_func: Union[None, Callable[..., tuple[Tensor, ...]]] = None,
+    ) -> tuple[TensorOrTupleOfTensorsGeneric, Tensor]: ...
 
     @typing.overload
     @log_usage(part_of_slo=True)
@@ -1051,9 +1040,9 @@ class DeepLift(GradientAttribution):
         inputs: TensorOrTupleOfTensorsGeneric,
         baselines: BaselineType = None,
         target: TargetType = None,
-        additional_forward_args: Optional[Tuple[object, ...]] = None,
+        additional_forward_args: Optional[tuple[object, ...]] = None,
         return_convergence_delta: Literal[False] = False,
-        custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
+        custom_attribution_func: Union[None, Callable[..., tuple[Tensor, ...]]] = None,
     ) -> TensorOrTupleOfTensorsGeneric: ...
 
     @log_usage(part_of_slo=True)
@@ -1062,11 +1051,11 @@ class DeepLift(GradientAttribution):
         inputs: TensorOrTupleOfTensorsGeneric,
         baselines: BaselineType = None,
         target: TargetType = None,
-        additional_forward_args: Optional[Tuple[object, ...]] = None,
+        additional_forward_args: Optional[tuple[object, ...]] = None,
         return_convergence_delta: bool = False,
-        custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
+        custom_attribution_func: Union[None, Callable[..., tuple[Tensor, ...]]] = None,
     ) -> Union[
-        TensorOrTupleOfTensorsGeneric, Tuple[TensorOrTupleOfTensorsGeneric, Tensor]
+        TensorOrTupleOfTensorsGeneric, tuple[TensorOrTupleOfTensorsGeneric, Tensor]
     ]:
         r"""
         Args:
@@ -1291,9 +1280,9 @@ class DeepLift(GradientAttribution):
     def _construct_forward_func(
         self,
         forward_func: Callable[..., Tensor],
-        inputs: Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...]],
+        inputs: tuple[tuple[Tensor, ...], tuple[Tensor, ...]],
         target: TargetType = None,
-        additional_forward_args: Optional[Tuple[object, ...]] = None,
+        additional_forward_args: Optional[tuple[object, ...]] = None,
     ) -> Callable[[], Tensor]:
         def forward_fn() -> Tensor:
             with _DeepLiftTensorOpMode(self.eps):
@@ -1314,7 +1303,7 @@ class DeepLift(GradientAttribution):
         return type(module) in SUPPORTED_NON_LINEAR.keys()
 
     def _forward_pre_hook_ref(
-        self, module: Module, inputs: Union[Tensor, Tuple[Tensor, ...]]
+        self, module: Module, inputs: Union[Tensor, tuple[Tensor, ...]]
     ) -> None:
         inputs = _format_tensor_into_tuples(inputs)
         module.input_ref = tuple(  # type: ignore
@@ -1322,7 +1311,7 @@ class DeepLift(GradientAttribution):
         )
 
     def _forward_pre_hook(
-        self, module: Module, inputs: Union[Tensor, Tuple[Tensor, ...]]
+        self, module: Module, inputs: Union[Tensor, tuple[Tensor, ...]]
     ) -> None:
         """
         For the modules that perform in-place operations such as ReLUs, we cannot
@@ -1336,8 +1325,8 @@ class DeepLift(GradientAttribution):
     def _forward_hook(
         self,
         module: Module,
-        inputs: Union[Tensor, Tuple[Tensor, ...]],
-        outputs: Union[Tensor, Tuple[Tensor, ...]],
+        inputs: Union[Tensor, tuple[Tensor, ...]],
+        outputs: Union[Tensor, tuple[Tensor, ...]],
     ) -> None:
         r"""
         we need forward hook to access and detach the inputs and
@@ -1415,7 +1404,7 @@ class DeepLift(GradientAttribution):
         self.forward_handles.append(pre_forward_handle)
         self.backward_handles.extend(backward_handles)
 
-    def _remove_hooks(self, extra_hooks_to_remove: List[RemovableHandle]) -> None:
+    def _remove_hooks(self, extra_hooks_to_remove: list[RemovableHandle]) -> None:
         for handle in extra_hooks_to_remove:
             handle.remove()
         for forward_handle in self.forward_handles:
@@ -1423,11 +1412,11 @@ class DeepLift(GradientAttribution):
         for backward_handle in self.backward_handles:
             backward_handle.remove()
 
-    def _hook_main_model(self) -> List[RemovableHandle]:
+    def _hook_main_model(self) -> list[RemovableHandle]:
         def pre_hook(
             module: Module,
-            baseline_inputs_add_args: Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...]],
-        ) -> Tuple[object, ...]:
+            baseline_inputs_add_args: tuple[tuple[Tensor, ...], tuple[Tensor, ...]],
+        ) -> tuple[object, ...]:
             inputs = baseline_inputs_add_args[0]
             baselines = baseline_inputs_add_args[1]
             additional_args = None
@@ -1440,7 +1429,7 @@ class DeepLift(GradientAttribution):
             )
             if additional_args is not None:
                 expanded_additional_args = cast(
-                    Tuple[object],
+                    tuple[object],
                     _expand_additional_forward_args(
                         additional_args, 2, ExpansionTypes.repeat
                     ),
@@ -1449,7 +1438,7 @@ class DeepLift(GradientAttribution):
             return baseline_input_tsr
 
         def forward_hook(
-            module: Module, inputs: Tuple[Tensor, ...], outputs: Tensor
+            module: Module, inputs: tuple[Tensor, ...], outputs: Tensor
         ) -> Tensor:
             return torch.stack(torch.chunk(outputs, 2), dim=1)
 
@@ -1527,11 +1516,11 @@ class DeepLiftShap(DeepLift):
             TensorOrTupleOfTensorsGeneric, Callable[..., TensorOrTupleOfTensorsGeneric]
         ],
         target: TargetType = None,
-        additional_forward_args: Optional[Tuple[object, ...]] = None,
+        additional_forward_args: Optional[tuple[object, ...]] = None,
         *,
         return_convergence_delta: Literal[True],
-        custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
-    ) -> Tuple[TensorOrTupleOfTensorsGeneric, Tensor]: ...
+        custom_attribution_func: Union[None, Callable[..., tuple[Tensor, ...]]] = None,
+    ) -> tuple[TensorOrTupleOfTensorsGeneric, Tensor]: ...
 
     @typing.overload
     @log_usage(part_of_slo=True)
@@ -1542,9 +1531,9 @@ class DeepLiftShap(DeepLift):
             TensorOrTupleOfTensorsGeneric, Callable[..., TensorOrTupleOfTensorsGeneric]
         ],
         target: TargetType = None,
-        additional_forward_args: Optional[Tuple[object, ...]] = None,
+        additional_forward_args: Optional[tuple[object, ...]] = None,
         return_convergence_delta: Literal[False] = False,
-        custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
+        custom_attribution_func: Union[None, Callable[..., tuple[Tensor, ...]]] = None,
     ) -> TensorOrTupleOfTensorsGeneric: ...
 
     @log_usage(part_of_slo=True)
@@ -1555,11 +1544,11 @@ class DeepLiftShap(DeepLift):
             TensorOrTupleOfTensorsGeneric, Callable[..., TensorOrTupleOfTensorsGeneric]
         ],
         target: TargetType = None,
-        additional_forward_args: Optional[Tuple[object, ...]] = None,
+        additional_forward_args: Optional[tuple[object, ...]] = None,
         return_convergence_delta: bool = False,
-        custom_attribution_func: Union[None, Callable[..., Tuple[Tensor, ...]]] = None,
+        custom_attribution_func: Union[None, Callable[..., tuple[Tensor, ...]]] = None,
     ) -> Union[
-        TensorOrTupleOfTensorsGeneric, Tuple[TensorOrTupleOfTensorsGeneric, Tensor]
+        TensorOrTupleOfTensorsGeneric, tuple[TensorOrTupleOfTensorsGeneric, Tensor]
     ]:
         r"""
         Args:
@@ -1743,7 +1732,7 @@ class DeepLiftShap(DeepLift):
         )
         delta: Tensor = torch.tensor(0)
         if return_convergence_delta:
-            attributions, delta = cast(Tuple[Tuple[Tensor, ...], Tensor], attributions)
+            attributions, delta = cast(tuple[tuple[Tensor, ...], Tensor], attributions)
 
         attributions = tuple(
             self._compute_mean_across_baselines(
@@ -1768,11 +1757,11 @@ class DeepLiftShap(DeepLift):
 
     def _expand_inputs_baselines_targets(
         self,
-        baselines: Tuple[Tensor, ...],
-        inputs: Tuple[Tensor, ...],
+        baselines: tuple[Tensor, ...],
+        inputs: tuple[Tensor, ...],
         target: TargetType,
-        additional_forward_args: Optional[Tuple[object, ...]],
-    ) -> Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...], TargetType, object]:
+        additional_forward_args: Optional[tuple[object, ...]],
+    ) -> tuple[tuple[Tensor, ...], tuple[Tensor, ...], TargetType, object]:
         inp_bsz = inputs[0].shape[0]
         base_bsz = baselines[0].shape[0]
 
@@ -1813,7 +1802,7 @@ class DeepLiftShap(DeepLift):
         self, inp_bsz: int, base_bsz: int, attribution: Tensor
     ) -> Tensor:
         # Average for multiple references
-        attr_shape: Tuple[int, ...] = (inp_bsz, base_bsz)
+        attr_shape: tuple[int, ...] = (inp_bsz, base_bsz)
         if len(attribution.shape) > 1:
             attr_shape += tuple(attribution.shape[1:])
         return torch.mean(attribution.view(attr_shape), dim=1, keepdim=False)
@@ -1919,7 +1908,7 @@ def maxpool3d(
 
 def maxpool(
     module: Module,
-    pool_func: Callable[..., Tuple[Tensor, Tensor]],
+    pool_func: Callable[..., tuple[Tensor, Tensor]],
     unpool_func: Callable[..., Tensor],
     inputs: Tensor,
     outputs: Tensor,
@@ -1984,7 +1973,7 @@ def maxpool(
     return new_grad_inp
 
 
-def _compute_diffs(inputs: Tensor, outputs: Tensor) -> Tuple[Tensor, Tensor]:
+def _compute_diffs(inputs: Tensor, outputs: Tensor) -> tuple[Tensor, Tensor]:
     input, input_ref = inputs.chunk(2)
     # if the model is a single non-linear module and we apply Rescale rule on it
     # we might not be able to perform chunk-ing because the output of the module is
@@ -1996,7 +1985,7 @@ def _compute_diffs(inputs: Tensor, outputs: Tensor) -> Tuple[Tensor, Tensor]:
     return torch.cat(2 * [delta_in]), torch.cat(2 * [delta_out])
 
 
-SUPPORTED_NON_LINEAR: Dict[Type[Module], Callable[..., Tensor]] = {
+SUPPORTED_NON_LINEAR: dict[type[Module], Callable[..., Tensor]] = {
     nn.ReLU: nonlinear,
     nn.ELU: nonlinear,
     nn.LeakyReLU: nonlinear,

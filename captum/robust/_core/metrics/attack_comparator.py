@@ -8,19 +8,7 @@
 # pyre-strict
 import warnings
 from collections import namedtuple
-from typing import (
-    Any,
-    Callable,
-    cast,
-    Dict,
-    Generic,
-    List,
-    NamedTuple,
-    Optional,
-    Tuple,
-    TypeVar,
-    Union,
-)
+from typing import Any, Callable, cast, Generic, NamedTuple, Optional, TypeVar, Union
 
 from captum._utils.common import (
     _expand_additional_forward_args,
@@ -35,7 +23,7 @@ from torch import Tensor
 ORIGINAL_KEY = "Original"
 
 MetricResultType = TypeVar(
-    "MetricResultType", float, Tensor, Tuple[Union[float, Tensor], ...]
+    "MetricResultType", float, Tensor, tuple[Union[float, Tensor], ...]
 )
 
 
@@ -45,8 +33,8 @@ class AttackInfo(NamedTuple):
     name: str
     num_attempts: int
     apply_before_preproc: bool
-    attack_kwargs: Dict[str, Any]
-    additional_args: List[str]
+    attack_kwargs: dict[str, Any]
+    additional_args: list[str]
 
 
 def agg_metric(inp: Any) -> Any:
@@ -105,8 +93,8 @@ class AttackComparator(Generic[MetricResultType]):
         # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
         self.metric: Callable = metric
         self.preproc_fn = preproc_fn
-        self.attacks: Dict[str, AttackInfo] = {}
-        self.summary_results: Dict[str, Summarizer] = {}
+        self.attacks: dict[str, AttackInfo] = {}
+        self.summary_results: dict[str, Summarizer] = {}
         # pyre-fixme[4]: Attribute must be annotated.
         self.metric_aggregator = agg_metric
         self.batch_stats: list[type[Mean | Min | Max]] = [Mean, Min, Max]
@@ -121,8 +109,8 @@ class AttackComparator(Generic[MetricResultType]):
         name: Optional[str] = None,
         num_attempts: int = 1,
         apply_before_preproc: bool = True,
-        attack_kwargs: Optional[Dict[str, Any]] = None,
-        additional_attack_arg_names: Optional[List[str]] = None,
+        attack_kwargs: Optional[dict[str, Any]] = None,
+        additional_attack_arg_names: Optional[list[str]] = None,
     ) -> None:
         r"""
         Adds attack to be evaluated when calling evaluate.
@@ -189,8 +177,8 @@ class AttackComparator(Generic[MetricResultType]):
         # pyre-fixme[24]: Generic type `dict` expects 2 type parameters, use
         #  `typing.Dict[<key type>, <value type>]` to avoid runtime subscripting
         #  errors.
-        summary: Union[Dict, List[Dict]],
-    ) -> Dict[str, MetricResultType]:
+        summary: Union[dict, list[dict]],
+    ) -> dict[str, MetricResultType]:
         r"""
         This method reformats a given summary; particularly for tuples,
         the Summarizer's summary format is a list of dictionaries,
@@ -202,7 +190,7 @@ class AttackComparator(Generic[MetricResultType]):
             return summary
         else:
             # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-            summary_dict: Dict[str, Tuple] = {}
+            summary_dict: dict[str, tuple] = {}
             for key in summary[0]:
                 summary_dict[key] = tuple(s[key] for s in summary)
                 if self.out_format:
@@ -210,7 +198,7 @@ class AttackComparator(Generic[MetricResultType]):
             return summary_dict  # type: ignore
 
     def _update_out_format(
-        self, out_metric: Union[float, Tensor, Tuple[Union[float, Tensor], ...]]
+        self, out_metric: Union[float, Tensor, tuple[Union[float, Tensor], ...]]
     ) -> None:
         if (
             not self.out_format
@@ -223,12 +211,12 @@ class AttackComparator(Generic[MetricResultType]):
 
     def _evaluate_batch(
         self,
-        input_list: List[Any],
+        input_list: list[Any],
         # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-        additional_forward_args: Optional[Tuple],
-        key_list: List[str],
-        batch_summarizers: Dict[str, Summarizer],
-        metric_kwargs: Dict[str, Any],
+        additional_forward_args: Optional[tuple],
+        key_list: list[str],
+        batch_summarizers: dict[str, Summarizer],
+        metric_kwargs: dict[str, Any],
     ) -> None:
         if additional_forward_args is None:
             additional_forward_args = ()
@@ -262,7 +250,7 @@ class AttackComparator(Generic[MetricResultType]):
         additional_forward_args: Optional[object] = None,
         perturbations_per_eval: int = 1,
         **kwargs: Any,
-    ) -> Dict[str, Union[MetricResultType, Dict[str, MetricResultType]]]:
+    ) -> dict[str, Union[MetricResultType, dict[str, MetricResultType]]]:
         r"""
         Evaluate model and attack performance on provided inputs
 
@@ -434,16 +422,16 @@ class AttackComparator(Generic[MetricResultType]):
         return self._parse_and_update_results(batch_summarizers)
 
     def _parse_and_update_results(
-        self, batch_summarizers: Dict[str, Summarizer]
-    ) -> Dict[str, Union[MetricResultType, Dict[str, MetricResultType]]]:
-        results: Dict[str, Union[MetricResultType, Dict[str, MetricResultType]]] = {
+        self, batch_summarizers: dict[str, Summarizer]
+    ) -> dict[str, Union[MetricResultType, dict[str, MetricResultType]]]:
+        results: dict[str, Union[MetricResultType, dict[str, MetricResultType]]] = {
             ORIGINAL_KEY: self._format_summary(
                 # pyre-fixme[24]: Generic type `dict` expects 2 type parameters, use
                 #  `typing.Dict[<key type>, <value type>]` to avoid runtime
                 #  subscripting errors.
                 # pyre-fixme[24]: Generic type `list` expects 1 type parameter, use
                 #  `typing.List[<element type>]` to avoid runtime subscripting errors.
-                cast(Union[Dict, List], batch_summarizers[ORIGINAL_KEY].summary)
+                cast(Union[dict, list], batch_summarizers[ORIGINAL_KEY].summary)
             )["mean"]
         }
         self.summary_results[ORIGINAL_KEY].update(
@@ -457,7 +445,7 @@ class AttackComparator(Generic[MetricResultType]):
                 #  subscripting errors.
                 # pyre-fixme[24]: Generic type `list` expects 1 type parameter, use
                 #  `typing.List[<element type>]` to avoid runtime subscripting errors.
-                cast(Union[Dict, List], batch_summarizers[attack.name].summary)
+                cast(Union[dict, list], batch_summarizers[attack.name].summary)
             )
             results[attack.name] = attack_results
 
@@ -482,7 +470,7 @@ class AttackComparator(Generic[MetricResultType]):
                     )
         return results
 
-    def summary(self) -> Dict[str, Dict[str, MetricResultType]]:
+    def summary(self) -> dict[str, dict[str, MetricResultType]]:
         r"""
         Returns average results over all previous batches evaluated.
 
@@ -505,7 +493,7 @@ class AttackComparator(Generic[MetricResultType]):
                 #  subscripting errors.
                 # pyre-fixme[24]: Generic type `list` expects 1 type parameter, use
                 #  `typing.List[<element type>]` to avoid runtime subscripting errors.
-                cast(Union[Dict, List], self.summary_results[key].summary)
+                cast(Union[dict, list], self.summary_results[key].summary)
             )
             for key in self.summary_results
         }

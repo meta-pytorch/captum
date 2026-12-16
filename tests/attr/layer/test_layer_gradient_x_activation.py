@@ -8,7 +8,7 @@
 # pyre-strict
 
 import unittest
-from typing import Any, List, Tuple, Union
+from typing import Any, Union
 
 import torch
 from captum._utils.typing import ModuleOrModuleList
@@ -49,7 +49,7 @@ class Test(BaseTest):
     def test_multi_layer_linear_gradient_activation(self) -> None:
         net = BasicModel_MultiLayer()
         inp = torch.tensor([[0.0, 100.0, 0.0]])
-        module_list: List[Module] = [net.linear0, net.linear1]
+        module_list: list[Module] = [net.linear0, net.linear1]
         self._layer_activation_test_assert(
             net,
             module_list,
@@ -85,7 +85,7 @@ class Test(BaseTest):
     def test_multi_layer_multi_gradient_activation(self) -> None:
         net = BasicModel_MultiLayer(multi_input_module=True)
         inp = torch.tensor([[3.0, 4.0, 0.0]])
-        module_list: List[Module] = [net.multi_relu, net.linear0]
+        module_list: list[Module] = [net.multi_relu, net.linear0]
         self._layer_activation_test_assert(
             net,
             module_list,
@@ -161,10 +161,10 @@ class Test(BaseTest):
         self,
         model: Module,
         target_layer: ModuleOrModuleList,
-        test_input: Union[Tensor, Tuple[Tensor, ...]],
+        test_input: Union[Tensor, tuple[Tensor, ...]],
         # pyre-fixme[24]: Generic type `list` expects 1 type parameter, use
         # `typing.List[<element type>]` to avoid runtime subscripting errors.
-        expected_activation: Union[List, Tuple[List[List[float]], ...]],
+        expected_activation: Union[list, tuple[list[list[float]], ...]],
         additional_input: Any = None,
     ) -> None:
         layer_act = LayerGradientXActivation(model, target_layer)

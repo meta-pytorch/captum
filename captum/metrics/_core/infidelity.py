@@ -7,7 +7,7 @@
 
 # pyre-strict
 
-from typing import Callable, cast, Optional, Tuple, Union
+from typing import Callable, cast, Optional, Union
 
 import torch
 from captum._utils.common import (
@@ -40,7 +40,7 @@ def infidelity_perturb_func_decorator(
     [Callable[..., TensorOrTupleOfTensorsGeneric]],
     Callable[
         [TensorOrTupleOfTensorsGeneric, BaselineType],
-        Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...]],
+        tuple[tuple[Tensor, ...], tuple[Tensor, ...]],
     ],
 ]:
     r"""An auxiliary, decorator function that helps with computing
@@ -67,7 +67,7 @@ def infidelity_perturb_func_decorator(
         perturb_func: Callable[..., TensorOrTupleOfTensorsGeneric],
     ) -> Callable[
         [TensorOrTupleOfTensorsGeneric, BaselineType],
-        Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...]],
+        tuple[tuple[Tensor, ...], tuple[Tensor, ...]],
     ]:
         r"""
         Args:
@@ -94,7 +94,7 @@ def infidelity_perturb_func_decorator(
 
         def default_perturb_func(
             inputs: TensorOrTupleOfTensorsGeneric, baselines: BaselineType = None
-        ) -> Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...]]:
+        ) -> tuple[tuple[Tensor, ...], tuple[Tensor, ...]]:
             r""" """
             inputs_perturbed: TensorOrTupleOfTensorsGeneric = (
                 perturb_func(inputs, baselines)
@@ -147,7 +147,7 @@ def infidelity_perturb_func_decorator(
 def infidelity(
     forward_func: Callable[..., Tensor],
     perturb_func: Callable[
-        ..., Tuple[TensorOrTupleOfTensorsGeneric, TensorOrTupleOfTensorsGeneric]
+        ..., tuple[TensorOrTupleOfTensorsGeneric, TensorOrTupleOfTensorsGeneric]
     ],
     inputs: TensorOrTupleOfTensorsGeneric,
     attributions: TensorOrTupleOfTensorsGeneric,
@@ -490,11 +490,11 @@ def infidelity(
 def _generate_perturbations(
     current_n_perturb_samples: int,
     perturb_func: Callable[
-        ..., Tuple[TensorOrTupleOfTensorsGeneric, TensorOrTupleOfTensorsGeneric]
+        ..., tuple[TensorOrTupleOfTensorsGeneric, TensorOrTupleOfTensorsGeneric]
     ],
-    inputs: Tuple[Tensor, ...],
+    inputs: tuple[Tensor, ...],
     baselines: BaselineTupleType,
-) -> Tuple[TensorOrTupleOfTensorsGeneric, TensorOrTupleOfTensorsGeneric]:
+) -> tuple[TensorOrTupleOfTensorsGeneric, TensorOrTupleOfTensorsGeneric]:
     r"""
     The perturbations are generated for each example
     `current_n_perturb_samples` times.
@@ -505,11 +505,11 @@ def _generate_perturbations(
     """
 
     def call_perturb_func() -> (
-        Tuple[TensorOrTupleOfTensorsGeneric, TensorOrTupleOfTensorsGeneric]
+        tuple[TensorOrTupleOfTensorsGeneric, TensorOrTupleOfTensorsGeneric]
     ):
         r""" """
         baselines_pert: BaselineType = None
-        inputs_pert: Union[Tensor, Tuple[Tensor, ...]]
+        inputs_pert: Union[Tensor, tuple[Tensor, ...]]
         if len(inputs_expanded) == 1:
             inputs_pert = inputs_expanded[0]
             if baselines_expanded is not None:
@@ -523,7 +523,7 @@ def _generate_perturbations(
             else perturb_func(inputs_pert)
         )
 
-    inputs_expanded: Tuple[Tensor, ...] = tuple(
+    inputs_expanded: tuple[Tensor, ...] = tuple(
         torch.repeat_interleave(input, current_n_perturb_samples, dim=0)
         for input in inputs
     )
@@ -545,9 +545,9 @@ def _generate_perturbations(
 
 
 def _validate_inputs_and_perturbations(
-    inputs: Tuple[Tensor, ...],
-    inputs_perturbed: Tuple[Tensor, ...],
-    perturbations: Tuple[Tensor, ...],
+    inputs: tuple[Tensor, ...],
+    inputs_perturbed: tuple[Tensor, ...],
+    perturbations: tuple[Tensor, ...],
 ) -> None:
     # asserts the sizes of the perturbations and inputs
     assert len(perturbations) == len(inputs), (
@@ -571,19 +571,19 @@ def _make_next_infidelity_tensors_func(
     forward_func: Callable[..., Tensor],
     bsz: int,
     perturb_func: Callable[
-        ..., Tuple[TensorOrTupleOfTensorsGeneric, TensorOrTupleOfTensorsGeneric]
+        ..., tuple[TensorOrTupleOfTensorsGeneric, TensorOrTupleOfTensorsGeneric]
     ],
-    inputs: Tuple[Tensor, ...],
+    inputs: tuple[Tensor, ...],
     baselines: BaselineTupleType,
-    attributions: Tuple[Tensor, ...],
-    additional_forward_args: Optional[Tuple[object, ...]] = None,
+    attributions: tuple[Tensor, ...],
+    additional_forward_args: Optional[tuple[object, ...]] = None,
     target: TargetType = None,
     normalize: bool = False,
-) -> Callable[[int], Union[Tuple[Tensor], Tuple[Tensor, Tensor, Tensor]]]:
+) -> Callable[[int], Union[tuple[Tensor], tuple[Tensor, Tensor, Tensor]]]:
 
     def _next_infidelity_tensors(
         current_n_perturb_samples: int,
-    ) -> Union[Tuple[Tensor], Tuple[Tensor, Tensor, Tensor]]:
+    ) -> Union[tuple[Tensor], tuple[Tensor, Tensor, Tensor]]:
         perturbations, inputs_perturbed = _generate_perturbations(
             current_n_perturb_samples, perturb_func, inputs, baselines
         )
@@ -667,6 +667,6 @@ def _make_next_infidelity_tensors_func(
 
 
 def _sum_infidelity_tensors(
-    agg_tensors: Tuple[Tensor, ...], tensors: Tuple[Tensor, ...]
-) -> Tuple[Tensor, ...]:
+    agg_tensors: tuple[Tensor, ...], tensors: tuple[Tensor, ...]
+) -> tuple[Tensor, ...]:
     return tuple(agg_t + t for agg_t, t in zip(agg_tensors, tensors))

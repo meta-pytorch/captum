@@ -6,7 +6,7 @@
 # pyre-strict
 
 import tempfile
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, Optional
 
 import torch
 import torch.nn as nn
@@ -26,8 +26,8 @@ from parameterized import parameterized
 
 # pyrefly: ignore [invalid-inheritance]
 class TestTracInGetKMostInfluential(BaseTest):
-    param_list: List[
-        Tuple[str, DataInfluenceConstructor, bool, bool, int, int, str, bool]
+    param_list: list[
+        tuple[str, DataInfluenceConstructor, bool, bool, int, int, str, bool]
     ] = []
     for batch_size, k in [(4, 7), (7, 4), (40, 5), (5, 40), (40, 45)]:
         for unpack_inputs in [True, False]:

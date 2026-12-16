@@ -7,7 +7,7 @@
 
 # pyre-strict
 import unittest
-from typing import Any, cast, List, Tuple, Union
+from typing import Any, cast, Union
 
 import torch
 from captum.attr._core.integrated_gradients import IntegratedGradients
@@ -121,7 +121,7 @@ class Test(BaseTest):
 
     def test_tensor_layer_output_with_non_tensor_metadata(self) -> None:
         class TensorAndMetadataLayer(Module):
-            def forward(self, input: Tensor) -> Tuple[Tensor, None]:
+            def forward(self, input: Tensor) -> tuple[Tensor, None]:
                 return 2 * input, None
 
         class TensorAndMetadataModel(Module):
@@ -310,7 +310,7 @@ class Test(BaseTest):
         #  `List[Union[ReLU, Linear]]`.
         layer_ig = LayerIntegratedGradients(model, [model.linear1, model.relu])
         attributions = cast(
-            List[Tensor],
+            list[Tensor],
             layer_ig.attribute(  # type: ignore[has-type]
                 inputs=test_input, target=0, grad_kwargs={"materialize_grads": True}
             ),
@@ -347,15 +347,15 @@ class Test(BaseTest):
 
     def _assert_compare_with_emb_patching(
         self,
-        input: Union[Tensor, Tuple[Tensor, ...]],
-        baseline: Union[Tensor, Tuple[Tensor, ...]],
-        additional_args: Union[None, Tuple[Tensor, ...]],
+        input: Union[Tensor, tuple[Tensor, ...]],
+        baseline: Union[Tensor, tuple[Tensor, ...]],
+        additional_args: Union[None, tuple[Tensor, ...]],
         multiply_by_inputs: bool = True,
         multiple_emb: bool = False,
     ) -> None:
         model = BasicEmbeddingModel(nested_second_embedding=True)
         if multiple_emb:
-            module_list: List[Module] = [model.embedding1, model.embedding2]
+            module_list: list[Module] = [model.embedding1, model.embedding2]
             lig = LayerIntegratedGradients(
                 model,
                 module_list,
@@ -434,8 +434,8 @@ class Test(BaseTest):
         self,
         model: Module,
         target_layer: Module,
-        test_input: Union[Tensor, Tuple[Tensor, ...]],
-        expected_ig: Tuple[List[List[float]], ...],
+        test_input: Union[Tensor, tuple[Tensor, ...]],
+        expected_ig: tuple[list[list[float]], ...],
         additional_input: Any = None,
     ) -> None:
         layer_ig = LayerIntegratedGradients(model, target_layer)

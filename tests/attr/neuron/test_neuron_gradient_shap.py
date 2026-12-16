@@ -6,7 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-unsafe
-from typing import Callable, Tuple, Union
+from typing import Callable, Union
 
 import torch
 from captum.attr._core.neuron.neuron_gradient_shap import NeuronGradientShap
@@ -80,7 +80,7 @@ class Test(BaseTest):
         layer: Module,
         inputs: Tensor,
         baselines: Union[Tensor, Callable[..., Tensor]],
-        neuron_ind: Union[int, Tuple[Union[int, slice], ...], Callable],
+        neuron_ind: Union[int, tuple[Union[int, slice], ...], Callable],
         n_samples: int = 5,
     ) -> None:
         ngs = NeuronGradientShap(model, layer)

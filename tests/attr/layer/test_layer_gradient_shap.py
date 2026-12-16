@@ -8,7 +8,7 @@
 # pyre-strict
 
 import unittest
-from typing import Any, Callable, List, Optional, Tuple, Union
+from typing import Any, Callable, Optional, Union
 
 import torch
 from captum._utils.typing import TargetType, TensorOrTupleOfTensorsGeneric
@@ -177,11 +177,11 @@ class Test(BaseTest):
         target: TargetType,
         expected: Union[
             Tensor,
-            Tuple[Tensor, ...],
-            List[float],
-            List[List[float]],
-            Tuple[List[float], ...],
-            Tuple[List[List[float]], ...],
+            tuple[Tensor, ...],
+            list[float],
+            list[list[float]],
+            tuple[list[float], ...],
+            tuple[list[list[float]], ...],
         ],
         expected_delta: Optional[Tensor] = None,
         n_samples: int = 5,

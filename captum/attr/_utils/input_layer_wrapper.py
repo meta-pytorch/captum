@@ -8,7 +8,6 @@
 # pyre-strict
 
 import inspect
-from typing import List
 
 import torch.nn as nn
 from torch import Tensor
@@ -68,7 +67,7 @@ class ModelInputWrapper(nn.Module):
         self.module = module_to_wrap
 
         # ignore self
-        self.arg_name_list: List[str] = inspect.getfullargspec(
+        self.arg_name_list: list[str] = inspect.getfullargspec(
             module_to_wrap.forward
         ).args[1:]
         self.input_maps = nn.ModuleDict(

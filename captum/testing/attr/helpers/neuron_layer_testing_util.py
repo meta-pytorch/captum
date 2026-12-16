@@ -4,14 +4,13 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-strict
-from typing import Tuple
 
 import torch
 from torch import Tensor
 
 
 def create_inps_and_base_for_deeplift_neuron_layer_testing() -> (
-    Tuple[Tuple[Tensor, Tensor], Tuple[Tensor, Tensor]]
+    tuple[tuple[Tensor, Tensor], tuple[Tensor, Tensor]]
 ):
     x1 = torch.tensor([[-10.0, 1.0, -5.0]], requires_grad=True)
     x2 = torch.tensor([[3.0, 3.0, 1.0]], requires_grad=True)
@@ -26,7 +25,7 @@ def create_inps_and_base_for_deeplift_neuron_layer_testing() -> (
 
 
 def create_inps_and_base_for_deepliftshap_neuron_layer_testing() -> (
-    Tuple[Tuple[Tensor, Tensor], Tuple[Tensor, Tensor]]
+    tuple[tuple[Tensor, Tensor], tuple[Tensor, Tensor]]
 ):
     x1 = torch.tensor([[-10.0, 1.0, -5.0]], requires_grad=True)
     x2 = torch.tensor([[3.0, 3.0, 1.0]], requires_grad=True)

@@ -12,18 +12,7 @@ import os
 import tempfile
 import unittest
 from collections import defaultdict, OrderedDict
-from typing import (
-    Any,
-    Callable,
-    cast,
-    Dict,
-    Iterable,
-    Iterator,
-    List,
-    Set,
-    Tuple,
-    Union,
-)
+from typing import Any, Callable, cast, Iterable, Iterator, Union
 
 import torch
 from captum._utils.av import AV
@@ -57,7 +46,7 @@ class CustomClassifier(Classifier):
 
     def train_and_eval(
         self, dataloader: DataLoader, **kwargs: Any
-    ) -> Union[Dict[str, Tensor], None]:
+    ) -> Union[dict[str, Tensor], None]:
         inputs = []
         labels = []
         for input, label in dataloader:
@@ -145,7 +134,7 @@ class CustomClassifier(Classifier):
             dtype=torch.float64,
         )
 
-    def classes(self) -> List[int]:
+    def classes(self) -> list[int]:
         # pyre-fixme[16]: `CustomClassifier` has no attribute `_classes`.
         return self._classes
 
@@ -156,7 +145,7 @@ class CustomClassifier_WO_Returning_Metrics(CustomClassifier):
 
     def train_and_eval(
         self, dataloader: DataLoader, **kwargs: Any
-    ) -> Union[Dict[str, Tensor], None]:
+    ) -> Union[dict[str, Tensor], None]:
         CustomClassifier.train_and_eval(self, dataloader)
         return None
 
@@ -170,7 +159,7 @@ class CustomClassifier_W_Flipped_Class_Id(CustomClassifier):
         _weights[0], _weights[1] = _weights[1], _weights[0].clone()
         return _weights
 
-    def classes(self) -> List[int]:
+    def classes(self) -> list[int]:
         _classes = CustomClassifier.classes(self)
         _classes[0], _classes[1] = _classes[1], _classes[0]
         return _classes
@@ -195,7 +184,7 @@ class CustomIterableDataset(IterableDataset):
         """
 
         self.path = path
-        self.file_itr: List[str] = ["x"] * num_samples
+        self.file_itr: list[str] = ["x"] * num_samples
         self.get_tensor_from_filename_func = get_tensor_from_filename_func
 
     def get_tensor_from_filename(self, filename: str) -> Tensor:
@@ -210,8 +199,8 @@ class CustomIterableDataset(IterableDataset):
 
 
 def train_test_split(
-    x_list: Tensor, y_list: Union[Tensor, List[int]], test_split: float = 0.33
-) -> Tuple[Tensor, Tensor, Tensor, Tensor]:
+    x_list: Tensor, y_list: Union[Tensor, list[int]], test_split: float = 0.33
+) -> tuple[Tensor, Tensor, Tensor, Tensor]:
     z_list = list(zip(x_list, y_list))
     # Split
     test_size = int(test_split * len(z_list))
@@ -638,13 +627,13 @@ def create_concept(concept_name: str, concept_id: int) -> Concept:
     return concept
 
 
-def create_concepts() -> Dict[str, Concept]:
+def create_concepts() -> dict[str, Concept]:
 
     # Function to create concept objects from a pre-set concept name list.
 
     concept_names = ["striped", "ceo", "random", "dotted"]
 
-    concept_dict: Dict[str, Concept] = defaultdict()
+    concept_dict: dict[str, Concept] = defaultdict()
 
     for c, concept_name in enumerate(concept_names):
         concept = create_concept(concept_name, c)
@@ -653,7 +642,7 @@ def create_concepts() -> Dict[str, Concept]:
     return concept_dict
 
 
-def find_concept_by_id(concepts: Set[Concept], id: int) -> Union[Concept, None]:
+def find_concept_by_id(concepts: set[Concept], id: int) -> Union[Concept, None]:
     for concept in concepts:
         if concept.id == id:
             return concept
@@ -663,7 +652,7 @@ def find_concept_by_id(concepts: Set[Concept], id: int) -> Union[Concept, None]:
 def create_TCAV(
     save_path: str,
     classifier: Classifier,
-    layers: Union[str, List[str]],
+    layers: Union[str, list[str]],
     attribute_to_layer_input: bool = False,
 ) -> TCAV:
 
@@ -681,9 +670,9 @@ def create_TCAV(
 def init_TCAV(
     save_path: str,
     classifier: Classifier,
-    layers: Union[str, List[str]],
+    layers: Union[str, list[str]],
     attribute_to_layer_input: bool = False,
-) -> Tuple[TCAV, Dict[str, Concept]]:
+) -> tuple[TCAV, dict[str, Concept]]:
 
     # Create Concepts
     concepts_dict = create_concepts()
@@ -760,14 +749,14 @@ class Test(BaseTest):
 
     def compute_cavs_interpret(
         self,
-        experimental_sets: List[List[str]],
+        experimental_sets: list[list[str]],
         force_train: bool,
         accs: float,
         sign_count: float,
         magnitude: float,
         processes: int = 1,
         remove_activation: bool = False,
-        layers: Union[str, List[str]] = "conv2",
+        layers: Union[str, list[str]] = "conv2",
         attribute_to_layer_input: bool = False,
     ) -> None:
         classifier = CustomClassifier()
@@ -786,20 +775,20 @@ class Test(BaseTest):
 
     def _compute_cavs_interpret(
         self,
-        experimental_set_list: List[List[str]],
+        experimental_set_list: list[list[str]],
         force_train: bool,
-        accs: Union[float, List[float]],
-        sign_count: Union[float, List[float]],
-        magnitude: Union[float, List[float]],
+        accs: Union[float, list[float]],
+        sign_count: Union[float, list[float]],
+        magnitude: Union[float, list[float]],
         classifier: Classifier,
         processes: int = 1,
         remove_activation: bool = False,
-        layers: Union[str, List[str]] = "conv2",
+        layers: Union[str, list[str]] = "conv2",
         attribute_to_layer_input: bool = False,
     ) -> None:
         def wrap_in_list_if_not_already(
-            input: Union[str, float, List[float], List[str]],
-        ) -> Union[List[Union[float, str]], List[float], List[str]]:
+            input: Union[str, float, list[float], list[str]],
+        ) -> Union[list[Union[float, str]], list[float], list[str]]:
             return (
                 input
                 if isinstance(input, list)
@@ -828,19 +817,19 @@ class Test(BaseTest):
             )
             concepts_key = concepts_to_str(experimental_sets[0])
 
-            _layers: List[str] = cast(List[str], wrap_in_list_if_not_already(layers))
-            _accs: List[float] = cast(List[float], wrap_in_list_if_not_already(accs))
-            _sign_counts: List[float] = cast(
-                List[float], wrap_in_list_if_not_already(sign_count)
+            _layers: list[str] = cast(list[str], wrap_in_list_if_not_already(layers))
+            _accs: list[float] = cast(list[float], wrap_in_list_if_not_already(accs))
+            _sign_counts: list[float] = cast(
+                list[float], wrap_in_list_if_not_already(sign_count)
             )
-            _magnitudes: List[float] = cast(
-                List[float], wrap_in_list_if_not_already(magnitude)
+            _magnitudes: list[float] = cast(
+                list[float], wrap_in_list_if_not_already(magnitude)
             )
 
             for layer, acc, sign_count, magnitude in zip(
                 _layers, _accs, _sign_counts, _magnitudes
             ):
-                stats = cast(Dict[str, Tensor], tcav.cavs[concepts_key][layer].stats)
+                stats = cast(dict[str, Tensor], tcav.cavs[concepts_key][layer].stats)
                 self.assertEqual(
                     stats["weights"].shape,
                     torch.Size([2, 16]),
@@ -881,8 +870,8 @@ class Test(BaseTest):
                 )
 
     def _create_experimental_sets(
-        self, experimental_set_list: List[List[str]], concept_dict: Dict[str, Concept]
-    ) -> List[List[Concept]]:
+        self, experimental_set_list: list[list[str]], concept_dict: dict[str, Concept]
+    ) -> list[list[Concept]]:
         experimental_sets = []
         for concept_set in experimental_set_list:
             concepts = []
@@ -941,7 +930,7 @@ class Test(BaseTest):
                         )
                     )
 
-                concept_meta: Dict[int, int] = defaultdict(int)
+                concept_meta: dict[int, int] = defaultdict(int)
                 for _, concept in concept_dict.items():
                     activations = AV.load(
                         tmpdirname, "default_model_id", concept.identifier, layer

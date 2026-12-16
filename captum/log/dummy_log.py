@@ -11,7 +11,7 @@ from collections.abc import Callable
 from functools import wraps
 from inspect import iscoroutinefunction
 from types import TracebackType
-from typing import Any, List, Optional, Union
+from typing import Any, Optional, Union
 
 
 def log(*args: Any, **kwargs: Any) -> None:
@@ -55,7 +55,7 @@ def log_usage(*log_args: Any, **log_kwargs: Any) -> Callable[[Callable[..., Any]
     return _log_usage
 
 
-def set_environment(env: Union[None, List[str], str]) -> None:
+def set_environment(env: Union[None, list[str], str]) -> None:
     pass
 
 

@@ -8,7 +8,7 @@
 # pyre-strict
 
 import typing
-from typing import Any, Callable, cast, List, Optional, Tuple, Union
+from typing import Any, Callable, cast, Optional, Union
 
 import torch
 from captum._utils.typing import BaselineType, TargetType, TensorOrTupleOfTensorsGeneric
@@ -46,19 +46,19 @@ def _local_perturb_func_default(
 # pyre-ignore[43]: The implementation of `_local_perturb_func` does not accept all
 #  possible arguments of overload defined on line `43`.
 def _local_perturb_func(
-    inputs: Tuple[Tensor, ...],
-) -> Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...]]: ...
+    inputs: tuple[Tensor, ...],
+) -> tuple[tuple[Tensor, ...], tuple[Tensor, ...]]: ...
 
 
 @typing.overload
 # pyre-ignore[43]: The implementation of `_local_perturb_func` does not accept all
 #  possible arguments of overload defined on line `51`.
-def _local_perturb_func(inputs: Tensor) -> Tuple[Tensor, Tensor]: ...
+def _local_perturb_func(inputs: Tensor) -> tuple[Tensor, Tensor]: ...
 
 
 def _local_perturb_func(
     inputs: TensorOrTupleOfTensorsGeneric,
-) -> Tuple[Union[Tensor, Tuple[Tensor, ...]], Union[Tensor, Tuple[Tensor, ...]]]:
+) -> tuple[Union[Tensor, tuple[Tensor, ...]], Union[Tensor, tuple[Tensor, ...]]]:
     input2 = None
     if isinstance(inputs, tuple):
         input1 = inputs[0]
@@ -88,20 +88,20 @@ def _global_perturb_func1_default(
 # pyre-fixme[43]: The implementation of `_global_perturb_func1` does not accept all
 #  possible arguments of overload defined on line `74`.
 def _global_perturb_func1(
-    inputs: Tuple[Tensor, ...],
-) -> Tuple[Tuple[Tensor, ...], Tuple[Tensor, ...]]: ...
+    inputs: tuple[Tensor, ...],
+) -> tuple[tuple[Tensor, ...], tuple[Tensor, ...]]: ...
 
 
 @typing.overload
 # pyre-fixme[43]: The implementation of `_global_perturb_func1` does not accept all
 #  possible arguments of overload defined on line `70`.
-def _global_perturb_func1(inputs: Tensor) -> Tuple[Tensor, Tensor]: ...
+def _global_perturb_func1(inputs: Tensor) -> tuple[Tensor, Tensor]: ...
 
 
 # sensitivity-N, N = #input features
 def _global_perturb_func1(
     inputs: TensorOrTupleOfTensorsGeneric,
-) -> Tuple[Union[Tensor, Tuple[Tensor, ...]], Union[Tensor, Tuple[Tensor, ...]]]:
+) -> tuple[Union[Tensor, tuple[Tensor, ...]], Union[Tensor, tuple[Tensor, ...]]]:
     input2 = None
     if isinstance(inputs, tuple):
         input1 = inputs[0]
@@ -229,7 +229,7 @@ class Test(BaseTest):
         model = BasicModel_MultiLayer()
         input = torch.arange(1.0, 13.0).view(4, 3)
         additional_forward_args = (torch.arange(1, 13).view(4, 3).float(), True)
-        targets: List[Tuple[int, ...]] = [(0, 1, 1), (0, 1, 1), (1, 1, 1), (0, 1, 1)]
+        targets: list[tuple[int, ...]] = [(0, 1, 1), (0, 1, 1), (1, 1, 1), (0, 1, 1)]
         sa = Saliency(model)
 
         infid1 = self.infidelity_assert(
@@ -263,10 +263,10 @@ class Test(BaseTest):
         input = torch.arange(1.0, 13.0).view(4, 3)
         baseline = torch.ones(4, 3)
         additional_forward_args = (torch.arange(1, 13).view(4, 3).float(), True)
-        targets: List[Tuple[int, ...]] = [(0, 1, 1), (0, 1, 1), (1, 1, 1), (0, 1, 1)]
+        targets: list[tuple[int, ...]] = [(0, 1, 1), (0, 1, 1), (1, 1, 1), (0, 1, 1)]
         ig = IntegratedGradients(model)
 
-        def perturbed_func2(inputs: Tensor, baselines: Tensor) -> Tuple[Tensor, Tensor]:
+        def perturbed_func2(inputs: Tensor, baselines: Tensor) -> tuple[Tensor, Tensor]:
             return torch.ones(baselines.shape), baselines
 
         @infidelity_perturb_func_decorator(True)
@@ -347,12 +347,12 @@ class Test(BaseTest):
         self, attr_algo: Attribution, model: Module
     ) -> None:
         # sensitivity-2
-        def _global_perturb_func2(input: Tensor) -> Tuple[Tensor, Tensor]:
+        def _global_perturb_func2(input: Tensor) -> tuple[Tensor, Tensor]:
             pert = torch.tensor([[0, 1, 1], [1, 1, 0], [1, 0, 1]]).float()
             return pert, (1 - pert) * input
 
         # sensitivity-1
-        def _global_perturb_func3(input: Tensor) -> Tuple[Tensor, Tensor]:
+        def _global_perturb_func3(input: Tensor) -> tuple[Tensor, Tensor]:
             pert = torch.tensor([[0, 0, 1], [1, 0, 0], [0, 1, 0]]).float()
             return pert, (1 - pert) * input
 
