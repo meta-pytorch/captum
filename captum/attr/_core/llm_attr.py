@@ -891,8 +891,10 @@ class LLMAttribution(BaseLLMAttribution):
                 # Update attention mask to adapt to input size change
                 input_ids = model_inp["input_ids"]
                 attention_mask = torch.ones(
+                    # pyrefly: ignore [missing-attribute]
                     [1, model_inp["input_ids"].shape[1]],
                     dtype=torch.long,
+                    # pyrefly: ignore [missing-attribute]
                     device=input_ids.device,
                 )
                 model_inp["attention_mask"] = attention_mask

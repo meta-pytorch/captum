@@ -293,6 +293,7 @@ def handle_image(
     """Convert embedded images (e.g. matplotlib PNGs) to markdown images."""
     output = []
     for value in values:
+        # pyrefly: ignore [bad-argument-type]
         index = int(value["index"])
         mime_type = value["mime_type"]
         img = value["data"]
@@ -306,6 +307,7 @@ def handle_markdown(
     """Format markdown-typed cell outputs."""
     output = []
     for value in values:
+        # pyrefly: ignore [bad-argument-type]
         index = int(value["index"])
         markdown = str(value["data"])
         markdown = mdformat.text(markdown, options={"wrap": 88}, extensions={"myst"})
@@ -319,6 +321,7 @@ def handle_pandas(
     """Convert pandas DataFrame HTML outputs to markdown tables."""
     output = []
     for value in values:
+        # pyrefly: ignore [bad-argument-type]
         index = int(value["index"])
         data = str(value["data"])
         if 'class="dataframe"' not in data:
@@ -360,6 +363,7 @@ def _flatten_text(
         output.append((previous_index, f"````text\n{body}\n````\n\n"))
 
     for value in values:
+        # pyrefly: ignore [bad-argument-type]
         index = int(value["index"])
         data = str(value["data"])
         stripped = [line for line in data.splitlines() if line.strip()]
