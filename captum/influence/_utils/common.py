@@ -538,7 +538,9 @@ def _set_active_parameters(model: Module, layers: List[str]) -> List[Module]:
             if not param.requires_grad:
                 warnings.warn(
                     "Setting required grads for layer: {}, name: {}".format(
-                        ".".join(layer), name
+                        # pyrefly: ignore [string-as-iterable]
+                        ".".join(layer),
+                        name,
                     ),
                     stacklevel=1,
                 )

@@ -30,7 +30,9 @@ class InterpretableEmbeddingBase(Module):
 
     def __init__(self, embedding: Module, full_name: str) -> None:
         Module.__init__(self)
+        # pyrefly: ignore [bad-assignment]
         self.num_embeddings: int | None = getattr(embedding, "num_embeddings", None)
+        # pyrefly: ignore [bad-assignment]
         self.embedding_dim: int | None = getattr(embedding, "embedding_dim", None)
 
         self.embedding: Module = embedding
