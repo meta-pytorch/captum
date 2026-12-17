@@ -209,6 +209,7 @@ class Test(BaseTest):
 
         hook = target_layer.register_forward_hook(forward_hook)
         final_output = model(test_input)
+        # pyrefly: ignore [invalid-cast]
         layer_output = cast(Tensor, layer_output)
         hook.remove()
         target_index = torch.argmax(torch.sum(final_output, 0))

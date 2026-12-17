@@ -509,6 +509,7 @@ class NoiseTunnel(Attribution, Generic[_AttributionT]):
                 if is_inputs_tuple
                 else inputs_with_noise_partition[0]
             ),
+            # pyrefly: ignore [bad-unpacking]
             **kwargs_partition,
         )
         delta = None
