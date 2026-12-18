@@ -28,6 +28,42 @@ from torch import Tensor
 # pyrefly: ignore [invalid-inheritance]
 class Test(BaseTest):
 
+    def test_internal_batch_size_limits_noisy_samples(self) -> None:
+        batch_sizes = []
+
+        class RecordingModel(torch.nn.Module):
+            def forward(self, x: Tensor) -> Tensor:
+                batch_sizes.append(x.shape[0])
+                return x.sum(dim=1)
+
+        inputs = torch.tensor([[1.0, 2.0], [3.0, 4.0]])
+        baselines = torch.zeros(1, 2)
+        gradient_shap = GradientShap(RecordingModel())
+
+        attributions, delta = gradient_shap.attribute(
+            inputs,
+            baselines,
+            n_samples=7,
+            stdevs=0.0,
+            internal_batch_size=3,
+            return_convergence_delta=True,
+        )
+
+        self.assertLessEqual(max(batch_sizes), 6)
+        self.assertEqual(delta.numel(), 14)
+        assertTensorAlmostEqual(self, attributions, inputs)
+        assertTensorAlmostEqual(self, delta, torch.zeros_like(delta))
+
+        batch_sizes.clear()
+        unbatched_attributions = gradient_shap.attribute(
+            inputs, baselines, n_samples=7, stdevs=0.0
+        )
+        self.assertEqual(max(batch_sizes), 14)
+        assertTensorAlmostEqual(self, attributions, unbatched_attributions)
+
+        with self.assertRaisesRegex(ValueError, "positive integer"):
+            gradient_shap.attribute(inputs, baselines, internal_batch_size=0)
+
     # This test reproduces some of the test cases from the original implementation
     # https://github.com/slundberg/shap/
     # explainers/test_gradient.py
