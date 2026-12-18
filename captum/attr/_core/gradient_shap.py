@@ -97,6 +97,7 @@ class GradientShap(GradientAttribution):
         stdevs: Union[float, Tuple[float, ...]] = 0.0,
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
+        internal_batch_size: Optional[int] = None,
         *,
         return_convergence_delta: Literal[True],
     ) -> Tuple[TensorOrTupleOfTensorsGeneric, Tensor]: ...
@@ -113,6 +114,7 @@ class GradientShap(GradientAttribution):
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         return_convergence_delta: Literal[False] = False,
+        internal_batch_size: Optional[int] = None,
     ) -> TensorOrTupleOfTensorsGeneric: ...
 
     @log_usage(part_of_slo=True)
@@ -129,6 +131,7 @@ class GradientShap(GradientAttribution):
         target: TargetType = None,
         additional_forward_args: Optional[object] = None,
         return_convergence_delta: bool = False,
+        internal_batch_size: Optional[int] = None,
     ) -> Union[
         TensorOrTupleOfTensorsGeneric, Tuple[TensorOrTupleOfTensorsGeneric, Tensor]
     ]:
@@ -221,6 +224,12 @@ class GradientShap(GradientAttribution):
                         is set to True convergence delta will be returned in
                         a tuple following attributions.
                         Default: False
+            internal_batch_size (int, optional): Maximum number of noisy samples
+                        per input example processed in one forward pass. The
+                        effective forward batch size is at most the input batch
+                        size multiplied by this value. By default, all
+                        `n_samples` are processed together.
+                        Default: None
         Returns:
             **attributions** or 2-element tuple of **attributions**, **delta**:
             - **attributions** (*Tensor* or *tuple[Tensor, ...]*):
@@ -258,6 +267,9 @@ class GradientShap(GradientAttribution):
                                                                 target=5)
 
         """
+        if internal_batch_size is not None and internal_batch_size < 1:
+            raise ValueError("internal_batch_size must be a positive integer")
+
         # since `baselines` is a distribution, we can generate it using a function
         # rather than passing it as an input argument
         formatted_baselines = _format_callable_baseline(baselines, inputs)
@@ -279,6 +291,7 @@ class GradientShap(GradientAttribution):
             inputs,
             nt_type="smoothgrad",
             nt_samples=n_samples,
+            nt_samples_batch_size=internal_batch_size,
             stdevs=stdevs,
             draw_baseline_from_distrib=True,
             baselines=formatted_baselines,
