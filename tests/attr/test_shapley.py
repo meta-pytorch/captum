@@ -66,6 +66,66 @@ class Test(BaseTest):
         self.assertEqual(completed_forwards, expected_forwards)
 
     @parameterized.expand([True, False])
+    def test_shapley_sampling_antithetic_exact_pairwise(
+        self, use_future: bool
+    ) -> None:
+        # Pairwise quadratic interaction model:
+        # f(x) = w . x + sum_{i<j} C_{ij} x_i x_j
+        # Exact Shapley with zero baseline: phi_i = w_i x_i + 0.5 * sum_{j!=i} C_{ij} x_i x_j
+        w = torch.tensor([1.0, -2.0, 0.5, 3.0, -1.5, 2.0])
+        C = torch.tensor(
+            [
+                [0.0, 2.4, -1.0, 0.8, 0.0, 1.2],
+                [2.4, 0.0, 1.6, -2.0, 0.5, 0.0],
+                [-1.0, 1.6, 0.0, 1.0, -0.8, 2.2],
+                [0.8, -2.0, 1.0, 0.0, 1.4, -0.6],
+                [0.0, 0.5, -0.8, 1.4, 0.0, 1.8],
+                [1.2, 0.0, 2.2, -0.6, 1.8, 0.0],
+            ]
+        )
+
+        def forward(inputs: Tensor) -> Tensor:
+            lin = (inputs * w).sum(dim=1)
+            quad = 0.5 * torch.einsum("bi,ij,bj->b", inputs, C, inputs)
+            return lin + quad
+
+        def forward_future(inputs: Tensor) -> Future[Tensor]:
+            fut: Future[Tensor] = Future()
+            fut.set_result(forward(inputs))
+            return fut
+
+        inputs = torch.tensor([[1.5, -0.5, 2.0, 1.0, -1.0, 0.5]])
+        expected = w * inputs + 0.5 * (inputs @ C) * inputs
+
+        torch.manual_seed(42)
+        if use_future:
+            attr = (
+                ShapleyValueSampling(forward_future)
+                .attribute_future(inputs, n_samples=2, antithetic=True)
+                .wait()
+            )
+        else:
+            svs = ShapleyValueSampling(forward)
+            planned = svs.expected_forward_count(
+                inputs, n_samples=2, antithetic=True
+            )
+            attr = svs.attribute(inputs, n_samples=2, antithetic=True)
+            self.assertEqual(planned, 13)  # 6 features * 2 perms + 1 initial eval
+
+        assertTensorAlmostEqual(self, attr, expected, delta=1e-4)
+
+    def test_shapley_sampling_antithetic_odd_n_samples(self) -> None:
+        from captum.attr._core.shapley_value import _antithetic_perm_generator
+
+        torch.manual_seed(0)
+        perms = list(_antithetic_perm_generator(5, 5))
+        self.assertEqual(len(perms), 5)
+        self.assertEqual(perms[1], perms[0][::-1])
+        self.assertEqual(perms[3], perms[2][::-1])
+        for p in perms:
+            self.assertEqual(sorted(p), [0, 1, 2, 3, 4])
+
+    @parameterized.expand([True, False])
     def test_shapley_sampling_skips_absent_feature_ids(self, use_future: bool) -> None:
         weights = torch.tensor([1.0, 2.0, 3.0, 4.0, 5.0])
         completed_forwards = 0

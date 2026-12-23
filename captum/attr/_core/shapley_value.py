@@ -61,6 +61,19 @@ def _perm_generator(num_features: int, num_samples: int) -> Iterable[Sequence[in
         yield torch.randperm(num_features).tolist()
 
 
+def _antithetic_perm_generator(
+    num_features: int, num_samples: int
+) -> Iterable[Sequence[int]]:
+    generated = 0
+    while generated < num_samples:
+        perm = torch.randperm(num_features).tolist()
+        yield perm
+        generated += 1
+        if generated < num_samples:
+            yield perm[::-1]
+            generated += 1
+
+
 def _get_feature_ids(feature_mask: tuple[Tensor, ...]) -> list[int]:
     """
     Sorted non-negative feature IDs present in the mask. Negative IDs are never
@@ -210,6 +223,7 @@ class ShapleyValueSampling(PerturbationAttribution):
         n_samples: int = 25,
         perturbations_per_eval: int = 1,
         show_progress: bool = False,
+        antithetic: bool = False,
     ) -> TensorOrTupleOfTensorsGeneric:
         r"""
         Args:
@@ -317,6 +331,15 @@ class ShapleyValueSampling(PerturbationAttribution):
                 n_samples (int, optional): The number of feature permutations
                             tested.
                             Default: `25` if `n_samples` is not provided.
+                antithetic (bool, optional): If True, pairs each sampled random
+                            permutation with its reverse (antithetic variates) to
+                            reduce variance while keeping the exact same number of
+                            forward evaluations (`n_samples`). Even a single pair
+                            (`n_samples=2`) yields exact Shapley values for models
+                            with up to second-order feature interactions. If
+                            `n_samples` is odd, the final permutation is unpaired.
+                            Ignored when a custom `permutation_generator` is set.
+                            Default: False
                 perturbations_per_eval (int, optional): Allows multiple ablations
                             to be processed simultaneously in one call to forward_fn.
                             Each forward pass will contain a maximum of
@@ -450,9 +473,14 @@ class ShapleyValueSampling(PerturbationAttribution):
             ]
 
             iter_count = 0
+            perm_generator = (
+                _antithetic_perm_generator
+                if antithetic and self.permutation_generator is _perm_generator
+                else self.permutation_generator
+            )
             # Iterate for number of samples, generate a permutation of the features
             # and evalute the incremental increase for each feature.
-            for permutation in self.permutation_generator(total_features, n_samples):
+            for permutation in perm_generator(total_features, n_samples):
                 feature_permutation = [feature_ids[i] for i in permutation]
                 iter_count += 1
                 prev_results = initial_eval
@@ -550,6 +578,7 @@ class ShapleyValueSampling(PerturbationAttribution):
         n_samples: int = 25,
         perturbations_per_eval: int = 1,
         show_progress: bool = False,
+        antithetic: bool = False,
     ) -> Future[TensorOrTupleOfTensorsGeneric]:
         is_inputs_tuple = _is_tuple(inputs)
         inputs_tuple, baselines = _format_input_baseline(inputs, baselines)
@@ -603,9 +632,14 @@ class ShapleyValueSampling(PerturbationAttribution):
             )
 
             iter_count = 0
+            perm_generator = (
+                _antithetic_perm_generator
+                if antithetic and self.permutation_generator is _perm_generator
+                else self.permutation_generator
+            )
             # Iterate for number of samples, generate a permutation of the features
             # and evalute the incremental increase for each feature.
-            for permutation in self.permutation_generator(total_features, n_samples):
+            for permutation in perm_generator(total_features, n_samples):
                 feature_permutation = [feature_ids[i] for i in permutation]
                 prev_result_tuple = prev_result_tuple.then(
                     lambda inp=prev_result_tuple: self._set_prev_results_to_initial_eval(inp)  # type: ignore # noqa: E501 line too long
