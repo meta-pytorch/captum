@@ -1078,7 +1078,8 @@ def visualize_timeseries_attr(
     # Set default colormap and bounds based on sign.
     default_cmap, vmin, vmax = _initialize_cmap_and_vmin_vmax(sign)
     cmap = cmap if cmap is not None else default_cmap
-    cmap = cm.get_cmap(cmap)  # type: ignore
+    if isinstance(cmap, str):
+        cmap = matplotlib.colormaps[cmap]
     cm_norm = colors.Normalize(vmin, vmax)
 
     visualization_methods: Dict[str, Callable[..., Union[None, AxesImage]]] = {
