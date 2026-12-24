@@ -493,6 +493,21 @@ class Test(BaseTest):
             lambda *inp: torch.sum(net(*inp)).item()
         )
 
+    def test_batch_kernel_shap_scalar_tensor_target_and_arg(self) -> None:
+        net = BasicModel_MultiLayer()
+        kernel_shap = KernelShap(lambda inp, scale: net(inp) * scale)
+        inp = torch.tensor([[20.0, 50.0, 30.0], [10.0, 14.0, 4.0]])
+
+        def attribute(target: Union[int, Tensor], scale: object) -> Tensor:
+            torch.manual_seed(0)
+            return kernel_shap.attribute(
+                inp, target=target, additional_forward_args=(scale,), n_samples=50
+            )
+
+        expected = attribute(1, 2.0)
+        assertTensorAlmostEqual(self, attribute(torch.tensor(1), 2.0), expected)
+        assertTensorAlmostEqual(self, attribute(1, torch.tensor(2.0)), expected)
+
     def test_futures_not_implemented(self) -> None:
         net = BasicModel_MultiLayer_MultiInput()
         kernel_shap = KernelShap(net)

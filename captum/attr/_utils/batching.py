@@ -234,7 +234,12 @@ def _select_example(curr_arg: Any, index: int, bsz: int) -> Any:
         curr_arg = (curr_arg,)
     selected_arg = []
     for i in range(len(curr_arg)):
-        if isinstance(curr_arg[i], (Tensor, list)) and len(curr_arg[i]) == bsz:
+        is_scalar_tensor = isinstance(curr_arg[i], Tensor) and curr_arg[i].dim() == 0
+        if (
+            isinstance(curr_arg[i], (Tensor, list))
+            and not is_scalar_tensor
+            and len(curr_arg[i]) == bsz
+        ):
             selected_arg.append(curr_arg[i][index : index + 1])
         else:
             selected_arg.append(curr_arg[i])
