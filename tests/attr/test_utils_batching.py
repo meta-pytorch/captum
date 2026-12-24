@@ -13,6 +13,7 @@ import torch
 from captum.attr._utils.batching import (
     _batched_generator,
     _batched_operator,
+    _select_example,
     _tuple_splice_range,
 )
 from captum.testing.helpers import BaseTest
@@ -41,6 +42,13 @@ class Test(BaseTest):
         spliced_tuple = _tuple_splice_range(test_tuple, 1, 2)
         assertTensorAlmostEqual(self, spliced_tuple[0], [[[6, 7, 8], [6, 7, 8]]])
         self.assertEqual(spliced_tuple[1], "test")
+
+    def test_select_example_scalar_tensor(self) -> None:
+        scalar = torch.tensor(1)
+        self.assertIs(_select_example(scalar, 0, 2), scalar)
+        selected = _select_example((torch.tensor([3, 4]), scalar), 1, 2)
+        assertTensorAlmostEqual(self, selected[0], [4])
+        self.assertIs(selected[1], scalar)
 
     def test_batched_generator(self) -> None:
         def sample_operator(
