@@ -12,6 +12,7 @@ from typing import Any, List, Tuple, Union
 
 import torch
 from captum._utils.typing import BaselineType
+from captum.attr._core.feature_ablation import FeatureAblation
 from captum.attr._core.layer.layer_feature_ablation import LayerFeatureAblation
 from captum.testing.helpers.basic import assertTensorTuplesAlmostEqual, BaseTest
 from captum.testing.helpers.basic_models import (
@@ -19,7 +20,7 @@ from captum.testing.helpers.basic_models import (
     BasicModel_MultiLayer,
     BasicModel_MultiLayer_MultiInput,
 )
-from torch import Tensor
+from torch import nn, Tensor
 from torch.nn import Module
 
 
@@ -148,6 +149,23 @@ class Test(BaseTest):
             expected_ablation=([[0.0, 7.0, 7.0, 7.0]], [[0.0, 7.0, 7.0, 7.0]]),
             attribute_to_layer_input=True,
         )
+
+    def test_target_with_perturbations_per_eval(self) -> None:
+        torch.manual_seed(0)
+        net = nn.Sequential(nn.Linear(3, 4), nn.ReLU(), nn.Linear(4, 3))
+        inp = torch.randn(4, 3)
+        layer_eval = net[0](inp).detach()
+        targets = (1, [0, 1, 2, 1], torch.tensor([0, 1, 2, 1]))
+
+        for target in targets:
+            expected = FeatureAblation(net[1:]).attribute(layer_eval, target=target)
+            for perturbations_per_eval in (1, 2, 3):
+                attribs = LayerFeatureAblation(net, net[0]).attribute(
+                    inp,
+                    target=target,
+                    perturbations_per_eval=perturbations_per_eval,
+                )
+                assertTensorTuplesAlmostEqual(self, attribs, expected, mode="max")
 
     def _ablation_test_assert(
         self,

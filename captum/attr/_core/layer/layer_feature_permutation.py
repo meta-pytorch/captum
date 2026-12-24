@@ -212,7 +212,7 @@ class LayerFeaturePermutation(LayerAttribution, FeaturePermutation):
             hook = None
             try:
                 hook = self.layer.register_forward_hook(forward_hook)
-                eval = _run_forward(self.forward_func, original_inputs, target=target)
+                eval = _run_forward(self.forward_func, original_inputs)
             finally:
                 if hook is not None:
                     hook.remove()
