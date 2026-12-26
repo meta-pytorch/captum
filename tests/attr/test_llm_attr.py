@@ -34,6 +34,7 @@ from captum.attr._core.layer.layer_gradient_x_activation import LayerGradientXAc
 from captum.attr._core.layer.layer_integrated_gradients import LayerIntegratedGradients
 from captum.attr._core.lime import Lime
 from captum.attr._core.llm_attr import (
+    _convert_ids_to_pretty_tokens_fallback,
     LLMAttribution,
     LLMGradientAttribution,
     RemoteLLMAttribution,
@@ -245,6 +246,48 @@ class DummyLLM(nn.Module):
     @property
     def device(self) -> torch.device:
         return next(self.parameters()).device
+
+
+class SplitCharTokenizer:
+    """Byte-level tokenizer which splits one character over three token ids."""
+
+    pieces: Dict[int, bytes] = {1: b"\xf0\x9f", 2: b"\xa6", 3: b"\x84", 4: b"ok"}
+
+    def decode(self, token_ids: Tensor) -> str:
+        ids = token_ids.tolist() if token_ids.dim() else [int(token_ids)]
+        return b"".join(self.pieces[i] for i in ids).decode("utf-8", "replace")
+
+    def encode(self, text: str) -> List[int]:
+        return []
+
+
+class TestPrettyTokensFallback(BaseTest):
+    @parameterized.expand(
+        [
+            (
+                "complete",
+                [4, 1, 2, 3, 4],
+                [
+                    "ok",
+                    "\U0001f984",
+                    "\U0001f984 [OVERLAP]",
+                    "\U0001f984 [OVERLAP]",
+                    "ok",
+                ],
+            ),
+            ("cut_after_two", [4, 1, 2], ["ok", "\ufffd", "\ufffd [OVERLAP]"]),
+            ("cut_after_one", [4, 1], ["ok", "\ufffd"]),
+            ("invalid_then_text", [1, 4], ["\ufffd", "ok"]),
+        ]
+    )
+    def test_multi_token_character(
+        self, name: str, ids: List[int], expected: List[str]
+    ) -> None:
+        tokenizer = cast(TokenizerLike, SplitCharTokenizer())
+        self.assertEqual(
+            _convert_ids_to_pretty_tokens_fallback(torch.tensor(ids), tokenizer),
+            expected,
+        )
 
 
 @parameterized_class(

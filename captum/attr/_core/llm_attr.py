@@ -551,29 +551,23 @@ def _convert_ids_to_pretty_tokens_fallback(
     pretty_tokens = []
     idx = 0
     while idx < len(ids):
-        decoded = tokenizer.decode(ids[idx])
-        decoded_pretty = _clean_up_pretty_token(decoded)
-        # Handle case where single token (e.g. unicode) is split into multiple IDs
-        # NOTE: This logic will fail if a tokenizer splits a token into 3+ IDs
-        if decoded.strip() == "�" and tokenizer.encode(decoded) != [ids[idx]]:
-            # ID at idx is split, ensure next token is also from a split
-            decoded_next = tokenizer.decode(ids[idx + 1])
-            if decoded_next.strip() == "�" and tokenizer.encode(decoded_next) != [
-                ids[idx + 1]
-            ]:
-                # Both tokens are from a split, combine them
-                decoded = tokenizer.decode(ids[idx : idx + 2])
-                pretty_tokens.append(decoded_pretty)
-                pretty_tokens.append(decoded_pretty + " [OVERLAP]")
-            else:
-                # Treat tokens as separate
-                pretty_tokens.append(decoded_pretty)
-                pretty_tokens.append(_clean_up_pretty_token(decoded_next))
-            idx += 2
-        else:
-            # Just a normal token
-            idx += 1
-            pretty_tokens.append(decoded_pretty)
+        end = idx + 1
+        decoded = tokenizer.decode(ids[idx:end])
+        # One character (e.g. an emoji) can be split over several ids. Widen the
+        # window until it decodes completely; UTF-8 needs at most 4 bytes.
+        while decoded.endswith("\ufffd") and end < len(ids) and end - idx < 4:
+            end += 1
+            decoded = tokenizer.decode(ids[idx:end])
+        # Keep the group if it is now complete, or if it is a single character
+        # cut off by the end of the sequence. Otherwise treat ids[idx] alone.
+        truncated = end == len(ids) and decoded.strip() == "\ufffd"
+        if "\ufffd" in decoded and not truncated:
+            end = idx + 1
+            decoded = tokenizer.decode(ids[idx:end])
+        pretty = _clean_up_pretty_token(decoded)
+        pretty_tokens.append(pretty)
+        pretty_tokens.extend([pretty + " [OVERLAP]"] * (end - idx - 1))
+        idx = end
     return pretty_tokens
 
 
