@@ -755,6 +755,12 @@ class ImageMaskInput(InterpretableInput):
     ) -> None:
         super().__init__()
 
+        # An RGB baseline needs a 3-channel image. Converting here also keeps
+        # processor_fn inputs in one mode. Other baselines (e.g. a scalar for
+        # a grayscale image) keep the original mode.
+        if image.mode != "RGB" and np.shape(baseline) == (3,):
+            image = image.convert("RGB")
+
         self.processor_fn = processor_fn
         self.image = image
         self.baseline = baseline
