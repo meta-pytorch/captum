@@ -7,6 +7,7 @@
 
 # pyre-unsafe
 
+import unittest
 from typing import Optional, Union
 
 import torch
@@ -14,6 +15,7 @@ from captum._utils.models.linear_model.model import (
     SGDLasso,
     SGDLinearRegression,
     SGDRidge,
+    SkLearnLinearRegression,
 )
 from captum.testing.helpers import BaseTest
 from captum.testing.helpers.basic import assertTensorAlmostEqual
@@ -262,3 +264,22 @@ class TestLinearModel(BaseTest):
             objective="ridge",
             bias=False,
         )
+
+    def test_sklearn_norm_input_with_constant_feature(self) -> None:
+        try:
+            import sklearn  # noqa: F401
+        except ImportError:
+            raise unittest.SkipTest("Skipping SkLearn test, sklearn not available.")
+
+        xs = torch.tensor([[1.0, 0.0], [2.0, 1.0], [4.0, 0.0], [5.0, 3.0]])
+        ys = 2 * xs[:, 0] - xs[:, 1]
+        for constant in (0.0, 1.0):
+            with self.subTest(constant=constant):
+                inputs = torch.cat([xs, torch.full((4, 1), constant)], dim=1)
+                dataset = torch.utils.data.TensorDataset(inputs, ys)
+
+                model = SkLearnLinearRegression()
+                model.fit(torch.utils.data.DataLoader(dataset), norm_input=True)
+
+                self.assertEqual(model.representation()[0, 2].item(), 0.0)
+                assertTensorAlmostEqual(self, model(inputs).squeeze(1), ys, delta=1e-4)

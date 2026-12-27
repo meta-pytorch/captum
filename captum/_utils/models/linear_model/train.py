@@ -382,7 +382,8 @@ def sklearn_train_linear_model(
     if norm_input:
         mean, std = x.mean(0), x.std(0)
         x -= mean
-        x /= std
+        # A constant feature has a std of 0: use the same eps as `NormLayer`
+        x /= std + 1e-8
 
     t1 = time.time()
     # Start with the sklearn module and navigate through the attribute path
