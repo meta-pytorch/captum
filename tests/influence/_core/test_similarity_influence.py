@@ -178,6 +178,56 @@ class Test(BaseTest):
                 torch.sum(torch.Tensor([[1, 0, 2], [8, 7, 9], [14, 15, 13]]), 1),
             )
 
+    def test_correct_influences_single_layer(self) -> None:
+        num_features = 4
+        mymodel = BasicLinearNet(num_features)
+        mydata = RangeDataset(0, 16, num_features)
+        inputs = torch.stack((mydata[1], mydata[8], mydata[14]))
+        for layers in ("fc1", ["fc1"]):
+            with self.subTest(layers=layers), tempfile.TemporaryDirectory() as tmpdir:
+                sim = SimilarityInfluence(
+                    mymodel,
+                    layers,
+                    mydata,
+                    tmpdir,
+                    "linear",
+                    batch_size=8,
+                    similarity_metric=euclidean_distance,
+                    similarity_direction="min",
+                )
+                influences = sim.influence(inputs, top_k=1)
+
+                self.assertEqual(list(influences), ["fc1"])
+                assertTensorAlmostEqual(
+                    self, influences["fc1"][0], torch.tensor([[1], [8], [14]])
+                )
+
+    def test_correct_influences_last_batch_smaller_than_top_k(self) -> None:
+        num_features = 4
+        mymodel = BasicLinearNet(num_features)
+        mydata = RangeDataset(0, 16, num_features)
+        inputs = torch.stack((mydata[1], mydata[8], mydata[14]))
+        with tempfile.TemporaryDirectory() as tmpdir:
+            # The batches have 7, 7 and 2 examples.
+            sim = SimilarityInfluence(
+                mymodel,
+                ["fc1", "fc2"],
+                mydata,
+                tmpdir,
+                "linear",
+                batch_size=7,
+                similarity_metric=euclidean_distance,
+                similarity_direction="min",
+            )
+            influences = sim.influence(inputs, top_k=3)
+
+            for layer in ("fc1", "fc2"):
+                assertTensorAlmostEqual(
+                    self,
+                    torch.sort(influences[layer][0], dim=1).values,
+                    torch.tensor([[0, 1, 2], [7, 8, 9], [13, 14, 15]]),
+                )
+
     def test_zero_activations(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             num_features = 4

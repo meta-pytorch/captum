@@ -245,9 +245,7 @@ class SimilarityInfluence(DataInfluence):
 
         # av_inputs shape: (inputs_batch_size, *) e.g. (inputs_batch_size, N, C, H, W)
         # av_src shape: (self.batch_size, *) e.g. (self.batch_size, N, C, H, W)
-        test_activations = (
-            test_activations if len(self.layers) > 1 else [test_activations]
-        )
+        # The last batch of av_src can be smaller than self.batch_size.
         for i, (layer, layer_AVDataset) in enumerate(
             zip(self.layers, layer_AVDatasets)
         ):
@@ -276,7 +274,7 @@ class SimilarityInfluence(DataInfluence):
                 allow similarity metrics to accept tuples, support topk selection.
                 """
 
-                topk_batch = min(top_k, self.batch_size)
+                topk_batch = min(top_k, av_src.shape[0])
                 values, indices = torch.topk(
                     similarity, topk_batch, dim=1, largest=minmax
                 )
