@@ -6,6 +6,10 @@
 # pyre-strict
 
 
+class InvalidUserInputError(ValueError):
+    """Raised when a caller supplies invalid input."""
+
+
 class FeatureAblationFutureError(Exception):
     """This custom error is raised when an error
     occurs within the callback chain of a
