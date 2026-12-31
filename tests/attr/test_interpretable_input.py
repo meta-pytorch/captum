@@ -7,7 +7,7 @@
 
 # pyre-strict
 
-from typing import Dict, List, Literal, Optional, overload, Tuple, Union
+from typing import Any, cast, Dict, List, Literal, Optional, overload, Tuple, Union
 
 import numpy as np
 import PIL.Image
@@ -473,6 +473,31 @@ class TestImageMaskInput(BaseTest):
         """Simple test processor that converts image to tensor."""
         img_array = np.array(image)
         return {"pixel_values": torch.from_numpy(img_array).float()}
+
+    def test_non_rgb_image_modes(self) -> None:
+        mask = torch.zeros((10, 10), dtype=torch.int32)
+        mask[:, 5:] = 1
+        for mode in ("RGBA", "L", "LA", "P"):
+            with self.subTest(mode=mode):
+                image = self._create_test_image().convert(mode)
+                mm_input = ImageMaskInput(image=image, mask=mask)
+
+                result = mm_input.to_model_input(torch.tensor([[1, 0]]))
+
+                self.assertEqual(result.getpixel((9, 0)), (255, 255, 255))
+                self.assertEqual(mm_input.to_model_input().mode, result.mode)
+
+    def test_non_rgb_image_with_matching_baseline_keeps_mode(self) -> None:
+        image = self._create_test_image().convert("L")
+        mask = torch.zeros((10, 10), dtype=torch.int32)
+        mask[:, 5:] = 1
+        # the annotation asks for an RGB triple, but a scalar works for "L"
+        mm_input = ImageMaskInput(image=image, mask=mask, baseline=cast(Any, 0))
+
+        result = mm_input.to_model_input(torch.tensor([[1, 0]]))
+
+        self.assertEqual(result.mode, "L")
+        self.assertEqual(result.getpixel((9, 0)), 0)
 
     def test_init_without_mask(self) -> None:
         # Setup: create test image and processor
