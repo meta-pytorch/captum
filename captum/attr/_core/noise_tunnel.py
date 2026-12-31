@@ -32,6 +32,7 @@ from captum._utils.common import (
     _format_tensor_into_tuples,
     _is_tuple,
 )
+from captum._utils.exceptions import InvalidUserInputAssertionError
 from captum._utils.typing import LayerAttributionOutput, TensorOrTupleOfTensorsGeneric
 from captum.attr._utils.attribution import (
     Attribution,
@@ -416,17 +417,19 @@ class NoiseTunnel(Attribution, Generic[_AttributionT]):
         stdevs: Union[float, Tuple[float, ...]],
     ) -> Tuple[Tensor, ...]:
         if isinstance(stdevs, tuple):
-            assert len(stdevs) == len(inputs), (
-                "The number of input tensors "
-                "in {} must be equal to the number of stdevs values {}".format(
-                    len(inputs), len(stdevs)
+            if not (len(stdevs) == len(inputs)):
+                raise InvalidUserInputAssertionError(
+                    "The number of input tensors "
+                    "in {} must be equal to the number of stdevs values {}".format(
+                        len(inputs), len(stdevs)
+                    )
                 )
-            )
             stdevs_ = stdevs
         else:
-            assert isinstance(
-                stdevs, float
-            ), "stdevs must be type float. " "Given: {}".format(type(stdevs))
+            if not (isinstance(stdevs, float)):
+                raise InvalidUserInputAssertionError(
+                    "stdevs must be type float. " "Given: {}".format(type(stdevs))
+                )
             stdevs_ = (stdevs,) * len(inputs)
         return tuple(
             (

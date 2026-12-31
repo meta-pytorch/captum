@@ -59,7 +59,7 @@ class Test(BaseTest):
 
     def test_validate_nt_type(self) -> None:
         with self.assertRaises(
-            AssertionError,
+            InvalidUserInputAssertionError,
         ) as err:
             _validate_noise_tunnel_type("abc", SUPPORTED_NOISE_TUNNEL_TYPES)
         self.assertIn(

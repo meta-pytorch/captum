@@ -12,6 +12,7 @@ import unittest.mock
 from typing import Any, Callable, Tuple, Union
 
 import torch
+from captum._utils.exceptions import InvalidUserInputAssertionError
 from captum._utils.typing import (
     BaselineType,
     TargetType,
@@ -37,17 +38,17 @@ class Test(BaseTest):
         inp = torch.arange(16, dtype=torch.float).view(1, 1, 4, 4)
         occ = Occlusion(net)
         # Check error when too few sliding window dimensions
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(InvalidUserInputAssertionError):
             _ = occ.attribute(inp, sliding_window_shapes=((1, 2),), target=0)
 
         # Check error when too many sliding window dimensions
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(InvalidUserInputAssertionError):
             _ = occ.attribute(
                 (inp, inp), sliding_window_shapes=((1, 1, 2), (1, 1, 1, 2)), target=0
             )
 
         # Check error when too many sliding window tuples
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(InvalidUserInputAssertionError):
             _ = occ.attribute(
                 (inp, inp),
                 sliding_window_shapes=((1, 1, 2), (1, 1, 2), (1, 1, 2)),
@@ -59,13 +60,13 @@ class Test(BaseTest):
         inp = torch.arange(16, dtype=torch.float).view(1, 1, 4, 4)
         occ = Occlusion(net)
         # Check error when too few stride dimensions
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(InvalidUserInputAssertionError):
             _ = occ.attribute(
                 inp, sliding_window_shapes=(1, 2, 2), strides=(1, 2), target=0
             )
 
         # Check error when too many stride dimensions
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(InvalidUserInputAssertionError):
             _ = occ.attribute(
                 (inp, inp),
                 sliding_window_shapes=((1, 1, 2), (1, 2, 2)),
@@ -74,7 +75,7 @@ class Test(BaseTest):
             )
 
         # Check error when too many stride tuples
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(InvalidUserInputAssertionError):
             _ = occ.attribute(
                 (inp, inp),
                 sliding_window_shapes=((1, 1, 2), (1, 2, 2)),
@@ -86,18 +87,18 @@ class Test(BaseTest):
         net = BasicModel_ConvNet_One_Conv()
         inp = torch.arange(16, dtype=torch.float).view(1, 1, 4, 4)
         occ = Occlusion(net)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(InvalidUserInputAssertionError):
             _ = occ.attribute(
                 inp, sliding_window_shapes=((1, 1, 2),), strides=2, target=0
             )
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(InvalidUserInputAssertionError):
             _ = occ.attribute(
                 (inp, inp),
                 sliding_window_shapes=((1, 1, 2), (1, 4, 2)),
                 strides=(2, (1, 2, 3)),
                 target=0,
             )
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(InvalidUserInputAssertionError):
             _ = occ.attribute(
                 inp, sliding_window_shapes=((2, 1, 2),), strides=2, target=0
             )
