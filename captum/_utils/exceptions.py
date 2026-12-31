@@ -10,6 +10,10 @@ class InvalidUserInputError(ValueError):
     """Raised when a caller supplies invalid input."""
 
 
+class InvalidUserInputAssertionError(AssertionError):
+    """An input check that retains the existing AssertionError contract."""
+
+
 class FeatureAblationFutureError(Exception):
     """This custom error is raised when an error
     occurs within the callback chain of a
