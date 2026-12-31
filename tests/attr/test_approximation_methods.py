@@ -11,6 +11,7 @@ import unittest
 from typing import List
 
 import torch
+from captum._utils.exceptions import InvalidUserInputAssertionError
 from captum.attr._utils.approximation_methods import Riemann, riemann_builders
 from captum.testing.helpers.basic import assertTensorAlmostEqual
 
@@ -21,9 +22,9 @@ class Test(unittest.TestCase):
 
     def test_riemann_0(self) -> None:
         step_sizes, alphas = riemann_builders()
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(InvalidUserInputAssertionError):
             step_sizes(0)
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(InvalidUserInputAssertionError):
             alphas(0)
 
     def test_riemann_2(self) -> None:

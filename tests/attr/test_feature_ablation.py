@@ -16,6 +16,7 @@ from typing import Any, Callable, cast, List, Tuple, Union
 
 import torch
 from captum._utils.common import _construct_future_forward
+from captum._utils.exceptions import InvalidUserInputAssertionError
 from captum._utils.typing import BaselineType, TargetType, TensorOrTupleOfTensorsGeneric
 from captum.attr._core.feature_ablation import (
     _parse_forward_out,
@@ -48,6 +49,22 @@ class Test(BaseTest):
     We are testing them explicitly just in case they break behaviour
     in the future. As in this case it will be easier to update the tests.
     """
+
+    def test_only_argument_validation_is_excluded(self) -> None:
+        def failing_forward(inputs: Tensor) -> Tensor:
+            raise AssertionError("model forward failed")
+
+        algo = FeatureAblation(failing_forward)
+        inputs = torch.tensor([[1.0]])
+        with self.assertRaisesRegex(InvalidUserInputAssertionError, "Perturbations"):
+            algo.attribute(inputs, perturbations_per_eval=0)
+        with self.assertRaisesRegex(InvalidUserInputAssertionError, "Perturbations"):
+            algo.attribute_future(inputs, perturbations_per_eval=0)
+        with self.assertRaisesRegex(
+            AssertionError, "model forward failed"
+        ) as exception:
+            algo.attribute(inputs)
+        self.assertIs(type(exception.exception), AssertionError)
 
     def test_python_float_conversion(self) -> None:
         x = torch.tensor(3, dtype=cast(torch.dtype, float))

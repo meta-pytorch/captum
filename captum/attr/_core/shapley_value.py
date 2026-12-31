@@ -37,7 +37,10 @@ from captum._utils.common import (
     _is_tuple,
     _run_forward,
 )
-from captum._utils.exceptions import ShapleyValueFutureError
+from captum._utils.exceptions import (
+    InvalidUserInputAssertionError,
+    ShapleyValueFutureError,
+)
 from captum._utils.progress import progress
 from captum._utils.typing import BaselineType, TargetType, TensorOrTupleOfTensorsGeneric
 from captum.attr._utils.attribution import PerturbationAttribution
@@ -399,9 +402,12 @@ class ShapleyValueSampling(PerturbationAttribution):
             formatted_feature_mask, inputs_tuple
         )
 
-        assert (
+        if not (
             isinstance(perturbations_per_eval, int) and perturbations_per_eval >= 1
-        ), "Ablations per evaluation must be at least 1."
+        ):
+            raise InvalidUserInputAssertionError(
+                "Ablations per evaluation must be at least 1."
+            )
 
         with torch.no_grad():
             baselines = _tensorize_baseline(inputs_tuple, baselines)
@@ -561,9 +567,12 @@ class ShapleyValueSampling(PerturbationAttribution):
             formatted_feature_mask, inputs_tuple
         )
 
-        assert (
+        if not (
             isinstance(perturbations_per_eval, int) and perturbations_per_eval >= 1
-        ), "Ablations per evaluation must be at least 1."
+        ):
+            raise InvalidUserInputAssertionError(
+                "Ablations per evaluation must be at least 1."
+            )
 
         with torch.no_grad():
             baselines = _tensorize_baseline(inputs_tuple, baselines)

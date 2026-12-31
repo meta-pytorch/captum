@@ -14,6 +14,7 @@ from captum._utils.common import (
     _format_output,
     _format_tensor_into_tuples,
 )
+from captum._utils.exceptions import InvalidUserInputAssertionError
 from captum._utils.typing import BaselineType, TargetType, TensorOrTupleOfTensorsGeneric
 from captum.attr._core.feature_ablation import FeatureAblation
 from captum.attr._utils.common import _format_input_baseline
@@ -128,9 +129,10 @@ class FeaturePermutation(FeatureAblation):
                 f"{type(self).__name__} must provide its own exact forward plan."
             )
         del baselines
-        assert (
-            isinstance(n_samples, int) and n_samples >= 1
-        ), "n_samples must be an integer and at least 1."
+        if not (isinstance(n_samples, int) and n_samples >= 1):
+            raise InvalidUserInputAssertionError(
+                "n_samples must be an integer and at least 1."
+            )
         del target, additional_forward_args, show_progress
         formatted_inputs, _ = _format_input_baseline(inputs, None)
         formatted_feature_mask = _format_feature_mask(feature_mask, formatted_inputs)
@@ -327,9 +329,10 @@ class FeaturePermutation(FeatureAblation):
             >>> attr = feature_perm.attribute(input, target=1,
             >>>                               feature_mask=feature_mask)
         """
-        assert (
-            isinstance(n_samples, int) and n_samples >= 1
-        ), "n_samples must be an integer and at least 1."
+        if not (isinstance(n_samples, int) and n_samples >= 1):
+            raise InvalidUserInputAssertionError(
+                "n_samples must be an integer and at least 1."
+            )
 
         attributions = self._attribute_single_sample(
             inputs=inputs,

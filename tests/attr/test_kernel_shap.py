@@ -13,6 +13,7 @@ import unittest.mock
 from typing import Any, Callable, List, Tuple, Union
 
 import torch
+from captum._utils.exceptions import InvalidUserInputError
 from captum._utils.typing import BaselineType, TensorOrTupleOfTensorsGeneric
 from captum.attr._core.kernel_shap import (
     BaselineKernelShap,
@@ -59,6 +60,34 @@ class Test(BaseTest):
             baselines=baseline,
             expected_coefs=[[40.0, 120.0, 80.0]],
         )
+
+    def test_single_feature_kernel_shap(self) -> None:
+        def forward(values: Tensor) -> Tensor:
+            return values.sum(dim=1)
+
+        inputs = torch.tensor([[3.0, 4.0]])
+        feature_mask = torch.tensor([[0, 0]])
+        kernel_shap = KernelShap(forward)
+        result = kernel_shap.attribute(
+            inputs,
+            baselines=1.0,
+            feature_mask=feature_mask,
+            perturbations_per_eval=2,
+        )
+        assertTensorAlmostEqual(self, result, [[5.0, 5.0]])
+        with self.assertRaisesRegex(InvalidUserInputError, "at least two samples"):
+            kernel_shap.attribute(inputs, feature_mask=feature_mask, n_samples=1)
+
+    def test_single_feature_random_baseline_kernel_shap(self) -> None:
+        def forward(values: Tensor) -> Tensor:
+            return values.sum(dim=1)
+
+        result = RandomBaselineKernelShap(forward).attribute(
+            torch.tensor([[7.0]]),
+            baselines=torch.tensor([[1.0], [3.0]]),
+            return_input_shape=False,
+        )
+        assertTensorAlmostEqual(self, result, [[5.0]])
 
     def test_baseline_kernel_shap_alias(self) -> None:
         self.assertIs(BaselineKernelShap, KernelShap)

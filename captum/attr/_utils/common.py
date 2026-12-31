@@ -17,6 +17,7 @@ from captum._utils.common import (
     _format_tensor_into_tuples,
     _validate_input as _validate_input_basic,
 )
+from captum._utils.exceptions import InvalidUserInputAssertionError
 from captum._utils.typing import BaselineType, TargetType, TensorOrTupleOfTensorsGeneric
 from captum.attr._utils.approximation_methods import SUPPORTED_METHODS
 from torch import Tensor
@@ -49,24 +50,27 @@ def _validate_input(
     draw_baseline_from_distrib: bool = False,
 ) -> None:
     _validate_input_basic(inputs, baselines, draw_baseline_from_distrib)
-    assert (
-        n_steps >= 0
-    ), "The number of steps must be a positive integer. " "Given: {}".format(n_steps)
+    if not (n_steps >= 0):
+        raise InvalidUserInputAssertionError(
+            "The number of steps must be a positive integer. "
+            "Given: {}".format(n_steps)
+        )
 
-    assert (
-        method in SUPPORTED_METHODS
-    ), "Approximation method must be one for the following {}. " "Given {}".format(
-        SUPPORTED_METHODS, method
-    )
+    if not (method in SUPPORTED_METHODS):
+        raise InvalidUserInputAssertionError(
+            "Approximation method must be one for the following {}. "
+            "Given {}".format(SUPPORTED_METHODS, method)
+        )
 
 
 def _validate_noise_tunnel_type(
     nt_type: str, supported_noise_tunnel_types: List[str]
 ) -> None:
-    assert nt_type in supported_noise_tunnel_types, (
-        "Noise types must be either `smoothgrad`, `smoothgrad_sq` or `vargrad`. "
-        "Given {}".format(nt_type)
-    )
+    if not (nt_type in supported_noise_tunnel_types):
+        raise InvalidUserInputAssertionError(
+            "Noise types must be either `smoothgrad`, `smoothgrad_sq` or `vargrad`. "
+            "Given {}".format(nt_type)
+        )
 
 
 @typing.overload
@@ -158,20 +162,25 @@ def _format_and_verify_strides(
         strides = tuple(1 for input in inputs)
     if len(inputs) == 1 and not (isinstance(strides, tuple) and len(strides) == 1):
         strides = (strides,)  # type: ignore
-    assert isinstance(strides, tuple) and len(strides) == len(
-        inputs
-    ), "Strides must be provided for each input tensor."
-    for i in range(len(inputs)):
-        assert isinstance(strides[i], int) or (
-            isinstance(strides[i], tuple)
-            and len(strides[i]) == len(inputs[i].shape) - 1  # type: ignore
-        ), (
-            "Stride for input index {} is {}, which is invalid for input with "
-            "shape {}. It must be either an int or a tuple with length equal to "
-            "len(input_shape) - 1."
-        ).format(
-            i, strides[i], inputs[i].shape
+    if not (isinstance(strides, tuple) and len(strides) == len(inputs)):
+        raise InvalidUserInputAssertionError(
+            "Strides must be provided for each input tensor."
         )
+    for i in range(len(inputs)):
+        if not (
+            isinstance(strides[i], int)
+            or (
+                isinstance(strides[i], tuple)
+                and len(strides[i]) == len(inputs[i].shape) - 1  # type: ignore
+            )
+        ):
+            raise InvalidUserInputAssertionError(
+                (
+                    "Stride for input index {} is {}, which is invalid for input with "
+                    "shape {}. It must be either an int or a tuple with length "
+                    "equal to len(input_shape) - 1."
+                ).format(i, strides[i], inputs[i].shape)
+            )
 
     # pyre-fixme[7]: Expected `Tuple[Union[int, typing.Tuple[int, ...]], ...]` but
     #  got `Union[Tuple[Union[int, typing.Tuple[Union[int, typing.Tuple[int, ...]],
@@ -189,19 +198,21 @@ def _format_and_verify_sliding_window_shapes(
         sliding_window_shapes = (sliding_window_shapes,)  # type: ignore
     # pyre-fixme[35]: Target cannot be annotated.
     sliding_window_shapes: Tuple[Tuple[int, ...], ...]
-    assert len(sliding_window_shapes) == len(
-        inputs
-    ), "Must provide sliding window dimensions for each input tensor."
+    if not (len(sliding_window_shapes) == len(inputs)):
+        raise InvalidUserInputAssertionError(
+            "Must provide sliding window dimensions for each input tensor."
+        )
     for i in range(len(inputs)):
-        assert (
+        if not (
             isinstance(sliding_window_shapes[i], tuple)
             and len(sliding_window_shapes[i]) == len(inputs[i].shape) - 1
-        ), (
-            "Occlusion shape for input index {} is {} but should be a tuple with "
-            "{} dimensions."
-        ).format(
-            i, sliding_window_shapes[i], len(inputs[i].shape) - 1
-        )
+        ):
+            raise InvalidUserInputAssertionError(
+                (
+                    "Occlusion shape for input index {} is {} but should be a tuple "
+                    "with {} dimensions."
+                ).format(i, sliding_window_shapes[i], len(inputs[i].shape) - 1)
+            )
     return sliding_window_shapes
 
 

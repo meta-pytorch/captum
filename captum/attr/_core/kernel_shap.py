@@ -11,6 +11,10 @@ from typing import Any, Callable, cast, Generator, List, Optional, Tuple, Union
 
 import torch
 from captum._utils.common import _reduce_list, _run_forward
+from captum._utils.exceptions import (
+    InvalidUserInputAssertionError,
+    InvalidUserInputError,
+)
 from captum._utils.models.linear_model import SkLearnLinearRegression
 from captum._utils.typing import BaselineType, TargetType, TensorOrTupleOfTensorsGeneric
 from captum.attr._core.lime import construct_feature_mask, Lime, LimeBase
@@ -19,6 +23,23 @@ from captum.attr._utils.common import _format_input_baseline
 from captum.log import log_usage
 from torch import Tensor
 from torch.distributions.categorical import Categorical
+
+
+def _kernel_shap_sampling(
+    num_features: int, n_samples: int
+) -> tuple[int, Categorical | None]:
+    if num_features == 1:
+        if n_samples < 2:
+            raise InvalidUserInputError(
+                "Kernel SHAP needs at least two samples for one feature."
+            )
+        # With one feature, the empty and full coalitions exhaust the space.
+        return 2, None
+    feature_counts = torch.arange(num_features, dtype=torch.float)
+    denom = feature_counts * (num_features - feature_counts)
+    probs = (num_features - 1) / denom
+    probs[0] = 0.0
+    return n_samples, Categorical(probs)
 
 
 class KernelShap(Lime):
@@ -206,7 +227,9 @@ class KernelShap(Lime):
                         Default: None
             n_samples (int, optional): The number of samples of the original
                         model used to train the surrogate interpretable model.
-                        Default: `50` if `n_samples` is not provided.
+                        With one interpretable feature, at least two samples
+                        are required and only the empty and full coalitions
+                        are evaluated. Default: 25
             perturbations_per_eval (int, optional): Allows multiple samples
                         to be processed simultaneously in one call to forward_fn.
                         Each forward pass will contain a maximum of
@@ -292,10 +315,9 @@ class KernelShap(Lime):
         feature_mask, num_interp_features = construct_feature_mask(
             feature_mask, formatted_inputs
         )
-        num_features_list = torch.arange(num_interp_features, dtype=torch.float)
-        denom = num_features_list * (num_interp_features - num_features_list)
-        probs = torch.tensor((num_interp_features - 1)) / denom
-        probs[0] = 0.0
+        n_samples, num_select_distribution = _kernel_shap_sampling(
+            num_interp_features, n_samples
+        )
         return self._attribute_kwargs(
             inputs=inputs,
             baselines=baselines,
@@ -305,7 +327,7 @@ class KernelShap(Lime):
             n_samples=n_samples,
             perturbations_per_eval=perturbations_per_eval,
             return_input_shape=return_input_shape,
-            num_select_distribution=Categorical(probs),
+            num_select_distribution=num_select_distribution,
             show_progress=show_progress,
         )
 
@@ -373,6 +395,8 @@ class KernelShap(Lime):
         num_features = cast(int, kwargs["num_interp_features"])
         yield torch.ones(1, num_features, device=device, dtype=torch.long)
         yield torch.zeros(1, num_features, device=device, dtype=torch.long)
+        if num_features == 1:
+            return
         while True:
             num_selected_features = cast(
                 Categorical, kwargs["num_select_distribution"]
@@ -546,8 +570,9 @@ class RandomBaselineKernelShap(KernelShap):
                         Default: None
             n_samples (int, optional): The number of sampled coalitions of the
                         original model used to train the surrogate interpretable
-                        model.
-                        Default: 25
+                        model. With one interpretable feature, at least two
+                        samples are required and only the empty and full
+                        coalitions are evaluated. Default: 25
             perturbations_per_eval (int, optional): Allows multiple sampled
                         coalitions to be processed simultaneously in one call to
                         forward_fn. Each forward pass will contain a maximum of
@@ -611,14 +636,15 @@ class RandomBaselineKernelShap(KernelShap):
         num_baselines = self._validate_baseline_distribution(
             formatted_inputs, formatted_baselines
         )
-        assert (
+        if not (
             n_baseline_samples is None
             or isinstance(n_baseline_samples, int)
             and n_baseline_samples > 0
-        ), (
-            "n_baseline_samples must be None or a positive integer, "
-            f"received {n_baseline_samples}."
-        )
+        ):
+            raise InvalidUserInputAssertionError(
+                "n_baseline_samples must be None or a positive integer, "
+                f"received {n_baseline_samples}."
+            )
         feature_mask, num_interp_features = construct_feature_mask(
             feature_mask, formatted_inputs
         )
@@ -638,10 +664,9 @@ class RandomBaselineKernelShap(KernelShap):
                 n_baseline_samples,
             )
 
-        num_features_list = torch.arange(num_interp_features, dtype=torch.float)
-        denom = num_features_list * (num_interp_features - num_features_list)
-        probs = torch.tensor((num_interp_features - 1)) / denom
-        probs[0] = 0.0
+        n_samples, num_select_distribution = _kernel_shap_sampling(
+            num_interp_features, n_samples
+        )
         return self._attribute_kwargs(
             inputs=inputs,
             baselines=formatted_baselines,
@@ -651,7 +676,7 @@ class RandomBaselineKernelShap(KernelShap):
             n_samples=n_samples,
             perturbations_per_eval=perturbations_per_eval,
             return_input_shape=return_input_shape,
-            num_select_distribution=Categorical(probs),
+            num_select_distribution=num_select_distribution,
             num_baselines=num_baselines,
             n_baseline_samples=n_baseline_samples,
             show_progress=show_progress,
@@ -719,31 +744,35 @@ class RandomBaselineKernelShap(KernelShap):
         inputs: Tuple[Tensor, ...],
         baselines: Tuple[Union[Tensor, int, float], ...],
     ) -> int:
-        assert len(inputs) == len(
-            baselines
-        ), "Must provide the same number of baseline entries as input tensors."
+        if not (len(inputs) == len(baselines)):
+            raise InvalidUserInputAssertionError(
+                "Must provide the same number of baseline entries as input tensors."
+            )
         baseline_counts: List[int] = []
         for input, baseline in zip(inputs, baselines):
             if isinstance(baseline, Tensor):
-                assert input.dim() == baseline.dim(), (
-                    "Baseline tensors must have the same number of dimensions "
-                    "as their corresponding input tensor. Found baseline: "
-                    f"{baseline.shape} and input: {input.shape}."
-                )
-                assert input.shape[1:] == baseline.shape[1:], (
-                    "Baseline tensor dimensions after the first dimension must "
-                    "match the corresponding input tensor. Found baseline: "
-                    f"{baseline.shape} and input: {input.shape}."
-                )
+                if not (input.dim() == baseline.dim()):
+                    raise InvalidUserInputAssertionError(
+                        "Baseline tensors must have the same number of dimensions "
+                        "as their corresponding input tensor. Found baseline: "
+                        f"{baseline.shape} and input: {input.shape}."
+                    )
+                if not (input.shape[1:] == baseline.shape[1:]):
+                    raise InvalidUserInputAssertionError(
+                        "Baseline tensor dimensions after the first dimension must "
+                        "match the corresponding input tensor. Found baseline: "
+                        f"{baseline.shape} and input: {input.shape}."
+                    )
                 baseline_counts.append(baseline.shape[0])
 
         num_baselines = max(baseline_counts) if baseline_counts else 1
         for count in baseline_counts:
-            assert count in (1, num_baselines), (
-                "All baseline tensors must have the same first dimension, or "
-                "first dimension 1 so they can be broadcast across baseline "
-                f"samples. Found counts: {baseline_counts}."
-            )
+            if not (count in (1, num_baselines)):
+                raise InvalidUserInputAssertionError(
+                    "All baseline tensors must have the same first dimension, or "
+                    "first dimension 1 so they can be broadcast across baseline "
+                    f"samples. Found counts: {baseline_counts}."
+                )
         return num_baselines
 
     def _get_model_input_multiplier(self, **kwargs: Any) -> int:

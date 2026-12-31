@@ -24,7 +24,10 @@ from captum._utils.common import (
     _maybe_expand_parameters,
     _run_forward,
 )
-from captum._utils.exceptions import FeatureAblationFutureError
+from captum._utils.exceptions import (
+    FeatureAblationFutureError,
+    InvalidUserInputAssertionError,
+)
 from captum._utils.progress import NullProgress, progress, Progress
 from captum._utils.typing import BaselineType, TargetType, TensorOrTupleOfTensorsGeneric
 from captum.attr._utils.attribution import PerturbationAttribution
@@ -586,9 +589,12 @@ class FeatureAblation(PerturbationAttribution):
         )
         formatted_feature_mask = _format_feature_mask(feature_mask, formatted_inputs)
 
-        assert (
+        if not (
             isinstance(perturbations_per_eval, int) and perturbations_per_eval >= 1
-        ), "Perturbations per evaluation must be an integer and at least 1."
+        ):
+            raise InvalidUserInputAssertionError(
+                "Perturbations per evaluation must be an integer and at least 1."
+            )
         with torch.no_grad():
             attr_progress: Progress
             if show_progress:
@@ -919,9 +925,12 @@ class FeatureAblation(PerturbationAttribution):
         )
         formatted_feature_mask = _format_feature_mask(feature_mask, formatted_inputs)
 
-        assert (
+        if not (
             isinstance(perturbations_per_eval, int) and perturbations_per_eval >= 1
-        ), "Perturbations per evaluation must be an integer and at least 1."
+        ):
+            raise InvalidUserInputAssertionError(
+                "Perturbations per evaluation must be an integer and at least 1."
+            )
         with torch.no_grad():
             attr_progress: Progress
             if show_progress:
