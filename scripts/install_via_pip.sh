@@ -27,8 +27,10 @@ while getopts 'ndfv:t:' flag; do
 # yarn needs terminal info
 export TERM=xterm
 
-# Remove all items from pip cache to avoid hash mismatch
-pip cache purge
+# Clear cached packages to avoid hash mismatches when caching is enabled.
+if pip cache dir >/dev/null 2>&1; then
+  pip cache purge
+fi
 
 # upgrade pip
 pip install --upgrade pip --progress-bar off
