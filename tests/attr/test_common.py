@@ -8,6 +8,7 @@
 # pyre-strict
 
 import torch
+from captum._utils.exceptions import InvalidUserInputAssertionError
 from captum.attr._core.noise_tunnel import SUPPORTED_NOISE_TUNNEL_TYPES
 from captum.attr._utils.common import _validate_input, _validate_noise_tunnel_type
 from captum.testing.helpers import BaseTest
@@ -16,7 +17,7 @@ from captum.testing.helpers import BaseTest
 # pyrefly: ignore [invalid-inheritance]
 class Test(BaseTest):
     def test_validate_input(self) -> None:
-        with self.assertRaises(AssertionError) as err:
+        with self.assertRaises(InvalidUserInputAssertionError) as err:
             _validate_input(
                 (torch.tensor([-1.0, 1.0]),), (torch.tensor([-2.0, 0.0, 1.0]),)
             )
