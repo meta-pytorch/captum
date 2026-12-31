@@ -223,10 +223,9 @@ def _cumulative_sum_threshold(
     return sorted_vals[threshold_id]
 
 
-def _normalize_attr(
+def _apply_sign(
     attr: npt.NDArray[Any],  # 2D (H, W)
     sign: str,
-    outlier_perc: Union[int, float] = 2,
 ) -> npt.NDArray[Any]:
     sign_type = VisualizeSign[sign]
 
@@ -241,12 +240,21 @@ def _normalize_attr(
         attr = np.abs(attr)
     else:
         raise AssertionError("Visualize Sign type is not valid.")
+    return attr
+
+
+def _normalize_attr(
+    attr: npt.NDArray[Any],  # 2D (H, W)
+    sign: str,
+    outlier_perc: Union[int, float] = 2,
+) -> npt.NDArray[Any]:
+    attr = _apply_sign(attr, sign)
 
     # Compute threshold from absolute values, removing given outlier percentage
     threshold = _cumulative_sum_threshold(np.abs(attr), 100.0 - outlier_perc)
 
     # For negative sign, threshold should be negative to match the sign of values
-    if sign_type == VisualizeSign.negative:
+    if VisualizeSign[sign] == VisualizeSign.negative:
         threshold = -threshold
 
     return _normalize_scale(attr, threshold)
@@ -408,6 +416,9 @@ def visualize_image_attr(
     fig_size: Tuple[int, int] = (6, 6),
     use_pyplot: bool = True,
     return_numpy: Literal[False] = False,
+    normalize: bool = True,
+    vmin: Optional[float] = None,
+    vmax: Optional[float] = None,
 ) -> Tuple[Figure, Axes]: ...
 
 
@@ -426,6 +437,9 @@ def visualize_image_attr(
     fig_size: Tuple[int, int] = (6, 6),
     use_pyplot: bool = True,
     return_numpy: Literal[True] = True,
+    normalize: bool = True,
+    vmin: Optional[float] = None,
+    vmax: Optional[float] = None,
 ) -> npt.NDArray[Any]: ...
 
 
@@ -443,6 +457,9 @@ def visualize_image_attr(
     fig_size: Tuple[int, int] = (6, 6),
     use_pyplot: bool = True,
     return_numpy: bool = False,
+    normalize: bool = True,
+    vmin: Optional[float] = None,
+    vmax: Optional[float] = None,
 ) -> Union[Tuple[Figure, Axes], npt.NDArray[Any]]:
     r"""
     Visualizes attribution for a given image by normalizing attribution values
@@ -540,6 +557,25 @@ def visualize_image_attr(
                     the attribution image height and width rather than the
                     rendered figure canvas size.
                     Default: False.
+        normalize (bool, optional): If true, attributions are scaled by the
+                    outlier-adjusted maximum of the selected sign and clipped
+                    to [-1, 1] before display. If false, attribution values
+                    of the selected sign are displayed unscaled, which allows
+                    heatmaps of different inputs to be compared on a common
+                    scale (see `vmin` and `vmax`). `outlier_perc` is ignored
+                    when normalize is False. Negative attributions are shown
+                    as magnitudes when sign is `negative`. Only supported for
+                    the `heat_map` and `blended_heat_map` methods.
+                    Default: True.
+        vmin (float, optional): Lower bound of the colormap range. If None,
+                    defaults to the bound for the selected sign: -1 or 0 when
+                    normalize is True, and -max(abs(attr)) or 0 when
+                    normalize is False.
+                    Default: None.
+        vmax (float, optional): Upper bound of the colormap range. If None,
+                    defaults to 1 when normalize is True, and max(abs(attr))
+                    of the selected sign when normalize is False.
+                    Default: None.
 
     Returns:
         If return_numpy is False, a 2-element tuple of **figure**, **axis**:
@@ -604,12 +640,33 @@ def visualize_image_attr(
     # if the attr contains channel, aggregate them by sum
     if len(attr.shape) == 3:
         attr = np.sum(attr, axis=2)
-    # Choose appropriate signed attributions and normalize.
-    norm_attr = _normalize_attr(attr, sign, outlier_perc)
-
-    # Set default colormap and bounds based on sign.
-    default_cmap, vmin, vmax = _initialize_cmap_and_vmin_vmax(sign)
+        # Set default colormap and bounds based on sign.
+    default_cmap, default_vmin, default_vmax = _initialize_cmap_and_vmin_vmax(sign)
     cmap = cmap if cmap is not None else default_cmap
+
+    if normalize:
+        # Choose appropriate signed attributions and normalize.
+        norm_attr = _normalize_attr(attr, sign, outlier_perc)
+    else:
+        if method in ("masked_image", "alpha_scaling"):
+            raise ValueError(
+                f"normalize=False is not supported for method '{method}', "
+                "which requires attribution values in [0, 1]."
+            )
+        norm_attr = _apply_sign(attr, sign)
+        if VisualizeSign[sign] == VisualizeSign.negative:
+            # Show negative attributions as magnitudes to match the colormap.
+            norm_attr = np.abs(norm_attr)
+        max_abs = float(np.max(np.abs(norm_attr))) if norm_attr.size else 0.0
+        if max_abs == 0.0:
+            max_abs = 1.0  # all-zero map: avoid an empty color range
+        if VisualizeSign[sign] == VisualizeSign.all:
+            default_vmin, default_vmax = -max_abs, max_abs
+        else:
+            default_vmin, default_vmax = 0.0, max_abs
+
+    vmin = vmin if vmin is not None else default_vmin
+    vmax = vmax if vmax is not None else default_vmax
 
     kwargs = {
         "plt_axis": plt_axis,
