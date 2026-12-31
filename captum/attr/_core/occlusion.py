@@ -11,6 +11,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 import numpy as np
 import torch
 from captum._utils.common import _format_tensor_into_tuples
+from captum._utils.exceptions import InvalidUserInputAssertionError
 from captum._utils.typing import BaselineType, TargetType, TensorOrTupleOfTensorsGeneric
 from captum.attr._core.feature_ablation import FeatureAblation
 from captum.attr._utils.common import (
@@ -241,20 +242,27 @@ class Occlusion(FeatureAblation):
         for i, inp in enumerate(formatted_inputs):
             current_shape = np.subtract(inp.shape[1:], sliding_window_shapes[i])
             # Verify sliding window doesn't exceed input dimensions.
-            assert (np.array(current_shape) >= 0).all(), (
-                "Sliding window dimensions {} cannot exceed input dimensions" "{}."
-            ).format(sliding_window_shapes[i], tuple(inp.shape[1:]))
+            if not ((np.array(current_shape) >= 0).all()):
+                raise InvalidUserInputAssertionError(
+                    (
+                        "Sliding window dimensions {} cannot exceed input dimensions"
+                        "{}."
+                    ).format(sliding_window_shapes[i], tuple(inp.shape[1:]))
+                )
             # Stride cannot be larger than sliding window for any dimension where
             # the sliding window doesn't cover the entire input.
-            assert np.logical_or(
-                np.array(current_shape) == 0,
-                np.array(strides[i]) <= sliding_window_shapes[i],
-            ).all(), (
-                "Stride dimension {} cannot be larger than sliding window "
-                "shape dimension {}."
-            ).format(
-                strides[i], sliding_window_shapes[i]
-            )
+            if not (
+                np.logical_or(
+                    np.array(current_shape) == 0,
+                    np.array(strides[i]) <= sliding_window_shapes[i],
+                ).all()
+            ):
+                raise InvalidUserInputAssertionError(
+                    (
+                        "Stride dimension {} cannot be larger than sliding window "
+                        "shape dimension {}."
+                    ).format(strides[i], sliding_window_shapes[i])
+                )
             shift_counts.append(
                 tuple(
                     np.add(np.ceil(np.divide(current_shape, strides[i])).astype(int), 1)
