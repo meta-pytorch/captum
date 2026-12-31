@@ -10,6 +10,7 @@
 from typing import Any, Callable, List, Tuple
 
 import torch
+from captum._utils.exceptions import InvalidUserInputAssertionError
 from captum.attr._core.feature_permutation import _permute_feature, FeaturePermutation
 from captum.testing.helpers import BaseTest
 from captum.testing.helpers.basic import assertTensorAlmostEqual, set_all_random_seeds
@@ -181,7 +182,7 @@ class Test(BaseTest):
         feature_importance = FeaturePermutation(forward_func=forward_func)
         inp = torch.randn(2, 3)
 
-        with self.assertRaisesRegex(AssertionError, "n_samples"):
+        with self.assertRaisesRegex(InvalidUserInputAssertionError, "n_samples"):
             feature_importance.attribute(inp, n_samples=0)
 
     def test_simple_input_with_min_examples_in_group(self) -> None:

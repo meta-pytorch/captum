@@ -11,7 +11,10 @@ from typing import Any, Callable, cast, Generator, List, Optional, Tuple, Union
 
 import torch
 from captum._utils.common import _reduce_list, _run_forward
-from captum._utils.exceptions import InvalidUserInputError
+from captum._utils.exceptions import (
+    InvalidUserInputAssertionError,
+    InvalidUserInputError,
+)
 from captum._utils.models.linear_model import SkLearnLinearRegression
 from captum._utils.typing import BaselineType, TargetType, TensorOrTupleOfTensorsGeneric
 from captum.attr._core.lime import construct_feature_mask, Lime, LimeBase
@@ -633,14 +636,15 @@ class RandomBaselineKernelShap(KernelShap):
         num_baselines = self._validate_baseline_distribution(
             formatted_inputs, formatted_baselines
         )
-        assert (
+        if not (
             n_baseline_samples is None
             or isinstance(n_baseline_samples, int)
             and n_baseline_samples > 0
-        ), (
-            "n_baseline_samples must be None or a positive integer, "
-            f"received {n_baseline_samples}."
-        )
+        ):
+            raise InvalidUserInputAssertionError(
+                "n_baseline_samples must be None or a positive integer, "
+                f"received {n_baseline_samples}."
+            )
         feature_mask, num_interp_features = construct_feature_mask(
             feature_mask, formatted_inputs
         )
@@ -740,31 +744,35 @@ class RandomBaselineKernelShap(KernelShap):
         inputs: Tuple[Tensor, ...],
         baselines: Tuple[Union[Tensor, int, float], ...],
     ) -> int:
-        assert len(inputs) == len(
-            baselines
-        ), "Must provide the same number of baseline entries as input tensors."
+        if not (len(inputs) == len(baselines)):
+            raise InvalidUserInputAssertionError(
+                "Must provide the same number of baseline entries as input tensors."
+            )
         baseline_counts: List[int] = []
         for input, baseline in zip(inputs, baselines):
             if isinstance(baseline, Tensor):
-                assert input.dim() == baseline.dim(), (
-                    "Baseline tensors must have the same number of dimensions "
-                    "as their corresponding input tensor. Found baseline: "
-                    f"{baseline.shape} and input: {input.shape}."
-                )
-                assert input.shape[1:] == baseline.shape[1:], (
-                    "Baseline tensor dimensions after the first dimension must "
-                    "match the corresponding input tensor. Found baseline: "
-                    f"{baseline.shape} and input: {input.shape}."
-                )
+                if not (input.dim() == baseline.dim()):
+                    raise InvalidUserInputAssertionError(
+                        "Baseline tensors must have the same number of dimensions "
+                        "as their corresponding input tensor. Found baseline: "
+                        f"{baseline.shape} and input: {input.shape}."
+                    )
+                if not (input.shape[1:] == baseline.shape[1:]):
+                    raise InvalidUserInputAssertionError(
+                        "Baseline tensor dimensions after the first dimension must "
+                        "match the corresponding input tensor. Found baseline: "
+                        f"{baseline.shape} and input: {input.shape}."
+                    )
                 baseline_counts.append(baseline.shape[0])
 
         num_baselines = max(baseline_counts) if baseline_counts else 1
         for count in baseline_counts:
-            assert count in (1, num_baselines), (
-                "All baseline tensors must have the same first dimension, or "
-                "first dimension 1 so they can be broadcast across baseline "
-                f"samples. Found counts: {baseline_counts}."
-            )
+            if not (count in (1, num_baselines)):
+                raise InvalidUserInputAssertionError(
+                    "All baseline tensors must have the same first dimension, or "
+                    "first dimension 1 so they can be broadcast across baseline "
+                    f"samples. Found counts: {baseline_counts}."
+                )
         return num_baselines
 
     def _get_model_input_multiplier(self, **kwargs: Any) -> int:
