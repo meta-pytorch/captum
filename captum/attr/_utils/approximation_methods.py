@@ -10,6 +10,7 @@ from enum import Enum
 from typing import Callable, cast, List, Tuple
 
 import torch
+from captum._utils.exceptions import InvalidUserInputAssertionError
 
 
 class Riemann(Enum):
@@ -69,7 +70,10 @@ def riemann_builders(
     """
 
     def step_sizes(n: int) -> List[float]:
-        assert n > 1, "The number of steps has to be larger than one"
+        if not (n > 1):
+            raise InvalidUserInputAssertionError(
+                "The number of steps has to be larger than one"
+            )
         deltas = [1 / n] * n
         if method == Riemann.trapezoid:
             deltas[0] /= 2
@@ -77,7 +81,10 @@ def riemann_builders(
         return deltas
 
     def alphas(n: int) -> List[float]:
-        assert n > 1, "The number of steps has to be larger than one"
+        if not (n > 1):
+            raise InvalidUserInputAssertionError(
+                "The number of steps has to be larger than one"
+            )
         if method == Riemann.trapezoid:
             return torch.linspace(0, 1, n).tolist()
         elif method == Riemann.left:
@@ -129,7 +136,10 @@ def gauss_legendre_builders() -> (
     from numpy.typing import NDArray
 
     def step_sizes(n: int) -> List[float]:
-        assert n > 0, "The number of steps has to be larger than zero"
+        if not (n > 0):
+            raise InvalidUserInputAssertionError(
+                "The number of steps has to be larger than zero"
+            )
         # Scaling from 2 to 1
         # pyre-ignore[22]: Cast needed for internal Pyre
         return cast(
@@ -137,7 +147,10 @@ def gauss_legendre_builders() -> (
         ).tolist()
 
     def alphas(n: int) -> List[float]:
-        assert n > 0, "The number of steps has to be larger than zero"
+        if not (n > 0):
+            raise InvalidUserInputAssertionError(
+                "The number of steps has to be larger than zero"
+            )
         # Scaling from [-1, 1] to [0, 1]
         # pyre-ignore[22]: Cast needed for internal Pyre
         return cast(
