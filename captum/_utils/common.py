@@ -25,6 +25,7 @@ from typing import (
 
 import numpy as np
 import torch
+from captum._utils.exceptions import InvalidUserInputAssertionError
 from captum._utils.typing import (
     BaselineType,
     TargetType,
@@ -118,37 +119,40 @@ def _validate_input(
     baselines: Tuple[Union[Tensor, int, float], ...],
     draw_baseline_from_distrib: bool = False,
 ) -> None:
-    assert len(inputs) == len(baselines), (
-        "Input and baseline must have the same "
-        "dimensions, baseline has {} features whereas input has {}.".format(
-            len(baselines), len(inputs)
+    if not (len(inputs) == len(baselines)):
+        raise InvalidUserInputAssertionError(
+            "Input and baseline must have the same "
+            "dimensions, baseline has {} features whereas input has {}.".format(
+                len(baselines), len(inputs)
+            )
         )
-    )
 
     for input, baseline in zip(inputs, baselines):
         if draw_baseline_from_distrib:
-            assert (
+            if not (
                 isinstance(baseline, (int, float))
                 or input.shape[1:] == baseline.shape[1:]
-            ), (
-                "The samples in input and baseline batches must have"
-                " the same shape or the baseline corresponding to the"
-                " input tensor must be a scalar."
-                " Found baseline: {} and input: {} ".format(baseline, input)
-            )
+            ):
+                raise InvalidUserInputAssertionError(
+                    "The samples in input and baseline batches must have"
+                    " the same shape or the baseline corresponding to the"
+                    " input tensor must be a scalar."
+                    " Found baseline: {} and input: {} ".format(baseline, input)
+                )
         else:
-            assert (
+            if not (
                 isinstance(baseline, (int, float))
                 or input.shape == baseline.shape
                 or baseline.shape[0] == 1
-            ), (
-                "Baseline can be provided as a tensor for just one input and"
-                " broadcasted to the batch or input and baseline must have the"
-                " same shape or the baseline corresponding to each input tensor"
-                " must be a scalar. Found baseline: {} and input: {}".format(
-                    baseline, input
+            ):
+                raise InvalidUserInputAssertionError(
+                    "Baseline can be provided as a tensor for just one input and"
+                    " broadcasted to the batch or input and baseline must have the"
+                    " same shape or the baseline corresponding to each input tensor"
+                    " must be a scalar. Found baseline: {} and input: {}".format(
+                        baseline, input
+                    )
                 )
-            )
 
 
 def _zeros(inputs: Tuple[Tensor, ...]) -> Tuple[int, ...]:
@@ -173,12 +177,13 @@ def _format_baseline(
         baselines = (baselines,)
 
     for baseline in baselines:
-        assert isinstance(
-            baseline, (torch.Tensor, int, float)
-        ), "baseline input argument must be either a torch.Tensor or a number \
+        if not (isinstance(baseline, (torch.Tensor, int, float))):
+            raise InvalidUserInputAssertionError(
+                "baseline input argument must be either a torch.Tensor or a number \
             however {} detected".format(
-            type(baseline)
-        )
+                    type(baseline)
+                )
+            )
 
     return baselines
 
