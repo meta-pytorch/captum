@@ -64,12 +64,25 @@ class ClassSummarizer(Summarizer, Generic[KeyType]):
         #  `Tuple[Tensor, ...]`.
         x = _format_tensor_into_tuples(x)
 
+        # Tensor elements hash by identity, so equal labels would end up
+        # under separate keys; convert them to Python values first.
+        if isinstance(labels, Tensor):
+            if labels.dim() > 1:
+                if labels.numel() != labels.size(0):
+                    raise ValueError(
+                        "Tensor labels must have one label per example, i.e. "
+                        "shape (batch_size,) or (batch_size, 1), but got "
+                        f"shape {tuple(labels.shape)}"
+                    )
+                labels = labels.reshape(-1)
+            labels = labels.tolist()
+
         num_labels = 1
 
-        labels_typed: Union[List[Any], Tensor]
-        if isinstance(labels, list) or isinstance(labels, Tensor):
+        labels_typed: List[Any]
+        if isinstance(labels, list):
             labels_typed = labels
-            num_labels = len(labels)  # = labels.size(0) if tensor
+            num_labels = len(labels)
         else:
             labels_typed = [labels]
 
