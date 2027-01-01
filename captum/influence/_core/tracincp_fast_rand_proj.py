@@ -1244,7 +1244,7 @@ class TracInCPFastRandProj(TracInCPFast):
     def influence(  # type: ignore[override]
         self,
         inputs: Optional[Tuple[Any, ...]] = None,
-        k: int = 5,
+        k: Optional[int] = None,
         proponents: bool = True,
     ) -> Union[Tensor, KMostInfluentialResults]:
         r"""

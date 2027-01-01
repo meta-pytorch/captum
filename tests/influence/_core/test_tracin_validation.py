@@ -7,10 +7,15 @@
 import tempfile
 from typing import Callable
 
+import torch
 import torch.nn as nn
 from captum.influence._core.tracincp import TracInCP
-from captum.influence._core.tracincp_fast_rand_proj import TracInCPFast
+from captum.influence._core.tracincp_fast_rand_proj import (
+    TracInCPFast,
+    TracInCPFastRandProj,
+)
 from captum.testing.helpers import BaseTest
+from captum.testing.helpers.basic import assertTensorAlmostEqual
 from captum.testing.helpers.influence.common import (
     build_test_name_func,
     DataInfluenceConstructor,
@@ -127,3 +132,53 @@ class TestTracinValidator(BaseTest):
                     loss_fn=nn.MSELoss(),
                     batch_size=1,
                 )
+
+    @parameterized.expand(
+        [
+            ("none", DataInfluenceConstructor(TracInCP, name="TracInCP")),
+            ("sum", DataInfluenceConstructor(TracInCPFast, name="TracInCPFast")),
+            (
+                "sum",
+                DataInfluenceConstructor(
+                    TracInCPFastRandProj, name="TracInCPFastRandProj"
+                ),
+            ),
+        ],
+        name_func=build_test_name_func(),
+    )
+    def test_tracin_influence_default_k_is_influence_score_mode(
+        self,
+        reduction: str,
+        tracin_constructor: Callable,
+    ) -> None:
+        """
+        This test verifies that calling `influence` without `k` runs the
+        influence score mode, as documented, so it returns the same scores as
+        `k=None`.
+        """
+        with tempfile.TemporaryDirectory() as tmpdir:
+            # pyrefly: ignore [bad-unpacking]
+            (
+                net,
+                train_dataset,
+                test_samples,
+                test_labels,
+            ) = get_random_model_and_data(tmpdir, unpack_inputs=False)
+
+            tracin = tracin_constructor(
+                net,
+                train_dataset,
+                tmpdir,
+                loss_fn=nn.MSELoss(reduction=reduction),
+                batch_size=5,
+            )
+            default_scores = tracin.influence((test_samples, test_labels))
+            explicit_scores = tracin.influence((test_samples, test_labels), k=None)
+
+            self.assertIsInstance(default_scores, torch.Tensor)
+            self.assertEqual(
+                default_scores.shape, (len(test_samples), len(train_dataset))
+            )
+            assertTensorAlmostEqual(
+                self, default_scores, explicit_scores, delta=0.0, mode="max"
+            )
